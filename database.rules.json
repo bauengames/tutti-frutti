@@ -1080,6 +1080,33 @@
           }
         }
       }
+    },
+    "regalosAmigos": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && auth.token.email != null && $from !== $to && ((auth.uid === $from && !data.exists() && root.child('friends').child($from).child($to).exists() && root.child('friends').child($to).child($from).exists()) || (auth.uid === $to && !newData.exists()))",
+          ".validate": "newData.hasChildren(['tipo', 'valor', 'name', 'at'])",
+          "tipo": {
+            ".validate": "newData.isString() && newData.val().matches(/^(acc|semillas)$/)"
+          },
+          "valor": {
+            ".validate": "(newData.parent().child('tipo').val() === 'semillas' && newData.isNumber() && newData.val() >= 1 && newData.val() <= 500) || (newData.parent().child('tipo').val() === 'acc' && newData.isString() && newData.val().matches(/^[a-z0-9_]{1,30}$/))"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+          },
+          "avatar": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

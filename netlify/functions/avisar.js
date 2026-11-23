@@ -14,6 +14,7 @@
 //   grupo         → duelo en grupo (grupos/{id}): los dos están en el grupo, que sigue abierto (ronda nueva o invitación).
 //   sala          → invitación a una sala online: son amigos y el que pide está en la sala (rooms/{código}/players).
 //   racha         → racha de a dos (rachasAmigos/{a_b}): el que pide ya jugó hoy y el destino todavía no.
+//   regalo        → el que pide le dejó un regalo al destino (regalosAmigos/{destino}/{quien}) y son amigos de los dos lados.
 //   prueba        → un aviso a uno mismo, para probar que las notificaciones llegan (solo a tu propio teléfono).
 // Límite: cada destino recibe como mucho un aviso de cada tipo cada cierto tiempo (avisos/{uid}/{tipo}).
 
@@ -21,7 +22,7 @@ const crypto = require("crypto");
 
 const PROYECTO = "tuttipuntofrutti";
 const BASE = "https://tuttipuntofrutti-default-rtdb.firebaseio.com";
-const ESPERA_MS = { duelo: 2 * 60 * 1000, duelo_ganado: 2 * 60 * 1000, liga: 6 * 60 * 60 * 1000, amigo: 24 * 60 * 60 * 1000, solicitud: 24 * 60 * 60 * 1000, record: 6 * 60 * 60 * 1000, prueba: 60 * 1000, turno: 60 * 1000, grupo: 60 * 1000, sala: 60 * 1000, racha: 20 * 60 * 60 * 1000 };
+const ESPERA_MS = { duelo: 2 * 60 * 1000, duelo_ganado: 2 * 60 * 1000, liga: 6 * 60 * 60 * 1000, amigo: 24 * 60 * 60 * 1000, solicitud: 24 * 60 * 60 * 1000, record: 6 * 60 * 60 * 1000, prueba: 60 * 1000, turno: 60 * 1000, grupo: 60 * 1000, sala: 60 * 1000, racha: 20 * 60 * 60 * 1000, regalo: 60 * 60 * 1000 };
 
 const TEXTOS = {
   es: {
@@ -36,6 +37,7 @@ const TEXTOS = {
     grupo: ["¡Te toca en el grupo!", "{n} armó una ronda en el duelo en grupo. ¡Jugala!"],
     racha: ["¡Tu racha te espera!", "{n} ya jugó hoy: no dejes que se apague la racha de {d} días."],
     racha_corta: ["¡Tu racha te espera!", "{n} ya jugó hoy: jugá vos también para que la racha siga."],
+    regalo: ["¡Te llegó un regalo!", "{n} te mandó un regalo. Abrí la app para verlo."],
     sala: ["¡Te invitan a jugar!", "{n} te espera en su sala de tutti.frutti. ¿Entrás?"],
   },
   en: {
@@ -50,6 +52,7 @@ const TEXTOS = {
     grupo: ["Your turn in the group!", "{n} set up a round in your group duel. Play it!"],
     racha: ["Your streak is waiting!", "{n} already played today: don't let your {d}-day streak go out."],
     racha_corta: ["Your streak is waiting!", "{n} already played today: play too to keep your streak going."],
+    regalo: ["You got a gift!", "{n} sent you a gift. Open the app to see it."],
     sala: ["You're invited to play!", "{n} is waiting for you in their tutti.frutti room. Join?"],
   },
   pt: {
@@ -64,6 +67,7 @@ const TEXTOS = {
     grupo: ["Sua vez no grupo!", "{n} montou uma rodada no duelo em grupo. Jogue!"],
     racha: ["Sua sequência está esperando!", "{n} já jogou hoje: não deixe a sequência de {d} dias se apagar."],
     racha_corta: ["Sua sequência está esperando!", "{n} já jogou hoje: jogue você também para a sequência continuar."],
+    regalo: ["Chegou um presente!", "{n} te mandou um presente. Abra o app para ver."],
     sala: ["Te convidaram para jogar!", "{n} está te esperando na sala do tutti.frutti. Vai entrar?"],
   },
   de: {
@@ -78,6 +82,7 @@ const TEXTOS = {
     grupo: ["Du bist dran in der Gruppe!", "{n} hat eine Runde im Gruppenduell zusammengestellt. Spiel sie!"],
     racha: ["Eure Serie wartet!", "{n} hat heute schon gespielt: Lass eure Serie von {d} Tagen nicht abreißen."],
     racha_corta: ["Eure Serie wartet!", "{n} hat heute schon gespielt: Spiel auch, damit eure Serie weitergeht."],
+    regalo: ["Du hast ein Geschenk!", "{n} hat dir ein Geschenk geschickt. Öffne die App, um es zu sehen."],
     sala: ["Du bist eingeladen!", "{n} wartet in einem tutti.frutti-Raum auf dich. Kommst du?"],
   },
   fr: {
@@ -92,6 +97,7 @@ const TEXTOS = {
     grupo: ["À toi dans le groupe !", "{n} a lancé une manche dans le duel en groupe. Joue-la !"],
     racha: ["Votre série vous attend !", "{n} a déjà joué aujourd'hui : ne laisse pas s'éteindre votre série de {d} jours."],
     racha_corta: ["Votre série vous attend !", "{n} a déjà joué aujourd'hui : joue toi aussi pour que la série continue."],
+    regalo: ["Tu as reçu un cadeau !", "{n} t'a envoyé un cadeau. Ouvre l'app pour le voir."],
     sala: ["On t'invite à jouer !", "{n} t'attend dans un salon tutti.frutti. Tu viens ?"],
   },
   it: {
@@ -106,6 +112,7 @@ const TEXTOS = {
     grupo: ["Tocca a te nel gruppo!", "{n} ha preparato un turno nel duello di gruppo. Giocalo!"],
     racha: ["La vostra serie ti aspetta!", "{n} ha già giocato oggi: non lasciare che si spenga la vostra serie di {d} giorni."],
     racha_corta: ["La vostra serie ti aspetta!", "{n} ha già giocato oggi: gioca anche tu perché la serie continui."],
+    regalo: ["Ti è arrivato un regalo!", "{n} ti ha mandato un regalo. Apri l'app per vederlo."],
     sala: ["Ti invitano a giocare!", "{n} ti aspetta in una stanza di tutti.frutti. Entri?"],
   },
 };
@@ -264,6 +271,11 @@ exports.handler = async (event) => {
       nombre = (perfil && perfil.name) || null;
       rachaDias = Number(rt.n) || 0;
       link = "tuttifrutti://jugar?racha";
+    } else if (tipo === "regalo") {
+      const [regalo, ida, vuelta] = await Promise.all([leer(`regalosAmigos/${destino}/${quien}`), leer(`friends/${quien}/${destino}`), leer(`friends/${destino}/${quien}`)]);
+      if (!regalo || !ida || !vuelta) return responder(403, { error: "no corresponde" });
+      nombre = regalo.name || null;
+      link = "tuttifrutti://jugar?regalo";
     } else if (tipo === "liga") {
       const semana = semanaActual();
       if (pedido.semana !== semana || !/^[0-4]$/.test(String(pedido.div)) || !/^[0-9]{1,5}$/.test(String(pedido.grupo))) return responder(400, { error: "pedido" });
@@ -277,7 +289,7 @@ exports.handler = async (event) => {
     // Límite: un aviso de cada tipo cada tanto, por destino.
     // "amigo", "solicitud", "turno", "grupo", "sala" y "racha" se limitan por cada par (la espera de ESPERA_MS: un día
     // para amigo y solicitud, un minuto para turno, grupo y sala, y 20 horas para racha: uno por día); el resto, por destino.
-    const limite = ["amigo", "solicitud", "turno", "grupo", "sala", "racha"].includes(tipo) ? `avisos/${destino}/${tipo}_${quien}` : `avisos/${destino}/${tipo}`;
+    const limite = ["amigo", "solicitud", "turno", "grupo", "sala", "racha", "regalo"].includes(tipo) ? `avisos/${destino}/${tipo}_${quien}` : `avisos/${destino}/${tipo}`;
     const ultimo = await leer(limite);
     if (ultimo && Date.now() - ultimo < ESPERA_MS[tipo]) return responder(200, { ok: true, salteado: true });
     await escribir(limite, Date.now());
