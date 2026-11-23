@@ -5,7 +5,9 @@
 // Memoria del juez: lo que ya se decidió se guarda en Firebase (juezMemoria/{idioma}/{categoría}/{palabra})
 // y la próxima vez se responde sin preguntarle a la IA (más rápido y más barato).
 // - Válidas: se guardan siempre (las aceptó el juez o la apelación).
-// - Rechazadas: solo si las confirmó la apelación (el modelo más capaz), para no "aprender" errores del rápido,
+// - Rechazadas: solo si las confirmó la apelación (el modelo más capaz), para no "aprender" errores del rápido.
+//   Sin apelación (desde el 23/11/2026) no se guardan rechazos nuevos: se vuelven a preguntar, con Haiku cuesta poco.
+//   Los que confirmó Sonnet antes quedan guardados,
 //   y con la versión de las instrucciones (VERSION_RECHAZOS): si se mejoran, los rechazos viejos se revisan de nuevo.
 // Usa la cuenta de servicio (variable FIREBASE_SERVICE_ACCOUNT, la misma de avisar.js). El nodo no se puede
 // leer ni escribir desde los teléfonos (las reglas niegan todo lo que no está listado). Si la variable falta
@@ -21,11 +23,13 @@ const VERSION_RECHAZOS = 2;
 const MAX_DISPUTAS = 30;
 const MAX_LARGO_PALABRA = 40;
 const MAX_LARGO_CATEGORIA = 40;
-// El juez rápido decide todo; lo que rechaza pasa a una apelación con un modelo más capaz
-// (son pocas palabras, así que casi no suma costo). Entre los dos tienen que entrar en el
-// límite de 10 s de las funciones de Netlify.
+// El juez rápido decide todo. Lo que rechazaba pasaba a una apelación con Sonnet 5.5, pero cada
+// rechazo la disparaba y se llevaba la mayor parte del gasto (19-23/11/2026, ~20 veces el precio de
+// Haiku 5.5); Haiku pensando como apelación dejaba pasar inventadas. Desde el 23/11 no hay apelación:
+// MODELO_APELACION = null. Para volver a usarla, poner el modelo (entre los dos tienen que entrar
+// en el límite de 10 s de las funciones de Netlify).
 const MODELO_JUEZ = "claude-haiku-5-5";
-const MODELO_APELACION = "claude-sonnet-5-5";
+const MODELO_APELACION = null;
 const TIMEOUT_JUEZ_MS = 4500;
 const PRESUPUESTO_TOTAL_MS = 9000;
 const TIMEOUT_MIN_APELACION_MS = 2500;
@@ -561,7 +565,7 @@ exports.handler = async (event) => {
   // Se guarda tiempo para escribir en la memoria al final.
   const restante = PRESUPUESTO_TOTAL_MS - TIMEOUT_MEMORIA_MS - (Date.now() - inicio);
   const confirmadas = new Set();
-  if (rechazadas.length > 0 && restante >= TIMEOUT_MIN_APELACION_MS) {
+  if (MODELO_APELACION && rechazadas.length > 0 && restante >= TIMEOUT_MIN_APELACION_MS) {
     const apelacion = await pedirVeredictos(apiKey, MODELO_APELACION, PROMPTS_APELACION[idioma2],
       rechazadas.map(d => ({ ...d, motivoDelPrimerJuez: primera.get(d.id).motivo })), restante);
     if (apelacion) {
