@@ -286,6 +286,12 @@ exports.handler = async (event) => {
       link = "tuttifrutti://jugar?liga";
     }
 
+    // (24/11) La app mandaba "?" si el jugador todavía no había jugado desde que la abrió: el nombre sale de su perfil.
+    if (tipo !== "prueba" && (!nombre || nombre === "?")) {
+      const perfil = await leer(`profiles/${quien}/name`);
+      if (typeof perfil === "string" && perfil.trim()) nombre = perfil;
+    }
+
     // Límite: un aviso de cada tipo cada tanto, por destino.
     // "amigo", "solicitud", "turno", "grupo", "sala" y "racha" se limitan por cada par (la espera de ESPERA_MS: un día
     // para amigo y solicitud, un minuto para turno, grupo y sala, y 20 horas para racha: uno por día); el resto, por destino.
