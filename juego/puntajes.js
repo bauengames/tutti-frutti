@@ -165,6 +165,8 @@
 
     // ---- Cada categoría: por qué valió eso y qué puso cada rival ----
     var normal = function (s) { return typeof normalizeAnswer === "function" ? normalizeAnswer(s) : String(s || "").trim().toLowerCase(); };
+    // (15/12) La misma regla que usa el puntaje: "Mandarina" y "Mandarinas" cuentan como repetidas.
+    var misma = function (a, b) { return answersAreSimilar(normal(a), normal(b)); };
     var filasR = document.querySelectorAll("#answerList .answer-row");
     categories.forEach(function (cat, i) {
       var fila = filasR[i];
@@ -179,7 +181,7 @@
         if (base >= 20) motivo = tx("r20");
         else if (base >= 10) motivo = tx("r10");
         else if (base >= 5) {
-          var iguales = otros.filter(function (pid) { var v = (((answers[pid] || {})[cat]) || "").trim(); return v && normal(v) === normal(mio); }).map(nombre);
+          var iguales = otros.filter(function (pid) { var v = (((answers[pid] || {})[cat]) || "").trim(); return v && (((scores[pid] || {})[cat]) || 0) > 0 && misma(v, mio); }).map(nombre);
           motivo = iguales.length ? tx("r5", { n: juntar(iguales) }) : tx("r5b");
         } else motivo = tx("r0");
         if (mult > 1 && pts > 0) motivo += " · " + tx("doble");

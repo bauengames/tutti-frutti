@@ -140,9 +140,9 @@
   // Lo de la ronda queda anotado en el registro (para el resultado), y se sale de la sorpresa al terminar.
   var terminarAntes = window.finishStreakRound;
   if (typeof terminarAntes === "function") window.finishStreakRound = function () {
-    var tipo = especial, largo = (state.streakLog || []).length;
+    // El registro de esta partida: si sale y empieza otra antes de que conteste el juez, el de la nueva no se toca.
+    var tipo = especial, log = state.streakLog || [], largo = log.length;
     return Promise.resolve(terminarAntes.apply(this, arguments)).then(function (v) {
-      var log = state.streakLog || [];
       if (tipo && log.length > largo) log[largo].especial = tipo;
       return v;
     });

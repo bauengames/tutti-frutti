@@ -57,27 +57,39 @@
   }
   var SUBIDA_KEY = "tuttifruti_app_rareza_subida";
   function subir(record) {
-    var palabras = misPalabras(record);
-    try { if (localStorage.getItem(SUBIDA_KEY) === record.date) return Promise.resolve(); } catch (e) { /* nada */ }
+    // La marca dice de qué cuenta es: las reglas solo dejan leer las del día a quien ya subió las suyas.
+    var palabras = misPalabras(record), marca = record.date + "|" + window.FB.uid;
+    try { if (localStorage.getItem(SUBIDA_KEY) === marca) return Promise.resolve(); } catch (e) { /* nada */ }
     if (!Object.keys(palabras).length) palabras = { v: "" }; // también cuenta como jugador (para el total)
     return window.FB.set(ruta(record.date, window.FB.uid), palabras).then(function () {
-      try { localStorage.setItem(SUBIDA_KEY, record.date); } catch (e) { /* nada */ }
+      try { localStorage.setItem(SUBIDA_KEY, marca); } catch (e) { /* nada */ }
     }).catch(function (e) {
       // Ya estaba (se jugó desde otro teléfono con la misma cuenta) o las reglas todavía no están publicadas.
       if (!/permission/i.test(String(e && e.message))) console.error("rareza", e && e.message);
     });
+  }
+  // (15/12) Lo del día se baja entero: si se vuelve a abrir el resultado antes de 10 minutos, se usa lo ya bajado. Queda
+  // solo en la memoria, así que al cerrar la página se pide de nuevo. Si falla, no se guarda.
+  var VALE_MS = 10 * 60 * 1000, bajado = null;
+  function palabrasDelDia(dia) {
+    var quien = window.FB.uid;
+    if (bajado && bajado.dia === dia && bajado.quien === quien && Date.now() - bajado.cuando < VALE_MS) return bajado.datos;
+    var este = { dia: dia, quien: quien, cuando: Date.now() };
+    este.datos = window.FB.get(ruta(dia)).then(function (s) { return s.val() || {}; });
+    este.datos.catch(function () { if (bajado === este) bajado = null; });
+    bajado = este;
+    return este.datos;
   }
   function pintar(record) {
     var lista = document.getElementById("answerList");
     if (!lista || !document.querySelector("#screen-results.active") || !state || state.room) return;
     var amigosListos = state.friends || !(typeof isGoogleUser === "function" && isGoogleUser()) || typeof loadFriends !== "function"
       ? Promise.resolve() : loadFriends().catch(function () { /* sin amigos */ });
-    return Promise.all([window.FB.get(ruta(record.date)), amigosListos]).then(function (res) {
+    return Promise.all([palabrasDelDia(record.date), amigosListos]).then(function (res) {
       // Mientras se leía pudo cambiar la pantalla: la lista de respuestas la comparten todos los modos.
       var titulo = document.getElementById("resultsTitle");
       if (!document.querySelector("#screen-results.active") || !titulo || titulo.textContent.indexOf(formatDayLabel(record.date)) < 0) return;
-      var snap = res[0];
-      var todos = snap.val() || {}, uids = Object.keys(todos), n = uids.length;
+      var todos = res[0], uids = Object.keys(todos), n = uids.length;
       var filas = lista.querySelectorAll(".answer-row");
       lista.querySelectorAll(".rz-chip, .rz-nota, .da-cab, .da-fila, .da-perfil").forEach(function (x) { x.remove(); });
       pintarAmigos(lista, filas, record, todos);

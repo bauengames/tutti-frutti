@@ -5895,12 +5895,13 @@ function prepareBotAnswers(data) {
   };
   const promise = (async () => {
     try {
+      const quien = await credencialIA();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 12000);
       const res = await fetch("/.netlify/functions/rival", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ letra: data.letter, categorias: labels, idioma: state.lang }),
+        body: JSON.stringify({ ...quien, letra: data.letter, categorias: labels, idioma: state.lang }),
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
@@ -6371,9 +6372,11 @@ function triggerBasta() {
   playBastaSound();
   vibrate([30, 40, 30]);
   const statusRef = window.FB.ref(window.FB.db, "rooms/" + state.roomCode + "/status");
-  window.FB.runTransaction(statusRef, current => (current === "playing" ? "collecting" : current))
+  // Si dos tocan casi juntos, queda anotado solo el que cortó la ronda (vale lo que pasó en el último intento).
+  let corte = false;
+  window.FB.runTransaction(statusRef, current => { corte = current === "playing"; return corte ? "collecting" : current; })
     .then(() => {
-      window.FB.update(roomsRef(), { bastaBy: state.playerId });
+      if (corte) window.FB.update(roomsRef(), { bastaBy: state.playerId });
     });
 }
 
@@ -6672,14 +6675,26 @@ async function hostFinalizeReview(round) {
   }
 }
 
+// (15/12) Al juez y a Frutibot se les manda quién pide (también sin cuenta), igual que la app: así el límite de pedidos es por
+// jugador y nadie puede gastarles la IA desde afuera. Si la credencial tarda más de 0,7 s o no hay, se pide igual sin ella.
+function credencialIA() {
+  const F = window.FB;
+  if (!F || !F.idToken) return Promise.resolve({});
+  return Promise.race([
+    Promise.resolve().then(() => F.idToken()).then(token => (token ? { idToken: token } : {})).catch(() => ({})),
+    new Promise(listo => setTimeout(() => listo({}), 700)),
+  ]);
+}
+
 async function callJudge(roomCode, round, letter, disputas) {
   try {
+    const quien = await credencialIA();
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), JUDGE_TIMEOUT_MS);
     const res = await fetch("/.netlify/functions/juez", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ salaId: roomCode, ronda: round, letra: letter, disputas: disputas.map(d => (/#\d+$/.test(d.categoria) ? { ...d, categoria: d.categoria.replace(/#\d+$/, "") } : d)), idioma: state.lang }),
+      body: JSON.stringify({ ...quien, salaId: roomCode, ronda: round, letra: letter, disputas: disputas.map(d => (/#\d+$/.test(d.categoria) ? { ...d, categoria: d.categoria.replace(/#\d+$/, "") } : d)), idioma: state.lang }),
       signal: controller.signal,
     });
     clearTimeout(timeoutId);
@@ -7477,10 +7492,11 @@ async function useHint() {
   try {
     let json = null;
     try {
+      const quien = await credencialIA();
       const res = await fetch("/.netlify/functions/rival", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ letra: letter, categorias: [catLabel(cat)], idioma: state.lang }),
+        body: JSON.stringify({ ...quien, letra: letter, categorias: [catLabel(cat)], idioma: state.lang }),
       });
       json = res.ok ? await res.json() : null;
     } catch (e) { /* sin conexión: se usa el respaldo */ }
@@ -7618,6 +7634,7 @@ function startStreakMode() {
   }
   state.streakMode = true;
   state.streakFinishing = false;
+  state.partidaN = (state.partidaN || 0) + 1; // ver sigueLaPartida()
   state.online = false;
   state.streakRound = 1;
   state.streakScore = 0;
@@ -7688,13 +7705,19 @@ function onStreakReadyTap() {
   finishStreakRound();
 }
 
+// (15/12) Cada partida de una persona (Contrarreloj, Aventura, Desafío, duelo) lleva un número. Si el juez contesta tarde y
+// ya se está jugando otra, esa respuesta no puede tapar la pantalla ni tocar los datos de la partida nueva.
+function sigueLaPartida(n) { return state.partidaN === n; }
+
 async function finishStreakRound() {
   if (state.streakFinishing) return;
   state.streakFinishing = true;
   consumeJokerIfUsed();
   clearInterval(state.timerId);
   clearTimeout(state.spinId);
+  const partida = state.partidaN;
   const results = await judgeSoloAnswers(state.categories, state.answers, state.letter, state.streakRound, state.roomCode);
+  if (!sigueLaPartida(partida)) return; // salió y empezó otra mientras decidía el juez
   state.streakFinishing = false;
   if (!state.streakMode) return; // salió al lobby mientras decidía el juez
 
@@ -9174,6 +9197,14 @@ function leaveDailyMode() {
 function openDaily() {
   const today = getTodayDaily();
   if (today) {
+    // Terminó mientras estaba en otra pantalla: la primera vez que lo abre se muestra como recién jugado.
+    if (today.sinVer) {
+      delete today.sinVer;
+      saveDaily(today);
+      showDailyResult(today, true);
+      showGlobalBoard("daily_board_heading", `daily/${dailyBoardKey(today.date)}`, "daily_board_empty");
+      return;
+    }
     showDailyResult(today, false);
     return;
   }
@@ -9196,6 +9227,7 @@ function startDaily() {
   state.dailyMode = true;
   track("mode_start", { mode: "daily" });
   state.dailyFinishing = false;
+  state.partidaN = (state.partidaN || 0) + 1; // ver sigueLaPartida()
   state.streakMode = false;
   state.online = false;
   state.dailyChallenge = ch;
@@ -9267,10 +9299,14 @@ async function finishDailyRound() {
   clearTimeout(state.spinId);
   const ch = state.dailyChallenge;
   const secondsLeft = Math.max(0, state.secondsLeft);
+  // Lo de esta partida se guarda antes de esperar al juez: si sale mientras tanto, el desafío se guarda igual (hay un solo
+  // intento por día) con sus reglas, pero no le tapa la pantalla. Lo ve cuando vuelve a tocar el desafío (openDaily).
+  const partida = state.partidaN, reglas = state.advLevel, prohibida = state.advBanned;
   const results = await judgeSoloAnswers(state.categories, state.answers, ch.letter, 1, "DIARIO", ch.letterByCat);
+  const sigue = state.dailyMode && sigueLaPartida(partida);
   // Letra prohibida: la palabra que la tiene no suma (como en la Aventura).
-  if (state.advLevel) results.forEach(r => {
-    const broken = r.valid && !r.joker ? advRuleBreak(state.advLevel, r.val) : "";
+  if (reglas) results.forEach(r => {
+    const broken = r.valid && !r.joker ? advRuleBreak(reglas, r.val, prohibida) : "";
     if (broken) { r.valid = false; r.reason = broken; }
   });
   let score = 0;
@@ -9290,8 +9326,8 @@ async function finishDailyRound() {
     grid: results.map(r => (r.valid ? "1" : "0")).join(""),
     results: results.map(r => ({ cat: r.cat, val: r.val, valid: !!r.valid, joker: !!r.joker, reason: r.reason || "", motivo: r.motivo || "" })),
   };
-  saveDaily(record);
-  state.advLevel = null; state.advBanned = null; state.letterByCat = null;
+  saveDaily(sigue ? record : { ...record, sinVer: true });
+  if (sigue) { state.advLevel = null; state.advBanned = null; state.letterByCat = null; }
   bumpProgress(p => {
     p.dailyCount += 1;
     addMission(p, "daily");
@@ -9300,16 +9336,22 @@ async function finishDailyRound() {
   addSeeds(seedsForScore(score));
   whenFirebaseReady(() => {
     if (!window.FB.uid) {
-      showGlobalBoard("daily_board_heading", `daily/${ch.boardKey}`, "daily_board_empty");
+      if (sigue) showGlobalBoard("daily_board_heading", `daily/${ch.boardKey}`, "daily_board_empty");
       return;
     }
     window.FB.set(window.FB.ref(window.FB.db, `daily/${ch.boardKey}/${window.FB.uid}`), {
       name: state.playerName.slice(0, 30), avatar: getMyAvatar(), score, valid, total: results.length, grid: record.grid,
       ...(window.APP && APP.miEstilo ? APP.miEstilo() : {}),
     }).catch(e => console.error("No se pudo guardar el desafío del día", e)).finally(() => {
-      showGlobalBoard("daily_board_heading", `daily/${ch.boardKey}`, "daily_board_empty");
+      if (sigue) showGlobalBoard("daily_board_heading", `daily/${ch.boardKey}`, "daily_board_empty");
     });
   });
+  if (!sigue) {
+    renderDailyBanner();
+    // Si ya había vuelto a tocar el desafío, estaba viendo "sin terminar": se cambia por el resultado.
+    if (document.querySelector("#screen-results.active") && document.getElementById("resultsTitle").textContent.startsWith(t("daily_result_title"))) openDaily();
+    return;
+  }
   showDailyResult(record, true);
   if (valid === results.length) launchConfetti();
 }
@@ -9480,11 +9522,11 @@ function advRuleLines(L, short = false) {
 }
 
 // ¿La palabra rompe una regla del nivel? Devuelve el motivo o "".
-function advRuleBreak(L, val) {
+function advRuleBreak(L, val, prohibida = state.advBanned) {
   if (!L || !val || isJoker(val)) return "";
   const letters = normalizeAnswer(val).replace(/[^a-zñ]/g, "");
   if (advHas(L, "short") && letters.length > ADV_SHORT_MAX) return "adv_short";
-  if (advHas(L, "banned") && state.advBanned && letters.includes(state.advBanned.toLowerCase())) return "adv_banned";
+  if (advHas(L, "banned") && prohibida && letters.includes(prohibida.toLowerCase())) return "adv_banned";
   if (advHas(L, "largas") && letters.length < ADV_LONG_MIN) return "adv_largas";
   if (advHas(L, "termina") && L.end && letters.slice(-1) !== L.end.toLowerCase()) return "adv_termina";
   return "";
@@ -9877,6 +9919,7 @@ function startAdventureLevel(n = state.advLevelN, opts = {}) {
   if (!state.adventureMode && !state.categoriesBeforeAdventure) state.categoriesBeforeAdventure = state.categories;
   state.adventureMode = true;
   state.advFinishing = false;
+  state.partidaN = (state.partidaN || 0) + 1; // ver sigueLaPartida()
   state.dailyMode = false;
   state.streakMode = false;
   state.online = false;
@@ -9975,8 +10018,9 @@ async function finishAdventureRound() {
   const letter = state.letter;
   const secondsLeft = Math.max(0, state.secondsLeft);
   const letterByCat = state.letterByCat;
+  const partida = state.partidaN;
   const results = await judgeSoloAnswers(state.categories, state.answers, letter, 1, "AVENTURA", letterByCat);
-  if (!state.adventureMode) return;
+  if (!state.adventureMode || !sigueLaPartida(partida)) return;
   if (letterByCat) results.forEach(r => { r.letter = letterByCat[r.cat]; });
   results.forEach(r => {
     const broken = r.valid && !r.joker ? advRuleBreak(L, r.val) : "";
@@ -10942,6 +10986,7 @@ function startDuelRound(duel, role, name) {
   if (!state.duelMode && !state.categoriesBeforeDuel) state.categoriesBeforeDuel = state.categories;
   state.duelMode = true;
   state.duelFinishing = false;
+  state.partidaN = (state.partidaN || 0) + 1; // ver sigueLaPartida()
   state.duelRole = role;
   state.duel = duel;
   state.dailyMode = false;
@@ -11015,8 +11060,9 @@ async function finishDuelRound() {
   const duel = state.duel;
   const role = state.duelRole;
   const secondsLeft = Math.max(0, state.secondsLeft);
+  const partida = state.partidaN;
   const results = await judgeSoloAnswers(state.categories, state.answers, duel.letter, 1, "DUELO");
-  if (!state.duelMode) return;
+  if (!state.duelMode || !sigueLaPartida(partida)) return;
   // Duelo con modo (juego/duelos.js, igual que en la app): la palabra que rompe la regla no suma.
   if (window.APP && APP.reglaDuelo) results.forEach(r => { if (r.valid && !r.joker && APP.reglaDuelo(duel, r.val)) { r.valid = false; r.reason = "rule"; } });
   let score = 0, valid = 0;
@@ -11441,6 +11487,10 @@ function isGoogleUser() {
 function pushPendingSync() {
   if (!isGoogleUser() || !syncPending.size) return;
   const updates = {};
+  if (syncPending.delete(WALLET_KEY)) {
+    if (billeteraLista()) Object.assign(updates, billeteraParaNube(getWallet()));
+    else syncWithAccount().catch(e => console.error("No se pudo sincronizar la billetera", e)); // primero hay que juntar
+  }
   syncPending.forEach(key => {
     const v = localStorage.getItem(key);
     if (v != null && v.length <= syncMaxLength(key)) updates[key] = v;
@@ -11453,9 +11503,14 @@ function pushPendingSync() {
 // reglas de Firebase no aceptaran alguna, no traban el guardado de las semillas, el progreso, etc.
 function syncWrite(updates) {
   const ref = window.FB.ref(window.FB.db, `users/${window.FB.uid}/data`);
-  const base = {}, propias = [];
-  Object.keys(updates).forEach(k => { if (/^tuttifruti_app_/.test(k)) propias.push(k); else base[k] = updates[k]; });
+  const base = {}, propias = [], billetera = {};
+  Object.keys(updates).forEach(k => { if (k === WALLET_KEY || k === RECIBOS_KEY) billetera[k] = updates[k]; else if (/^tuttifruti_app_/.test(k)) propias.push(k); else base[k] = updates[k]; });
   const tareas = [];
+  // El saldo y sus recibos van en una sola operación: si se guardara uno sin el otro, se podrían sumar semillas de más.
+  if (Object.keys(billetera).length) {
+    const cuenta = codigoCuenta(), saldo = (parseJson(billetera[WALLET_KEY]) || {}).seeds || 0;
+    tareas.push(window.FB.update(ref, billetera).then(() => anotarBase(saldo, cuenta)));
+  }
   if (Object.keys(base).length) tareas.push(window.FB.update(ref, base));
   propias.forEach(k => tareas.push(window.FB.update(ref, { [k]: updates[k] }).catch(e => console.error("No se pudo guardar " + k, e))));
   return Promise.all(tareas);
@@ -11504,6 +11559,10 @@ function mergeSyncValue(key, localRaw, remoteRaw) {
         dailyChecked: [...new Set([...(R.dailyChecked || []), ...(L.dailyChecked || [])])].slice(-30),
         referrals: [...new Set([...(R.referrals || []), ...(L.referrals || [])])].slice(0, 50),
         invitedGift: !!(L.invitedGift || R.invitedGift),
+        // (15/12) De la app: si acá se perdieran, la oferta "primera compra ×2" volvería a aparecer y un regalo a medio
+        // mandar se devolvería de más.
+        ultimoRegalo: R.ultimoRegalo || L.ultimoRegalo,
+        primeraCompra: [L.primeraCompra, R.primeraCompra].filter(Boolean).sort((a, b) => a - b)[0],
       });
     }
     case "tuttifruti_progress": {
@@ -11518,6 +11577,7 @@ function mergeSyncValue(key, localRaw, remoteRaw) {
       out.unlocked = [...new Set([...(R.unlocked || []), ...(L.unlocked || [])])];
       out.counted = [...new Set([...(R.counted || []), ...(L.counted || [])])].slice(-80);
       out.achClaimed = [...new Set([...(R.achClaimed || []), ...(L.achClaimed || [])])];
+      if (L.duelosCobrados || R.duelosCobrados) out.duelosCobrados = [...new Set([...(R.duelosCobrados || []), ...(L.duelosCobrados || [])])].slice(-200); // de la app
       out.missionsDone = Math.max(L.missionsDone || 0, R.missionsDone || 0);
       // Regalo del día y pase de temporada (compartidos con la app): se queda el más nuevo de cada uno.
       const fecha = o => (o && o.ultimo) || "";
@@ -11571,15 +11631,97 @@ function mergeSyncValue(key, localRaw, remoteRaw) {
   }
 }
 
+// ---------- Semillas compradas en la app (15/12, igual que index.html de la app) ----------
+// En la web no se venden semillas, pero la cuenta es la misma. Cada compra hecha en la app deja un recibo al lado de la
+// billetera, { código: "cantidad.cuenta" }: dice qué compras están incluidas en ese saldo. Al juntar, a cada lado se le suma
+// lo comprado que le falta (antes quedaba el saldo más alto y una compra se podía perder). Por eso la web tiene que leer los
+// recibos y subirlos siempre junto con el saldo. "junto" es la última cuenta con la que se juntó este navegador y "base", el
+// saldo que tenían los dos esa vez. Los recibos no se borran nunca: si faltara uno, esa compra se volvería a sumar.
+const RECIBOS_KEY = "tuttifruti_app_recibos";
+
+// Los códigos de Google son muy largos: se guarda una versión corta, siempre la misma para el mismo código.
+function codigoCorto(texto) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (const c of String(texto)) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function codigoCuenta() { return isGoogleUser() ? codigoCorto(window.FB.uid).slice(0, 8) : ""; }
+function recibosGuardados() {
+  let g = null;
+  try { g = parseJson(localStorage.getItem(RECIBOS_KEY)); } catch (e) { /* sin almacenamiento */ }
+  return { v: 1, junto: (g && g.junto) || "", base: (g && g.base) || 0, r: (g && g.r) || {} };
+}
+// La cuenta quedó guardada con este saldo, que salió de este navegador.
+function anotarBase(semillas, cuenta) {
+  const g = recibosGuardados();
+  if (g.junto !== cuenta || g.base === semillas) return;
+  g.base = semillas;
+  try { localStorage.setItem(RECIBOS_KEY, JSON.stringify(g)); } catch (e) { /* sin almacenamiento */ }
+}
+function leerRecibos(w = getWallet()) {
+  const g = recibosGuardados();
+  g.r = { ...(w.compras || {}), ...g.r };
+  return g;
+}
+
+// ¿Se puede subir tal cual? Solo si ya se juntó con la de esta cuenta.
+function billeteraLista() { const c = codigoCuenta(); return !!c && recibosGuardados().junto === c; }
+function billeteraParaNube(w) {
+  // Sin recibos se manda null (borra los que hubiera): si quedaran los de otro teléfono, dirían que este saldo incluye
+  // compras que no tiene, y se perderían.
+  const r = leerRecibos(w).r;
+  return { [WALLET_KEY]: JSON.stringify(w), [RECIBOS_KEY]: Object.keys(r).length ? JSON.stringify({ v: 1, r }) : null };
+}
+
+// Junta la billetera del teléfono con la de la cuenta. El saldo de cada lado más lo comprado que le falta (hasta lo que
+// queda del otro lado, por si ya se gastó), y queda el mayor. Nunca da más que los dos saldos sumados.
+function juntarBilletera(telefono, nube, recibosNube, cuenta) {
+  const L = parseJson(telefono);
+  const R = parseJson(nube), mios = leerRecibos(L || {}), suyos = (parseJson(recibosNube) || {}).r || {};
+  const falta = (deQuien, aQuien, cuales) => Object.keys(deQuien).filter(k => !(k in aQuien) && cuales(deQuien[k])).reduce((s, k) => s + (parseInt(deQuien[k], 10) || 0), 0);
+  // Si la cuenta no subió desde la última vez, el saldo del teléfono salió de ese y ya tiene todo, también lo que se gastó:
+  // no hay nada que sumarle a la cuenta. Además, una compra se suma en una sola cuenta: la primera en la que se entró.
+  const alDia = R && mios.junto === cuenta && (R.seeds || 0) <= mios.base;
+  const aLaNube = alDia ? 0 : falta(mios.r, suyos, v => !v.split(".")[1] || v.split(".")[1] === cuenta);
+  const alTelefono = mios.junto ? falta(suyos, mios.r, () => true) : 0;
+  const r = { ...suyos, ...mios.r };
+  Object.keys(r).forEach(k => { if (!r[k].split(".")[1]) r[k] = parseInt(r[k], 10) + "." + cuenta; });
+  let junta = mergeSyncValue(WALLET_KEY, telefono, nube);
+  if (L && R) {
+    const w = parseJson(junta), l = L.seeds || 0, n = R.seeds || 0;
+    w.seeds = Math.max(l + Math.min(alTelefono, n), n + Math.min(aLaNube, l));
+    junta = JSON.stringify(w);
+  }
+  return { billetera: junta, recibos: { v: 1, junto: cuenta, base: (parseJson(junta) || {}).seeds || 0, r } };
+}
+
 // Trae lo de la cuenta, lo combina con lo de este navegador y deja las dos cosas iguales.
 async function syncWithAccount() {
   if (!isGoogleUser()) return;
-  const snap = await window.FB.get(window.FB.ref(window.FB.db, `users/${window.FB.uid}/data`));
+  const quien = window.FB.uid;
+  const snap = await window.FB.get(window.FB.ref(window.FB.db, `users/${quien}/data`));
+  if (window.FB.uid !== quien) return; // cerró la sesión mientras se leía
   const remote = snap.exists() ? snap.val() : {};
   const updates = {};
   syncApplying = true;
   try {
-    SYNC_KEYS.forEach(key => {
+    {
+      const texto = k => (typeof remote[k] === "string" ? remote[k] : null), local = localStorage.getItem(WALLET_KEY);
+      const j = juntarBilletera(local, texto(WALLET_KEY), texto(RECIBOS_KEY), codigoCuenta());
+      // Los dos o ninguno: si el teléfono no puede guardar la billetera, los recibos vuelven a como estaban.
+      const antes = localStorage.getItem(RECIBOS_KEY);
+      localStorage.setItem(RECIBOS_KEY, JSON.stringify(j.recibos));
+      if (j.billetera != null) {
+        try { if (j.billetera !== local) localStorage.setItem(WALLET_KEY, j.billetera); }
+        catch (e) { if (antes == null) localStorage.removeItem(RECIBOS_KEY); else localStorage.setItem(RECIBOS_KEY, antes); throw e; }
+        const nube = { [WALLET_KEY]: j.billetera };
+        if (Object.keys(j.recibos.r).length) nube[RECIBOS_KEY] = JSON.stringify({ v: 1, r: j.recibos.r });
+        if (Object.keys(nube).some(k => nube[k] !== texto(k))) Object.assign(updates, nube);
+      }
+    }
+    SYNC_KEYS.filter(key => key !== WALLET_KEY).forEach(key => {
       const localRaw = localStorage.getItem(key);
       const remoteRaw = typeof remote[key] === "string" ? remote[key] : null;
       const merged = mergeSyncValue(key, localRaw, remoteRaw);

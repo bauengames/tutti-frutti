@@ -53,7 +53,12 @@
   APP.publicarHoy = function () { if (typeof leaguePublish === "function") leaguePublish(); };
 
   // Llamadas a las funciones del sitio (juez, rival, diario…).
+  // Al juez y a Frutibot se les suma quién pide (credencialIA, en jugar.html).
   window.apiPost = function (nombre, cuerpo, ms) {
+    if (nombre !== "juez" && nombre !== "rival") return mandar(nombre, cuerpo, ms);
+    return credencialIA().then(function (quien) { return mandar(nombre, Object.assign({}, quien, cuerpo), ms); });
+  };
+  function mandar(nombre, cuerpo, ms) {
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
     var id = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 10000) : null;
     return fetch("/.netlify/functions/" + nombre, {
@@ -62,7 +67,7 @@
       body: JSON.stringify(cuerpo || {}),
       signal: ctrl ? ctrl.signal : undefined,
     }).then(function (r) { clearTimeout(id); return r; }, function (e) { clearTimeout(id); throw e; });
-  };
+  }
 
   // Notificaciones al iPhone de un amigo (función "avisar" del sitio; el servidor verifica cada caso).
   // Como mucho una por tipo y persona cada 10 minutos desde este navegador.
