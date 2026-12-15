@@ -2,6 +2,9 @@
 // Corre en el servidor de Netlify por el mismo motivo que el juez: la clave de la API
 // de Anthropic nunca puede estar en el navegador.
 
+const crypto = require("crypto");
+
+const MAX_LARGO_PEDIDO = 10000;
 const MAX_CATEGORIAS = 12;
 const MAX_LARGO_CATEGORIA = 40;
 const MAX_LARGO_PALABRA = 40;
@@ -10,15 +13,53 @@ const TIMEOUT_ANTHROPIC_MS = 9000;
 // Limitador básico en memoria, igual que el del juez: solo frena ráfagas obvias.
 const llamadasRecientes = new Map();
 const VENTANA_RATE_LIMIT_MS = 60 * 1000;
-const MAX_LLAMADAS_POR_VENTANA = 12;
+// Por minuto: cada jugador identificado, todos los identificados de una misma red (una casa, una escuela) y, sin
+// identificar, los de una misma red.
+const MAX_POR_JUGADOR = 20, MAX_POR_RED = 40, MAX_SIN_IDENTIFICAR = 12;
 
-function estaBloqueadoPorRateLimit(ip) {
+function hayLugar(quien, maximo) {
   const ahora = Date.now();
-  const llamadas = (llamadasRecientes.get(ip) || []).filter(t => ahora - t < VENTANA_RATE_LIMIT_MS);
-  if (llamadas.length >= MAX_LLAMADAS_POR_VENTANA) return true;
+  // Los que pasaron hace más de un minuto se olvidan, para que la lista no crezca.
+  if (llamadasRecientes.size > 500) llamadasRecientes.forEach((v, k) => { if (ahora - v[v.length - 1] >= VENTANA_RATE_LIMIT_MS) llamadasRecientes.delete(k); });
+  const llamadas = (llamadasRecientes.get(quien) || []).filter(t => ahora - t < VENTANA_RATE_LIMIT_MS);
+  if (llamadas.length >= maximo) return false;
   llamadas.push(ahora);
-  llamadasRecientes.set(ip, llamadas);
-  return false;
+  llamadasRecientes.set(quien, llamadas);
+  return true;
+}
+function estaBloqueadoPorRateLimit(ip, jugador) {
+  if (!jugador) return !hayLugar("red " + ip, MAX_SIN_IDENTIFICAR);
+  return !hayLugar("jugador " + jugador, MAX_POR_JUGADOR) || !hayLugar("red con jugador " + ip, MAX_POR_RED);
+}
+
+// ---------- Quién pide (15/12/2026) ----------
+// La app nueva manda la credencial del jugador (idToken de Firebase, también si juega sin cuenta). Si falta, venció o es
+// falsa, el pedido se atiende igual, con el límite de siempre: las versiones viejas y la web no la mandan. Cuando casi
+// todos la manden se va a poder exigir. Es el mismo control de avisar.js.
+let certificados = null, certificadosHasta = 0;
+async function verificarJugador(idToken) {
+  if (typeof idToken !== "string" || idToken.length > 4000) return null;
+  const partes = idToken.split(".");
+  if (partes.length !== 3) return null;
+  const leer = x => Buffer.from(x.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 1200);
+  try {
+    const cabecera = JSON.parse(leer(partes[0]).toString()), datos = JSON.parse(leer(partes[1]).toString());
+    if (cabecera.alg !== "RS256" || datos.aud !== "tuttipuntofrutti" || datos.iss !== "https://securetoken.google.com/tuttipuntofrutti" ||
+      typeof datos.sub !== "string" || !datos.sub || !(datos.exp * 1000 > Date.now())) return null;
+    if (Date.now() > certificadosHasta) {
+      const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com", { signal: corte.signal });
+      if (!r.ok) return null;
+      certificados = await r.json();
+      certificadosHasta = Date.now() + 60 * 60 * 1000;
+    }
+    const cert = certificados[cabecera.kid];
+    return cert && crypto.createVerify("RSA-SHA256").update(partes[0] + "." + partes[1]).verify(cert, leer(partes[2])) ? datos.sub : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(reloj);
+  }
 }
 
 const PROMPTS_SISTEMA = {
@@ -102,16 +143,20 @@ exports.handler = async (event) => {
   if (!esOrigenPermitido(origen)) {
     return jsonResponse(403, { error: "Origen no permitido" });
   }
-  const ip = event.headers["x-nf-client-connection-ip"] || event.headers["client-ip"] || "desconocida";
-  if (estaBloqueadoPorRateLimit(ip)) {
-    return jsonResponse(429, { error: "Demasiadas consultas, esperá un momento" });
-  }
 
+  if (String(event.body || "").length > MAX_LARGO_PEDIDO) return jsonResponse(413, { error: "Pedido demasiado grande" });
   let body;
   try {
     body = JSON.parse(event.body || "{}");
   } catch (e) {
     return jsonResponse(400, { error: "JSON inválido" });
+  }
+  if (!body || typeof body !== "object") return jsonResponse(400, { error: "JSON inválido" });
+  const ip = event.headers["x-nf-client-connection-ip"] || event.headers["client-ip"] || "desconocida";
+  const jugador = await verificarJugador(body.idToken);
+  console.log("rival: " + (jugador ? "identificado" : "sin identificar")); // para saber cuándo se va a poder exigir
+  if (estaBloqueadoPorRateLimit(ip, jugador)) {
+    return jsonResponse(429, { error: "Demasiadas consultas, esperá un momento" });
   }
   const { letra, categorias, idioma } = body;
   if (typeof letra !== "string" || letra.length < 1 || letra.length > 2 || !Array.isArray(categorias)) {

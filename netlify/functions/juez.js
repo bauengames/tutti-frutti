@@ -5,10 +5,13 @@
 // Memoria del juez: lo que ya se decidió se guarda en Firebase (juezMemoria/{idioma}/{categoría}/{palabra})
 // y la próxima vez se responde sin preguntarle a la IA (más rápido y más barato).
 // - Válidas: se guardan siempre (las aceptó el juez o la apelación).
-// - Rechazadas: solo si las confirmó la apelación (el modelo más capaz), para no "aprender" errores del rápido.
-//   Sin apelación (desde el 23/11/2026) no se guardan rechazos nuevos: se vuelven a preguntar, con Haiku cuesta poco.
-//   Los que confirmó Sonnet antes quedan guardados,
-//   y con la versión de las instrucciones (VERSION_RECHAZOS): si se mejoran, los rechazos viejos se revisan de nuevo.
+// - Rechazadas (15/12/2026): la primera vez se anota y se vuelve a preguntar. Si el juez la rechaza otra vez, con al menos
+//   10 minutos de diferencia, queda rechazada 30 días y después se pregunta de nuevo: así un error no es para siempre.
+//   Si la segunda vez la acepta, queda como válida.
+// Cómo se guarda: {v:1,t} válida (las de antes del 15/12 son un 1 solo) · {r:1 o 2,m,p,t} rechazada una o dos veces ·
+//   {v:0,m,p} rechazada por la apelación vieja o a mano, sin vencimiento. t = fecha en milisegundos, p = VERSION_RECHAZOS:
+//   si se mejoran las instrucciones se sube y los rechazos se revisan. Para corregir a mano y que quede fijo, agregar f:1
+//   ({v:1,f:1} o {v:0,m:"motivo",f:1}).
 // Usa la cuenta de servicio (variable FIREBASE_SERVICE_ACCOUNT, la misma de avisar.js). El nodo no se puede
 // leer ni escribir desde los teléfonos (las reglas niegan todo lo que no está listado). Si la variable falta
 // o Firebase no contesta a tiempo, el juez funciona igual que antes, sin memoria.
@@ -19,7 +22,10 @@ const TIMEOUT_MEMORIA_MS = 1200;
 // Versión de los rechazos guardados: al mejorar las instrucciones del juez se sube y los rechazos viejos
 // se vuelven a revisar (las válidas se mantienen). 2 = palabras con varios significados (24/10/2026).
 const VERSION_RECHAZOS = 2;
+const RECHAZO_VALE_MS = 30 * 24 * 60 * 60 * 1000, ENTRE_RECHAZOS_MS = 10 * 60 * 1000;
 
+const MAX_LARGO_PEDIDO = 30000;
+const MAX_LARGO_ID = 160; // el id viaja a la IA: uno enorme es gasto
 const MAX_DISPUTAS = 30;
 const MAX_LARGO_PALABRA = 40;
 const MAX_LARGO_CATEGORIA = 40;
@@ -41,15 +47,53 @@ const TIMEOUT_MIN_APELACION_MS = 2500;
 // alcance de esta fase).
 const llamadasRecientes = new Map();
 const VENTANA_RATE_LIMIT_MS = 60 * 1000;
-const MAX_LLAMADAS_POR_VENTANA = 10;
+// Por minuto: cada jugador identificado, todos los identificados de una misma red (una casa, una escuela) y, sin
+// identificar, los de una misma red.
+const MAX_POR_JUGADOR = 20, MAX_POR_RED = 40, MAX_SIN_IDENTIFICAR = 10;
 
-function estaBloqueadoPorRateLimit(ip) {
+function hayLugar(quien, maximo) {
   const ahora = Date.now();
-  const llamadas = (llamadasRecientes.get(ip) || []).filter(t => ahora - t < VENTANA_RATE_LIMIT_MS);
-  if (llamadas.length >= MAX_LLAMADAS_POR_VENTANA) return true;
+  // Los que pasaron hace más de un minuto se olvidan, para que la lista no crezca.
+  if (llamadasRecientes.size > 500) llamadasRecientes.forEach((v, k) => { if (ahora - v[v.length - 1] >= VENTANA_RATE_LIMIT_MS) llamadasRecientes.delete(k); });
+  const llamadas = (llamadasRecientes.get(quien) || []).filter(t => ahora - t < VENTANA_RATE_LIMIT_MS);
+  if (llamadas.length >= maximo) return false;
   llamadas.push(ahora);
-  llamadasRecientes.set(ip, llamadas);
-  return false;
+  llamadasRecientes.set(quien, llamadas);
+  return true;
+}
+function estaBloqueadoPorRateLimit(ip, jugador) {
+  if (!jugador) return !hayLugar("red " + ip, MAX_SIN_IDENTIFICAR);
+  return !hayLugar("jugador " + jugador, MAX_POR_JUGADOR) || !hayLugar("red con jugador " + ip, MAX_POR_RED);
+}
+
+// ---------- Quién pide (15/12/2026) ----------
+// La app nueva manda la credencial del jugador (idToken de Firebase, también si juega sin cuenta). Si falta, venció o es
+// falsa, el pedido se atiende igual, con el límite de siempre: las versiones viejas y la web no la mandan. Cuando casi
+// todos la manden se va a poder exigir. Es el mismo control de avisar.js.
+let certificados = null, certificadosHasta = 0;
+async function verificarJugador(idToken) {
+  if (typeof idToken !== "string" || idToken.length > 4000) return null;
+  const partes = idToken.split(".");
+  if (partes.length !== 3) return null;
+  const leer = x => Buffer.from(x.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 1200);
+  try {
+    const cabecera = JSON.parse(leer(partes[0]).toString()), datos = JSON.parse(leer(partes[1]).toString());
+    if (cabecera.alg !== "RS256" || datos.aud !== "tuttipuntofrutti" || datos.iss !== "https://securetoken.google.com/tuttipuntofrutti" ||
+      typeof datos.sub !== "string" || !datos.sub || !(datos.exp * 1000 > Date.now())) return null;
+    if (Date.now() > certificadosHasta) {
+      const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com", { signal: corte.signal });
+      if (!r.ok) return null;
+      certificados = await r.json();
+      certificadosHasta = Date.now() + 60 * 60 * 1000;
+    }
+    const cert = certificados[cabecera.kid];
+    return cert && crypto.createVerify("RSA-SHA256").update(partes[0] + "." + partes[1]).verify(cert, leer(partes[2])) ? datos.sub : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(reloj);
+  }
 }
 
 const PROMPTS_SISTEMA = {
@@ -399,8 +443,8 @@ function rutaMemoria(idioma, categoria, palabra) {
   if (!c || !p) return null;
   return "juezMemoria/" + idioma + "/" + encodeURIComponent(c) + "/" + encodeURIComponent(p);
 }
-// Devuelve id -> { id, valida, motivo } con lo que ya se sabía.
-async function recordar(idioma, disputas) {
+// Devuelve id -> { id, valida, motivo } con lo que ya se sabía. En "rechazos" anota los que todavía no alcanzan.
+async function recordar(idioma, disputas, rechazos) {
   const sabidas = new Map();
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) return sabidas;
   try {
@@ -411,8 +455,13 @@ async function recordar(idioma, disputas) {
       if (!ruta) return null;
       const r = await fetch(`${BASE_DATOS}/${ruta}.json`, { headers: { Authorization: "Bearer " + token } });
       const v = r.ok ? await r.json() : null;
-      if (v === 1) return { id: d.id, valida: true, motivo: "" };
-      if (v && v.v === 0 && (v.p || 1) >= VERSION_RECHAZOS) return { id: d.id, valida: false, motivo: String(v.m || "").slice(0, 200) };
+      if (v === 1 || (v && v.v === 1)) return { id: d.id, valida: true, motivo: "" };
+      const no = { id: d.id, valida: false, motivo: String((v && v.m) || "").slice(0, 200) };
+      if (v && v.v === 0 && (v.f || (v.p || 1) >= VERSION_RECHAZOS)) return no;
+      if (v && v.r && v.p === VERSION_RECHAZOS) {
+        if (v.r === 2 && Date.now() - v.t < RECHAZO_VALE_MS) return no;
+        rechazos.set(d.id, v);
+      }
       return null;
     })), TIMEOUT_MEMORIA_MS);
     (resultados || []).forEach(x => { if (x) sabidas.set(x.id, x); });
@@ -421,8 +470,8 @@ async function recordar(idioma, disputas) {
   }
   return sabidas;
 }
-// Guarda lo decidido. Las rechazadas solo si las confirmó la apelación.
-async function aprender(idioma, disputas, veredictos, confirmadasPorApelacion) {
+// Guarda lo decidido.
+async function aprender(idioma, disputas, veredictos, confirmadasPorApelacion, rechazos) {
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) return;
   try {
     const token = await conLimite(tokenDeAcceso(), TIMEOUT_MEMORIA_MS);
@@ -433,8 +482,11 @@ async function aprender(idioma, disputas, veredictos, confirmadasPorApelacion) {
       const ruta = rutaMemoria(idioma, d.categoria, d.palabra);
       if (!ruta) return null;
       let valor = null;
-      if (v.valida) valor = 1;
-      else if (confirmadasPorApelacion.has(d.id)) valor = { v: 0, m: String(v.motivo || "").slice(0, 120), p: VERSION_RECHAZOS };
+      const antes = rechazos.get(d.id), m = String(v.motivo || "").slice(0, 120);
+      if (v.valida) valor = { v: 1, t: Date.now() };
+      else if (confirmadasPorApelacion.has(d.id)) valor = { v: 0, m, p: VERSION_RECHAZOS };
+      else if (!antes) valor = { r: 1, m, p: VERSION_RECHAZOS, t: Date.now() };
+      else if (Date.now() - antes.t >= ENTRE_RECHAZOS_MS) valor = { r: 2, m, p: VERSION_RECHAZOS, t: Date.now() };
       if (valor === null) return null;
       return fetch(`${BASE_DATOS}/${ruta}.json`, { method: "PUT", headers: { Authorization: "Bearer " + token }, body: JSON.stringify(valor) });
     }).filter(Boolean);
@@ -493,16 +545,20 @@ exports.handler = async (event) => {
     return jsonResponse(403, { error: "Origen no permitido" });
   }
 
-  const ip = event.headers["x-nf-client-connection-ip"] || event.headers["client-ip"] || "desconocida";
-  if (estaBloqueadoPorRateLimit(ip)) {
-    return jsonResponse(429, { error: "Demasiadas consultas, esperá un momento" });
-  }
 
+  if (String(event.body || "").length > MAX_LARGO_PEDIDO) return jsonResponse(413, { error: "Pedido demasiado grande" });
   let body;
   try {
     body = JSON.parse(event.body || "{}");
   } catch (e) {
     return jsonResponse(400, { error: "JSON inválido" });
+  }
+  if (!body || typeof body !== "object") return jsonResponse(400, { error: "JSON inválido" });
+  const ip = event.headers["x-nf-client-connection-ip"] || event.headers["client-ip"] || "desconocida";
+  const jugador = await verificarJugador(body.idToken);
+  console.log("juez: " + (jugador ? "identificado" : "sin identificar")); // para saber cuándo se va a poder exigir
+  if (estaBloqueadoPorRateLimit(ip, jugador)) {
+    return jsonResponse(429, { error: "Demasiadas consultas, esperá un momento" });
   }
 
   const { salaId, ronda, letra, disputas, idioma } = body;
@@ -520,7 +576,7 @@ exports.handler = async (event) => {
     if (!d || typeof d.id !== "string" || typeof d.categoria !== "string" || typeof d.palabra !== "string") {
       return jsonResponse(400, { error: "Una disputa tiene formato inválido" });
     }
-    if (d.categoria.length > MAX_LARGO_CATEGORIA || d.palabra.length > MAX_LARGO_PALABRA) {
+    if (d.id.length > MAX_LARGO_ID || d.categoria.length > MAX_LARGO_CATEGORIA || d.palabra.length > MAX_LARGO_PALABRA) {
       return jsonResponse(400, { error: "Palabra o categoría demasiado larga" });
     }
     // En los jefes de la Aventura cada categoría tiene su propia letra.
@@ -548,7 +604,8 @@ exports.handler = async (event) => {
   const todas = paraElJuez.map(d => ({ id: d.id, categoria: d.categoria, palabra: conMayusculaInicial(d.palabra) }));
 
   // Primero la memoria: lo que ya se decidió antes no se le vuelve a preguntar a la IA.
-  const sabidas = await recordar(idioma2, todas);
+  const rechazos = new Map();
+  const sabidas = await recordar(idioma2, todas, rechazos);
   const disputasJuez = todas.filter(d => !sabidas.has(d.id));
   if (disputasJuez.length === 0) {
     return jsonResponse(200, { veredictos: todas.map(d => sabidas.get(d.id)).concat(veredictosLetra) });
@@ -573,7 +630,7 @@ exports.handler = async (event) => {
     }
   }
 
-  await aprender(idioma2, disputasJuez, primera, confirmadas);
+  await aprender(idioma2, disputasJuez, primera, confirmadas, rechazos);
 
   // Si al primer juez le faltó algún id, esa palabra cuenta como válida:
   // el juego nunca se traba por una respuesta incompleta.

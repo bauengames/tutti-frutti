@@ -39,21 +39,49 @@ async function tokenDeAcceso() {
   return acceso;
 }
 
-// Puntajes del día (ordenados), con memoria de unos minutos.
+// Puntajes del día (ordenados), con memoria de unos minutos. Si Firebase falla se usa lo último que se leyó bien (hasta un
+// día); si no hay nada, se contesta con error y la app esconde la frase. Antes un error se leía como "jugaron 0".
 const memoria = {};
 async function puntajes(fecha) {
   const m = memoria[fecha];
   if (m && Date.now() - m.at < CACHE_MS) return m.lista;
-  const r = await fetch(`${BASE}/daily/${fecha}.json`, { headers: { Authorization: "Bearer " + (await tokenDeAcceso()) } });
-  const datos = r.ok ? await r.json() : null;
+  let datos;
+  try {
+    const r = await fetch(`${BASE}/daily/${fecha}.json`, { headers: { Authorization: "Bearer " + (await tokenDeAcceso()) } });
+    if (!r.ok) throw new Error("Firebase " + r.status);
+    datos = await r.json();
+  } catch (e) {
+    if (m) return m.lista;
+    throw e;
+  }
   const lista = Object.values(datos || {}).map((x) => Number(x && x.score) || 0).sort((a, b) => a - b);
   memoria[fecha] = { at: Date.now(), lista };
-  Object.keys(memoria).forEach((k) => { if (Date.now() - memoria[k].at > CACHE_MS) delete memoria[k]; });
+  Object.keys(memoria).forEach((k) => { if (Date.now() - memoria[k].at > 24 * 60 * 60 * 1000) delete memoria[k]; });
   return lista;
+}
+
+// Los mismos controles básicos del juez: de dónde viene el pedido y cuántos por minuto desde una misma red.
+const HOSTS_PERMITIDOS = new Set(["tuttipuntofrutti.com", "www.tuttipuntofrutti.com", "tuttipuntofrutti.netlify.app", "localhost", "127.0.0.1"]);
+function esOrigenPermitido(origen) {
+  let host;
+  try { host = new URL(origen).hostname; } catch (e) { return false; }
+  return HOSTS_PERMITIDOS.has(host) || host.endsWith("--tuttipuntofrutti.netlify.app");
+}
+const llamadasRecientes = new Map(), VENTANA_MS = 60 * 1000, MAX_POR_RED = 30;
+function hayLugar(ip) {
+  const ahora = Date.now();
+  if (llamadasRecientes.size > 500) llamadasRecientes.forEach((v, k) => { if (ahora - v[v.length - 1] >= VENTANA_MS) llamadasRecientes.delete(k); });
+  const llamadas = (llamadasRecientes.get(ip) || []).filter((t) => ahora - t < VENTANA_MS);
+  if (llamadas.length >= MAX_POR_RED) return false;
+  llamadas.push(ahora);
+  llamadasRecientes.set(ip, llamadas);
+  return true;
 }
 
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return responder(405, { error: "método" });
+  if (!esOrigenPermitido(event.headers.origin || event.headers.referer || "")) return responder(403, { error: "origen" });
+  if (!hayLugar(event.headers["x-nf-client-connection-ip"] || event.headers["client-ip"] || "desconocida")) return responder(429, { error: "demasiados" });
   let pedido;
   try { pedido = JSON.parse(event.body || "{}"); } catch (e) { return responder(400, { error: "pedido" }); }
   const fecha = String(pedido.fecha || "");
