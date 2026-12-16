@@ -5617,30 +5617,56 @@ function showSearchingScreen() {
   showScreen("screen-searching");
 }
 
+function miLugarEnLaCola() {
+  return {
+    name: state.playerName,
+    avatar: getMyAvatar(),
+    status: "waiting",
+    createdAt: window.FB.serverTimestamp(),
+    roomCode: null,
+  };
+}
+
+// (15/12/2026, J6) Cuida tu lugar en la cola mientras buscás. Si se corta la conexión un momento (por ejemplo, al salir un
+// rato de la página), Firebase borra tu lugar y nadie lo volvía a poner. Si quien te eligió se caía antes de avisarte, quedabas
+// reservado. En los dos casos se buscaba para siempre, y tampoco entraba Frutibot.
+const RECLAMO_MAX_MS = 12000;
+async function cuidarMiLugar() {
+  const lugar = state.miLugar, busqueda = state.busqueda;
+  if (!state.queueRef || !lugar || state.buscandoRival) return;
+  const visto = lugar.status;
+  const trabado = visto === "busy" || visto === "bot" || (visto === "claimed" && Date.now() - lugar.at > RECLAMO_MAX_MS);
+  if (visto !== null && !trabado) return;
+  const ref = queueEntryRef(state.playerId);
+  const r = await window.FB.runTransaction(ref, current => {
+    if (current === null) return miLugarEnLaCola();
+    return trabado && current.status === visto ? { ...current, status: "waiting" } : undefined;
+  });
+  if (state.busqueda !== busqueda) { if (r.committed) await window.FB.remove(ref); return; } // ya no estás buscando
+  window.FB.onDisconnect(ref).remove();
+}
+
 function startRandomMatch() {
   whenFirebaseReady(async () => {
     state.online = true;
     state.busqueda = (state.busqueda || 0) + 1;
     showSearchingScreen();
 
-    await window.FB.set(queueEntryRef(state.playerId), {
-      name: state.playerName,
-      avatar: getMyAvatar(),
-      status: "waiting",
-      createdAt: window.FB.serverTimestamp(),
-      roomCode: null,
-    });
+    await window.FB.set(queueEntryRef(state.playerId), miLugarEnLaCola());
     window.FB.onDisconnect(queueEntryRef(state.playerId)).remove();
 
     state.queueRef = queueEntryRef(state.playerId);
+    state.miLugar = null;
     window.FB.onValue(state.queueRef, (snap) => {
       const data = snap.val();
+      const estado = data ? data.status : null;
+      if (!state.miLugar || state.miLugar.status !== estado) state.miLugar = { status: estado, at: Date.now() };
       if (data && data.status === "matched" && data.roomCode) {
         joinMatchedRoom(data.roomCode);
       }
     });
 
-    tryFindOpponent();
+    tryFindOpponent().catch(e => console.error("al azar", e));
     scheduleRetryFindOpponent();
 
     clearTimeout(state.randomSearchTimeoutId);
@@ -5654,12 +5680,19 @@ function scheduleRetryFindOpponent() {
   const delay = 2500 + Math.random() * 2000;
   state.randomRetryTimeoutId = setTimeout(async () => {
     if (document.querySelector(".screen.active").id !== "screen-searching") return;
-    await tryFindOpponent();
-    scheduleRetryFindOpponent();
+    const busqueda = state.busqueda;
+    try { await cuidarMiLugar(); await tryFindOpponent(); } catch (e) { console.error("al azar", e); } // sin conexión: se reintenta
+    if (state.busqueda === busqueda) scheduleRetryFindOpponent();
   }, delay);
 }
 
 async function tryFindOpponent() {
+  if (state.buscandoRival) return; // una búsqueda a la vez
+  state.buscandoRival = true;
+  try { await buscarRival(); } finally { state.buscandoRival = false; }
+}
+
+async function buscarRival() {
   // Si mientras se esperaba la respuesta la búsqueda terminó (te emparejaron, saliste), no se toca la cola:
   // antes podía pisar el "claimed", reclamar una segunda sala o volver a poner tu lugar en la cola sin nombre.
   const busqueda = state.busqueda;
@@ -5745,13 +5778,20 @@ async function claimOpponent(candidateId) {
       [candidateId]: { name: candidateData.name || t("opponent_generic"), score: 0, avatar: avatarOf(candidateData) },
     },
   };
-  await window.FB.set(roomsRef(), roomData);
+  try {
+    await window.FB.set(roomsRef(), roomData);
+    await window.FB.update(queueEntryRef(candidateId), { status: "matched", roomCode: state.roomCode });
+  } catch (e) {
+    // No se le pudo avisar (se fue, o tardamos tanto que volvió a la cola): se deshace la sala y se sigue buscando.
+    console.error("al azar", e);
+    window.FB.remove(roomsRef()).catch(() => { /* no se llegó a crear */ });
+    state.roomCode = null;
+    return false;
+  }
   state.isHost = true;
   state.room = roomData; // disponible ya mismo, sin esperar a que llegue el primer snapshot de la suscripción
   recordGameStart();
   setupDisconnectHandling();
-
-  await window.FB.update(queueEntryRef(candidateId), { status: "matched", roomCode: state.roomCode });
 
   cleanupRandomSearch();
   subscribeToRoom();
@@ -5804,7 +5844,7 @@ function showRandomSearchTimeoutOptions() {
 
 function keepSearching() {
   showSearchingScreen();
-  tryFindOpponent();
+  tryFindOpponent().catch(e => console.error("al azar", e));
   clearTimeout(state.randomSearchTimeoutId);
   state.randomSearchTimeoutId = setTimeout(showRandomSearchTimeoutOptions, RANDOM_SEARCH_TIMEOUT);
   scheduleBotMatch();
@@ -6659,14 +6699,15 @@ function hostFinalizeReviewNow() {
   if (state.room) hostFinalizeReview(state.room.round);
 }
 
-async function hostFinalizeReview(round) {
+// retomar: la sala ya estaba con el juez, pero quien calculaba se cortó (juego/sala.js).
+async function hostFinalizeReview(round, retomar = false) {
   if (state.reviewFinalizing) return;
   state.reviewFinalizing = true;
   try {
     const snap = await window.FB.get(roomsRef());
     if (!snap.exists()) return;
     const data = snap.val();
-    if (data.status !== "review") return;
+    if (data.round !== round || !(data.status === "review" || (retomar && data.status === "judging"))) { state.reviewFinalizing = false; return; }
     await computeAndApplyScores(data, round);
   } catch (e) {
     // Sin conexión o rechazado: se libera para que el próximo "Listo" (o el tiempo) lo vuelva a intentar.
@@ -6871,6 +6912,9 @@ async function computeAndApplyScores(data, round) {
   updates[`judgeInfo/${round}`] = judgeInfo;
   updates[`penalties/${round}`] = penalties;
   updates.status = "results";
+  // Si mientras pensaba el juez otro teléfono ya cerró esta ronda, no se pisa la que sigue.
+  const ahora = (await window.FB.get(salaRef)).val();
+  if (!ahora || ahora.round !== round || (ahora.status !== "review" && ahora.status !== "judging")) return;
   await window.FB.update(salaRef, updates);
 }
 
@@ -7042,6 +7086,12 @@ function renderOnlineResults(data) {
     animateCount(row.querySelector(".rank-score"), Math.max(0, p.score - roundGain(p.pid)), p.score, " pts", 1100);
   });
 
+  renderResultsFooter(data);
+}
+
+// Aparte, para poder redibujarlo si cambia quién maneja la sala.
+function renderResultsFooter(data) {
+  const round = data.round, players = data.players || {};
   const nextBtn = document.getElementById("nextRoundBtn");
   const waitingNote = document.getElementById("waitingHostNote");
   const isLastRound = data.config.totalRounds && round >= data.config.totalRounds;

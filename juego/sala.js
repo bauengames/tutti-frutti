@@ -12,15 +12,20 @@
       quedaba como conectado para siempre y la revisión esperaba su "Listo".
    5. Partidas sin límite de rondas: no había forma de terminarlas (nunca llegaba el final, ni la revancha, ni la XP de
       la partida). Quien creó la sala tiene "Terminar la partida" en el resultado de cada ronda.
+   6. (15/12/2026) Pasar el mando: si quien creó la sala no está por más de 20 segundos y quedan dos personas o más, sigue
+      otra persona (la primera conectada, y si su versión no sabe hacerlo, la siguiente). Necesita la regla de rooms/hostId;
+      sin ella, o si quedás solo, sale el aviso del punto 3. Quien se fue puede volver, como uno más.
+   7. (15/12/2026) Retomar: si la página de quien maneja la sala se cerró a mitad de una votación, de juntar respuestas o del
+      juez, la sala quedaba trabada. Ahora, quien la maneja (al volver, o quien tomó el mando) sigue desde ahí.
    Se carga después de juego/revision.js. */
 (function () {
   var TEXTOS = {
-    es: { se_fue: "{n} salió de la sala", se_fue_p: "Sin quien creó la sala, la partida no puede seguir.", volver: "Volver al inicio", terminar: "Terminar la partida" },
-    en: { se_fue: "{n} left the room", se_fue_p: "The game can't go on without the person who created the room.", volver: "Back to home", terminar: "End the game" },
-    pt: { se_fue: "{n} saiu da sala", se_fue_p: "Sem quem criou a sala, a partida não pode continuar.", volver: "Voltar ao início", terminar: "Encerrar a partida" },
-    de: { se_fue: "{n} hat den Raum verlassen", se_fue_p: "Ohne die Person, die den Raum erstellt hat, kann die Partie nicht weitergehen.", volver: "Zum Start", terminar: "Partie beenden" },
-    fr: { se_fue: "{n} a quitté le salon", se_fue_p: "Sans la personne qui a créé le salon, la partie ne peut pas continuer.", volver: "Retour à l'accueil", terminar: "Terminer la partie" },
-    it: { se_fue: "{n} ha lasciato la stanza", se_fue_p: "Senza chi ha creato la stanza, la partita non può continuare.", volver: "Torna all'inizio", terminar: "Termina la partita" },
+    es: { mando: "Ahora la sala la manejás vos", se_fue: "{n} salió de la sala", se_fue_p: "Se fue quien creó la sala y la partida no puede seguir.", volver: "Volver al inicio", terminar: "Terminar la partida" },
+    en: { mando: "You're running the room now", se_fue: "{n} left the room", se_fue_p: "The game can't go on without the person who created the room.", volver: "Back to home", terminar: "End the game" },
+    pt: { mando: "Agora você comanda a sala", se_fue: "{n} saiu da sala", se_fue_p: "Quem criou a sala saiu e a partida não pode continuar.", volver: "Voltar ao início", terminar: "Encerrar a partida" },
+    de: { mando: "Du leitest jetzt den Raum", se_fue: "{n} hat den Raum verlassen", se_fue_p: "Ohne die Person, die den Raum erstellt hat, kann die Partie nicht weitergehen.", volver: "Zum Start", terminar: "Partie beenden" },
+    fr: { mando: "C'est toi qui gères le salon maintenant", se_fue: "{n} a quitté le salon", se_fue_p: "Sans la personne qui a créé le salon, la partie ne peut pas continuer.", volver: "Retour à l'accueil", terminar: "Terminer la partie" },
+    it: { mando: "Ora la stanza la gestisci tu", se_fue: "{n} ha lasciato la stanza", se_fue_p: "Senza chi ha creato la stanza, la partita non può continuare.", volver: "Torna all'inizio", terminar: "Termina la partita" },
   };
   function tx(k, v) {
     var s = (TEXTOS[state.lang] || TEXTOS.es)[k] || TEXTOS.es[k];
@@ -88,6 +93,57 @@
     var cerrarAntes = este.cerrar;
     este.cerrar = function () { if (aviso === este) aviso = null; return cerrarAntes.apply(this, arguments); };
   }
+  // ---------- 6. Pasar el mando ----------
+  // Tu turno para tomarlo, entre los conectados: 0 es el primero. -1 si no corresponde (quedás solo, o ya no estás).
+  function miTurno(data) {
+    var ids = Object.keys((data || {}).players || {}).filter(function (pid) { return pid !== data.hostId && pid !== data.bot && data.players[pid].connected === true; });
+    return ids.length >= 2 ? ids.indexOf(state.playerId) : -1;
+  }
+  function pasarMando() {
+    var turno = miTurno(state.room);
+    if (turno < 0) { mostrarAviso(); return; }
+    esperaId = setTimeout(function () {
+      esperaId = null;
+      var data = state.room, codigo = state.roomCode;
+      if (!state.online || state.isHost || !anfitrionFuera(data)) return;
+      var fuera = data.hostId;
+      window.FB.runTransaction(window.FB.ref(window.FB.db, "rooms/" + codigo + "/hostId"), function (actual) {
+        return actual === fuera ? state.playerId : undefined;
+      }, { applyLocally: false }).then(function (r) {
+        if (state.roomCode !== codigo || !state.online) return;
+        if (r.committed) seedToast(tx("mando")); else mostrarAviso();
+      }).catch(mostrarAviso); // sin la regla publicada, o volvió justo
+    }, turno * 3000);
+  }
+  function cambioElMando(data) {
+    state.pendingRound = null;
+    clearTimeout(state.voteTimeoutId);
+    if (state.isHost) { state.reviewFinalizing = false; state.salaAuto = false; state.ultimoArranque = null; }
+    var pantalla = (document.querySelector(".screen.active") || {}).id;
+    if (pantalla === "screen-waiting") renderWaitingRoom(data);
+    else if (pantalla === "screen-results") { renderResultsFooter(data); botonTerminar(data); }
+    else if (pantalla === "screen-final") renderRematchState(data);
+    else if (pantalla === "screen-review") document.getElementById("reviewFinalizeBtn").style.display = state.isHost && state.reviewReadySent ? "block" : "none";
+  }
+
+  // ---------- 7. Retomar una sala trabada ----------
+  var fase = { clave: "", at: 0, veces: 0 };
+  function retomar() {
+    var d = state.room;
+    if (!state.online || !state.roomCode || !d) { fase.clave = ""; return; }
+    var clave = [state.roomCode, d.status, d.round, state.isHost].join(":");
+    if (fase.clave !== clave) fase = { clave: clave, at: Date.now(), veces: 0 };
+    if (!state.isHost || (APP.sinConexion && APP.sinConexion())) return;
+    var hace = Date.now() - fase.at;
+    if (d.status === "review" && !state.reviewFinalizing) checkAllReviewReady(d);
+    else if (d.status === "judging" && !state.reviewFinalizing && hace >= 2000 && fase.veces < 3) { fase.veces++; hostFinalizeReview(d.round, true); }
+    else if (d.status === "collecting" && hace >= 9000 && fase.veces < 3) { fase.veces++; hostOpenReview(d.round).catch(function () { /* se reintenta */ }); }
+    else if (d.status === "voting" && !(state.pendingRound && state.pendingRound.round === d.round) && hace >= (VOTE_SECONDS + 2) * 1000 && fase.veces < 1) {
+      fase.veces++; state.ultimoArranque = null; lastHandledStatus = null; hostStartGame();
+    }
+  }
+  setInterval(function () { try { retomar(); } catch (e) { console.error("sala", e); } }, 1500);
+
   // ---------- 4. Rival de "Al azar" que nunca entró ----------
   function marcarAusentes(data) {
     if (!state.isHost || !data || data.status !== "review" || !data.players) return;
@@ -100,31 +156,34 @@
 
   var salaAntes = window.handleRoomUpdate;
   if (typeof salaAntes === "function") window.handleRoomUpdate = function (data) {
+    var mandaba = state.isHost;
+    if (state.online && data && data.hostId) state.isHost = data.hostId === state.playerId;
     var r = salaAntes.apply(this, arguments);
+    try { if (state.online && mandaba !== state.isHost) cambioElMando(data); } catch (e) { console.error("sala", e); }
     try { marcarAusentes(data); } catch (e) { console.error("sala", e); }
     try {
       if (!state.online || state.isHost || !anfitrionFuera(data)) cerrarAviso();
-      else if (!esperaId && !aviso) esperaId = setTimeout(mostrarAviso, ESPERA);
+      else if (!esperaId && !aviso) esperaId = setTimeout(pasarMando, ESPERA);
     } catch (e) { console.error("sala", e); }
     return r;
   };
 
   // ---------- 5. Terminar una partida sin límite de rondas ----------
+  function botonTerminar(data) {
+    var pie = document.querySelector("#screen-results .actions-row");
+    var viejo = document.getElementById("salaTerminar");
+    if (viejo) viejo.remove();
+    if (!pie || !state.isHost || !data || !data.config || data.config.totalRounds) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "salaTerminar"; b.className = "secondary sala-terminar";
+    b.textContent = tx("terminar");
+    b.addEventListener("click", function () { b.disabled = true; hostNextRoundOrFinal(data, true); });
+    pie.appendChild(b);
+  }
   var resultadoAntes = window.renderOnlineResults;
   if (typeof resultadoAntes === "function") window.renderOnlineResults = function (data) {
     var r = resultadoAntes.apply(this, arguments);
-    try {
-      var pie = document.querySelector("#screen-results .actions-row");
-      var viejo = document.getElementById("salaTerminar");
-      if (viejo) viejo.remove();
-      if (pie && state.isHost && data && data.config && !data.config.totalRounds) {
-        var b = document.createElement("button");
-        b.type = "button"; b.id = "salaTerminar"; b.className = "secondary sala-terminar";
-        b.textContent = tx("terminar");
-        b.addEventListener("click", function () { b.disabled = true; hostNextRoundOrFinal(data, true); });
-        pie.appendChild(b);
-      }
-    } catch (e) { console.error("sala", e); }
+    try { botonTerminar(data); } catch (e) { console.error("sala", e); }
     return r;
   };
 })();
