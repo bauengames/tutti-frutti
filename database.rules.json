@@ -131,6 +131,9 @@
               ".validate": false
             }
           }
+        },
+        "hostId": {
+          ".write": "auth != null && data.exists() && newData.val() === auth.uid && data.parent().child('players').child(auth.uid).child('connected').val() === true && data.parent().child('players').child(data.val()).child('connected').val() === false"
         }
       }
     },
