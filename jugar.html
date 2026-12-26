@@ -5107,6 +5107,7 @@ function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   if (id === "screen-judging") setMascot("judgingMascot", "thinking", "mascot_thinking");
+  if (id !== "screen-game" && logrosEnEspera && logrosEnEspera.length) mostrarLogrosEnEspera();
 }
 
 function inlineIcon(name) {
@@ -8884,7 +8885,15 @@ function checkAchievements() {
   fresh.forEach((a, i) => setTimeout(() => showAchievementToast(a), i * 900));
 }
 
+// (26/12/2026) Durante una ronda el cartel tapaba la letra y los botones con el reloj corriendo: se guarda y sale al
+// pasar a otra pantalla (showScreen), como en la app.
+var logrosEnEspera = [];
+function mostrarLogrosEnEspera() {
+  logrosEnEspera.splice(0).forEach((a, i) => setTimeout(() => showAchievementToast(a), 400 + i * 900));
+}
 function showAchievementToast(a) {
+  const juego = document.getElementById("screen-game");
+  if (juego && juego.classList.contains("active")) { logrosEnEspera.push(a); return; }
   const stack = document.getElementById("toastStack");
   if (!stack) return;
   const el = document.createElement("div");
