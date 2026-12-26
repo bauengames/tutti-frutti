@@ -11,7 +11,10 @@
 <!-- La pantalla del juego no tiene contenido propio para buscadores: noindex, follow.
      Si la URL trae código de sala (?room=...), además nofollow. -->
 <meta name="robots" content="noindex, follow" />
-<script>if (/[?&]room=/.test(location.search)) document.querySelector('meta[name="robots"]').setAttribute("content", "noindex, nofollow");</script>
+<script>if (/[?&]room=/.test(location.search)) document.querySelector('meta[name="robots"]').setAttribute("content", "noindex, nofollow");
+// La dirección con la que se llegó, antes de que el juego la limpie (history.replaceState): la leen las estadísticas
+// (analytics.js, por las marcas de campaña) y la pantalla del link compartido (juego/llegada.js).
+window.__llegada = location.href;</script>
 <!-- Aplica el tema elegido antes de dibujar nada (igual que en las demás páginas): así al entrar
      no se ve primero el tema claro de fábrica y después un fundido al tuyo. -->
 <script>
@@ -1378,8 +1381,18 @@ html[data-light] .duel-info span.good, html[data-light] .duel-info span.bad { co
 <meta name="google-adsense-account" content="ca-pub-9897296561814312" />
 <script src="/analytics.js" defer></script>
 <script src="/cookie-consent.js" defer></script>
-<!-- Cartelito de Apple "Abrir en la App Store": solo lo muestra Safari en iPhone; en compu y Android no aparece nada. -->
-<meta name="apple-itunes-app" content="app-id=6820982794, app-argument=https://tuttipuntofrutti.com/jugar" />
+<!-- Cartelito de Apple "Abrir en la App Store": solo lo muestra Safari en iPhone; en compu y Android no aparece nada.
+     app-argument lleva el link con el que se llegó (desafío, duelo, sala...), para que "Abrir" lo pase a la app. -->
+<script>
+(function () {
+  var m = document.createElement("meta");
+  m.name = "apple-itunes-app";
+  // Solo letras, números y lo que usa una dirección; la coma separaría los datos de la etiqueta.
+  var q = location.search.replace(/[^A-Za-z0-9=&?_.%-]/g, "");
+  m.content = "app-id=6820982794, app-argument=https://tuttipuntofrutti.com/jugar" + q;
+  document.head.appendChild(m);
+})();
+</script>
 <!-- En Android, un cartel propio con el link a Google Play (app-android.js). -->
 <script src="/app-android.js" defer></script>
 <link rel="stylesheet" href="/juego/juego.css" />
@@ -1903,6 +1916,28 @@ html[data-light] .duel-info span.good, html[data-light] .duel-info span.bad { co
         <button class="secondary" onclick="goToLobby()" data-i18n="lobby_btn">Volver al lobby</button>
         <button class="primary" onclick="acceptDuel()" data-i18n="duel_accept_btn">Aceptar el desafío</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- LINK COMPARTIDO: desafío del día o Contrarreloj (juego/llegada.js) -->
+<div class="screen" id="screen-llegada">
+  <div class="results">
+    <div class="results-card">
+      <div class="hero-band">
+        <div class="duel-intro-avatar llegada-icono" id="llegadaIcono"></div>
+        <h2 id="llegadaTitulo"></h2>
+        <p id="llegadaLead"></p>
+      </div>
+      <div class="field" style="margin-top:18px;">
+        <label class="label" for="llegadaNombre" data-i18n="label_player_name">Tu nombre</label>
+        <input type="text" id="llegadaNombre" maxlength="30" autocomplete="nickname" enterkeyhint="go" onkeydown="if (event.key === 'Enter') appLlegadaJugar()" />
+        <p class="hint llegada-falta" id="llegadaFalta" role="alert" style="display:none;"></p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="llegadaJugar" onclick="appLlegadaJugar()">Jugar</button>
+      <p class="hint llegada-modo" id="llegadaModo"></p>
+      <button type="button" class="btn btn-secondary btn-block" id="llegadaOtros" onclick="appLlegadaOtros()">Ver otros juegos</button>
+      <a class="llegada-app" id="llegadaApp" style="display:none;" rel="noopener"></a>
     </div>
   </div>
 </div>
@@ -5175,19 +5210,11 @@ function applyPackLinkFromUrl() {
   setLobbyView("online");
 }
 
-// /jugar?desafio (desde la página /desafio-del-dia): abre el desafío del día.
-// Si todavía no hay nombre, lleva el foco al campo de nombre en vez de mostrar un alerta.
+// /jugar?desafio[=64&dia=AAAA-MM-DD] y /jugar?contrarreloj[=210]: la pantalla de llegada (juego/llegada.js, que lee
+// window.__llegada). Acá solo se limpia la dirección, como con los demás links.
 function applyDailyLinkFromUrl() {
   const params = new URLSearchParams(location.search);
-  if (!params.has("desafio")) return;
-  history.replaceState(null, "", location.pathname);
-  const nameInput = document.getElementById("playerName");
-  if (nameInput && nameInput.value.trim()) {
-    openDaily();
-  } else if (nameInput) {
-    document.getElementById("dailyBanner")?.scrollIntoView({ block: "center" });
-    nameInput.focus();
-  }
+  if (params.has("desafio") || params.has("contrarreloj")) history.replaceState(null, "", location.pathname);
 }
 
 function renderCategoryPicker() {
@@ -10982,7 +11009,7 @@ async function shareAdventureResult() {
   if (!info) return;
   track("share", { type: "adventure" });
   const canvas = await buildShareCanvas(t("adv_level_title", { n: info.n }), t("share_adv_subtitle", { stars: info.stars, world: info.world }), iconSvg("star"), { stars: info.stars });
-  shareCanvasImage(canvas, t("share_adv_text", { n: info.n, stars: info.stars }), "https://tuttipuntofrutti.com/jugar?aventura");
+  shareCanvasImage(canvas, t("share_adv_text", { n: info.n, stars: info.stars }), "https://tuttipuntofrutti.com/jugar?aventura&de=ficha_aventura");
 }
 
 // ---------- Duelo con amigos por link ----------
@@ -12268,7 +12295,8 @@ async function shareDailyResult(record) {
   const date = formatDayLabel(record.date);
   const modo = dailyModeText(getDailyChallenge(record.date), "name");
   const canvas = await buildShareCanvas(record.score + " pts", modo + " · " + t("share_daily_subtitle", { valid: record.valid, total: record.total, date }), iconSvg("sun"), { grid: record.grid });
-  shareCanvasImage(canvas, t("share_daily_text", { date: date + " · " + modo, score: record.score, grid }));
+  // El link lleva el puntaje y el día: quien lo abre ve "¿Superás los N puntos?" (juego/llegada.js).
+  shareCanvasImage(canvas, t("share_daily_text", { date: date + " · " + modo, score: record.score, grid }), `https://tuttipuntofrutti.com/jugar?desafio=${Math.max(0, Math.min(9999, record.score | 0))}&dia=${record.date}&de=ficha_desafio`);
 }
 
 // Valida las respuestas de una partida individual (contrarreloj o desafío del
@@ -12509,7 +12537,7 @@ async function buildShareCanvas(big, subtitle, badgeSvg, extras = {}) {
   return canvas;
 }
 
-function shareCanvasImage(canvas, shareText, url = "https://tuttipuntofrutti.com") {
+function shareCanvasImage(canvas, shareText, url = "https://tuttipuntofrutti.com/jugar?de=ficha") {
   const fullText = shareText + " " + url;
   canvas.toBlob(blob => {
     if (!blob) return;
@@ -12533,7 +12561,7 @@ function shareCanvasImage(canvas, shareText, url = "https://tuttipuntofrutti.com
 
 async function shareStreakResult(score, rounds) {
   const canvas = await buildShareCanvas(score + " pts", t("share_streak_subtitle", { rounds }), iconSvg("flame"));
-  shareCanvasImage(canvas, t("share_streak_text", { score, rounds }));
+  shareCanvasImage(canvas, t("share_streak_text", { score, rounds }), `https://tuttipuntofrutti.com/jugar?contrarreloj=${Math.max(0, Math.min(9999, score | 0))}&de=ficha_contrarreloj`);
 }
 
 async function shareFinalResult() {
@@ -12544,7 +12572,7 @@ async function shareFinalResult() {
     iconSvg(info.won ? "trophy" : "thumb"),
     { mood: info.won ? "happy" : "neutral" }
   );
-  shareCanvasImage(canvas, info.won ? t("share_final_won_text", { score: info.score }) : t("share_final_text", { score: info.score }));
+  shareCanvasImage(canvas, info.won ? t("share_final_won_text", { score: info.score }) : t("share_final_text", { score: info.score }), "https://tuttipuntofrutti.com/jugar?de=ficha_online");
 }
 
 function goToLobby() {
@@ -12747,5 +12775,6 @@ checkAchievements();
 <script src="/juego/arbolito.js"></script>
 <script src="/juego/mundo-temporada.js"></script>
 <script src="/juego/contrarreloj.js"></script>
+<script src="/juego/llegada.js"></script>
 </body>
 </html>

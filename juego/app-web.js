@@ -20,12 +20,29 @@
   APP.sinConexion = function () { return navigator.onLine === false; };
   APP.introEnCurso = false;
 
-  // Partidas terminadas (para el título "Veterano", igual que en la app).
-  APP.partidaTerminada = function () {
+  // Partidas terminadas (para el título "Veterano", igual que en la app). (26/12/2026) También va a las estadísticas,
+  // como en la app: evento "partida_terminada" con el modo (diario, contrarreloj, online, duelo, aventura, copa u otro)
+  // y el número de partida en este navegador.
+  APP.partidaTerminada = function (modo) {
+    var n = 0;
     try {
-      var n = (parseInt(localStorage.getItem("tuttifruti_app_partidas_total") || "0", 10) || 0) + 1;
+      n = (parseInt(localStorage.getItem("tuttifruti_app_partidas_total") || "0", 10) || 0) + 1;
       localStorage.setItem("tuttifruti_app_partidas_total", String(n));
     } catch (e) { /* sin almacenamiento */ }
+    APP.evento("partida_terminada", { modo: modo || "otro", numero: n });
+  };
+  // Un duelo cuenta solo cuando se acaba de jugar (no al mirar uno viejo desde "Mis duelos") y la Aventura solo con el
+  // resultado de un nivel (la de "sin vidas" usa la misma pantalla), igual que en la app.
+  var contarDuelo = false, contarAventura = false;
+  var dueloAntes = window.showDuelResult;
+  if (typeof dueloAntes === "function") window.showDuelResult = function (id, data, fresh) {
+    contarDuelo = !!fresh;
+    try { return dueloAntes.apply(this, arguments); } finally { contarDuelo = false; }
+  };
+  var aventuraAntes = window.renderAdventureResult;
+  if (typeof aventuraAntes === "function") window.renderAdventureResult = function () {
+    contarAventura = true;
+    try { return aventuraAntes.apply(this, arguments); } finally { contarAventura = false; }
   };
 
   // Partidas que terminan (como en la app): Aventura, duelos, final de una partida online o contra Frutibot,
@@ -35,8 +52,8 @@
     var r = pantallaAntes.apply(this, arguments);
     try {
       var modo = id === ultimaPantalla ? null
-        : id === "screen-adventure-result" ? "aventura"
-        : id === "screen-duel-result" ? "duelo"
+        : id === "screen-adventure-result" && contarAventura ? "aventura"
+        : id === "screen-duel-result" && contarDuelo ? "duelo"
         : id === "screen-final" ? "online"
         : id === "screen-results" && state.streakMode ? "contrarreloj"
         : id === "screen-results" && state.dailyMode ? "diario" : null;

@@ -840,3 +840,12 @@ html[data-light] #twistNote.cr-oro strong { color: #9A7300; }
 .tp-hoja-estado { font-weight: 700; color: var(--text-muted); font-size: 13px; }
 .tp-explica { text-align: left; padding-left: 18px; }
 .tp-explica li { margin: 8px 0; }
+
+/* Pantalla del link compartido: desafío del día o Contrarreloj (juego/llegada.js). Como la invitación a un duelo. */
+#screen-llegada .llegada-icono { padding: 14px; }
+#screen-llegada .field + .btn { margin-top: 4px; }
+#screen-llegada .llegada-falta { color: var(--primary); margin: 8px 0 0; font-weight: 600; }
+#screen-llegada .llegada-modo { margin: 16px 2px 18px; line-height: 1.5; text-align: left; }
+#screen-llegada .llegada-modo strong { color: var(--text); }
+#screen-llegada .llegada-app { display: block; margin: 16px auto 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--text); opacity: .75; text-decoration: underline; }
+.llegada-hoja .llegada-hoja-nombre { width: 100%; margin-top: 6px; }

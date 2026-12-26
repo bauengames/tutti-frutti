@@ -1040,7 +1040,7 @@
     }).join("\n");
     var texto = "tutti.frutti · " + tx("numero", { n: D.n }) + " · " + (H.gano ? H.intentos.length : "X") + "/" + INTENTOS +
       (H.gano ? " " + "★★★".slice(0, H.estrellas) : "") + (H.pistas ? " 💡" + H.pistas : "") + "\n" +
-      catLabel(D.cat) + " · " + D.limpia[0].toUpperCase() + "\n\n" + filas + "\n\n" + (APP.tiendaUrl || "https://tuttipuntofrutti.com/jugar");
+      catLabel(D.cat) + " · " + D.limpia[0].toUpperCase() + "\n\n" + filas + "\n\n" + "https://tuttipuntofrutti.com/jugar?de=ficha_frutigrama";
     var S = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
     if (S) S.share({ text: texto }).catch(function () {});
     else if (navigator.share) navigator.share({ text: texto }).catch(function () {});

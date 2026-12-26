@@ -413,7 +413,7 @@
       ctx.fillText(tx("sh_donde"), cx, 1760);
       ctx.fillStyle = "rgba(182,239,60,.14)"; ctx.beginPath(); ctx.roundRect(cx - 280, 1790, 560, 64, 32); ctx.fill();
       ctx.fillStyle = "#B6EF3C"; ctx.font = "700 40px 'Instrument Sans', sans-serif"; ctx.fillText("tuttipuntofrutti.com", cx, 1835);
-      shareCanvasImage(canvas, tx("sh_texto"), "https://tuttipuntofrutti.com/jugar");
+      shareCanvasImage(canvas, tx("sh_texto"), "https://tuttipuntofrutti.com/jugar?de=ficha_arbolito");
     }).catch(function (e) { console.error("compartir arbolito", e); });
   }
   APP.compartirArbolito = compartir;
