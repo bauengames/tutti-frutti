@@ -76,8 +76,15 @@
     else if (q.has("contrarreloj")) llegada = { tipo: "contrarreloj", n: puntaje(q.get("contrarreloj")) };
   } catch (e) { llegada = null; }
 
-  // ---------- Abrir en la app (Android) ----------
-  var esAndroid = /android/i.test(navigator.userAgent || "");
+  // ---------- Abrir en la app ----------
+  // Android: siempre (intent:// con respaldo a Google Play). iPhone: solo dentro del navegador de Instagram, Facebook o
+  // TikTok, donde no andan los Universal Links ni aparece el cartel de Apple; en Safari ya está ese cartel.
+  // (Detección propia: isInAppBrowser de jugar.html decide el aviso de Google y mira otras apps, como WhatsApp.)
+  var ua = navigator.userAgent || "";
+  var esAndroid = /android/i.test(ua);
+  var esIphone = !esAndroid && /iPhone|iPad|iPod/i.test(ua);
+  var enRedSocial = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok/i.test(ua);
+  var APP_STORE = "https://apps.apple.com/app/id6820982794";
   var instalada = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
   function linkApp(query) {
     var tienda = "https://play.google.com/store/apps/details?id=com.tuttipuntofrutti.app&referrer=" + encodeURIComponent("utm_source=web&utm_medium=abrir_en_app");
@@ -138,8 +145,11 @@
     nombre.placeholder = t("player_name_placeholder");
     $("llegadaFalta").style.display = "none";
     var app = $("llegadaApp");
-    if (esAndroid && !instalada && op.query) { app.href = linkApp(op.query); app.textContent = tx("app"); app.style.display = ""; }
-    else app.style.display = "none";
+    if (!instalada && op.query && (esAndroid || (esIphone && enRedSocial))) {
+      app.href = esAndroid ? linkApp(op.query) : "tuttifrutti://jugar" + op.query;
+      app.textContent = tx("app");
+      app.style.display = "";
+    } else app.style.display = "none";
     showScreen("screen-llegada");
     window.scrollTo(0, 0);
     return true;
@@ -192,6 +202,29 @@
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") seguir(); });
     input.focus();
   };
+
+  // Al tocar "Abrir en la app". En iPhone no hay respaldo como el de intent://: si en 2,5 s la página sigue a la vista
+  // (la app no se abrió), se va a la App Store. Si la página se oculta o pierde el foco (se abrió la app, o el iPhone
+  // muestra "¿Abrir en tutti.frutti?"), no se hace nada más.
+  var appBoton = $("llegadaApp");
+  if (appBoton) appBoton.addEventListener("click", function () {
+    if (window.APP && APP.evento) APP.evento("abrir_en_app", { tipo: actual ? actual.tipo : "otro", sistema: esAndroid ? "android" : "ios" });
+    if (esAndroid) return; // el intent:// ya tiene su respaldo
+    var espera = setTimeout(function () {
+      quitar();
+      if (!document.hidden) location.href = APP_STORE;
+    }, 2500);
+    function cancelar() { clearTimeout(espera); quitar(); }
+    function alVerse() { if (document.hidden) cancelar(); }
+    function quitar() {
+      document.removeEventListener("visibilitychange", alVerse);
+      window.removeEventListener("pagehide", cancelar);
+      window.removeEventListener("blur", cancelar);
+    }
+    document.addEventListener("visibilitychange", alVerse);
+    window.addEventListener("pagehide", cancelar);
+    window.addEventListener("blur", cancelar);
+  });
 
   // ---------- Al llegar con el link ----------
   if (llegada) {
