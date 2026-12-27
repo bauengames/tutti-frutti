@@ -85,6 +85,8 @@
   var esIphone = !esAndroid && /iPhone|iPad|iPod/i.test(ua);
   var enRedSocial = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok/i.test(ua);
   var APP_STORE = "https://apps.apple.com/app/id6820982794";
+  var puedeAbrirApp = function () { return !instalada && (esAndroid || (esIphone && enRedSocial)); };
+  function hrefApp(query) { return esAndroid ? linkApp(query) : "tuttifrutti://jugar" + query; }
   var instalada = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
   function linkApp(query) {
     var tienda = "https://play.google.com/store/apps/details?id=com.tuttipuntofrutti.app&referrer=" + encodeURIComponent("utm_source=web&utm_medium=abrir_en_app");
@@ -145,8 +147,8 @@
     nombre.placeholder = t("player_name_placeholder");
     $("llegadaFalta").style.display = "none";
     var app = $("llegadaApp");
-    if (!instalada && op.query && (esAndroid || (esIphone && enRedSocial))) {
-      app.href = esAndroid ? linkApp(op.query) : "tuttifrutti://jugar" + op.query;
+    if (op.query && puedeAbrirApp()) {
+      app.href = hrefApp(op.query);
       app.textContent = tx("app");
       app.style.display = "";
     } else app.style.display = "none";
@@ -206,9 +208,11 @@
   // Al tocar "Abrir en la app". En iPhone no hay respaldo como el de intent://: si en 2,5 s la página sigue a la vista
   // (la app no se abrió), se va a la App Store. Si la página se oculta o pierde el foco (se abrió la app, o el iPhone
   // muestra "¿Abrir en tutti.frutti?"), no se hace nada más.
-  var appBoton = $("llegadaApp");
-  if (appBoton) appBoton.addEventListener("click", function () {
-    if (window.APP && APP.evento) APP.evento("abrir_en_app", { tipo: actual ? actual.tipo : "otro", sistema: esAndroid ? "android" : "ios" });
+  document.addEventListener("click", function (e) {
+    var boton = e.target && e.target.closest && e.target.closest("[data-abrir-app]");
+    if (!boton) return;
+    var tipo = boton.getAttribute("data-abrir-app") || (actual ? actual.tipo : "otro");
+    if (window.APP && APP.evento) APP.evento("abrir_en_app", { tipo: tipo, sistema: esAndroid ? "android" : "ios" });
     if (esAndroid) return; // el intent:// ya tiene su respaldo
     var espera = setTimeout(function () {
       quitar();
@@ -225,6 +229,47 @@
     window.addEventListener("pagehide", cancelar);
     window.addEventListener("blur", cancelar);
   });
+
+  // ---------- El mismo botón en la invitación a un duelo y en la sala ----------
+  // (27/12/2026) Abrir un link de duelo (?duelo=ID) o de sala (?room=CÓDIGO) dentro de Instagram, Facebook o TikTok en
+  // iPhone, o en Android, también ofrece seguir en la app. Va debajo de los botones de siempre, que no cambian.
+  function botonApp(id, tipo, query, despuesDe) {
+    var a = $(id);
+    if (!puedeAbrirApp() || !despuesDe) { if (a) a.remove(); return null; }
+    if (!a) {
+      a = document.createElement("a");
+      a.id = id;
+      a.className = "llegada-app";
+      a.rel = "noopener";
+      a.setAttribute("data-abrir-app", tipo);
+      despuesDe.insertAdjacentElement("afterend", a);
+    }
+    a.href = hrefApp(query);
+    a.textContent = tx("app");
+    a.style.display = "";
+    return a;
+  }
+  var duelo = /^[A-Za-z0-9]{10}$/;
+  var pantallaAntes = window.showScreen;
+  if (typeof pantallaAntes === "function") window.showScreen = function (id) {
+    var r = pantallaAntes.apply(this, arguments);
+    if (id === "screen-duel-intro") {
+      var d = state.pendingDuel && state.pendingDuel.id;
+      var fila = document.querySelector("#screen-duel-intro .actions-row");
+      if (d && duelo.test(d)) botonApp("dueloApp", "duelo", "?duelo=" + d, fila);
+      else botonApp("dueloApp", "duelo", "", null);
+    }
+    return r;
+  };
+  try {
+    var sala = new URL(window.__llegada || location.href).searchParams.get("room");
+    if (sala && /^[A-Za-z0-9]{4,8}$/.test(sala)) {
+      sala = sala.toUpperCase();
+      var a = botonApp("salaApp", "sala", "?room=" + sala, $("joinCodeInput"));
+      // Si cambian el código a mano, el botón ya no corresponde.
+      if (a) $("joinCodeInput").addEventListener("input", function () { a.style.display = this.value.trim().toUpperCase() === sala ? "" : "none"; });
+    }
+  } catch (e) { /* link raro: sin botón */ }
 
   // ---------- Al llegar con el link ----------
   if (llegada) {
