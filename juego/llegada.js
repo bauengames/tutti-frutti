@@ -86,6 +86,15 @@
   var enRedSocial = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok/i.test(ua);
   var APP_STORE = "https://apps.apple.com/app/id6820982794";
   var puedeAbrirApp = function () { return !instalada && (esAndroid || (esIphone && enRedSocial)); };
+  // El rótulo con el ícono de la app (todo armado con nodos, nada como HTML).
+  function rotular(a) {
+    a.textContent = "";
+    var img = document.createElement("img");
+    img.src = "/icons/apple-touch-icon.png?v=2";
+    img.alt = "";
+    a.appendChild(img);
+    a.appendChild(document.createTextNode(tx("app")));
+  }
   function hrefApp(query) { return esAndroid ? linkApp(query) : "tuttifrutti://jugar" + query; }
   var instalada = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
   function linkApp(query) {
@@ -149,7 +158,7 @@
     var app = $("llegadaApp");
     if (op.query && puedeAbrirApp()) {
       app.href = hrefApp(op.query);
-      app.textContent = tx("app");
+      rotular(app);
       app.style.display = "";
     } else app.style.display = "none";
     showScreen("screen-llegada");
@@ -239,13 +248,13 @@
     if (!a) {
       a = document.createElement("a");
       a.id = id;
-      a.className = "llegada-app";
+      a.className = "btn btn-secondary btn-block llegada-app";
       a.rel = "noopener";
       a.setAttribute("data-abrir-app", tipo);
       despuesDe.insertAdjacentElement("afterend", a);
     }
     a.href = hrefApp(query);
-    a.textContent = tx("app");
+    rotular(a);
     a.style.display = "";
     return a;
   }
@@ -255,7 +264,9 @@
     var r = pantallaAntes.apply(this, arguments);
     if (id === "screen-duel-intro") {
       var d = state.pendingDuel && state.pendingDuel.id;
-      var fila = document.querySelector("#screen-duel-intro .actions-row");
+      // Entre "Volver al lobby" y "Aceptar el desafío": en el teléfono la fila va de abajo hacia arriba (column-reverse),
+      // así que queda justo debajo de Aceptar.
+      var fila = document.querySelector("#screen-duel-intro .actions-row .secondary");
       if (d && duelo.test(d)) botonApp("dueloApp", "duelo", "?duelo=" + d, fila);
       else botonApp("dueloApp", "duelo", "", null);
     }

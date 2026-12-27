@@ -847,5 +847,8 @@ html[data-light] #twistNote.cr-oro strong { color: #9A7300; }
 #screen-llegada .llegada-falta { color: var(--primary); margin: 8px 0 0; font-weight: 600; }
 #screen-llegada .llegada-modo { margin: 16px 2px 18px; line-height: 1.5; text-align: left; }
 #screen-llegada .llegada-modo strong { color: var(--text); }
-.llegada-app { display: block; margin: 16px auto 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--text); opacity: .75; text-decoration: underline; }
+/* "Abrir en la app": botón como los demás (antes era un link chiquito al fondo y no se veía), con el ícono de la app. */
+.llegada-app { margin-top: 12px; gap: 10px; text-decoration: none; font-weight: 700; }
+.llegada-app img { width: 26px; height: 26px; border-radius: 7px; flex: none; }
 .llegada-hoja .llegada-hoja-nombre { width: 100%; margin-top: 6px; }
+.actions-row .llegada-app { margin-top: 0; flex: 1; font-size: 14px; }
