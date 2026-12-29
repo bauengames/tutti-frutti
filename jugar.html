@@ -11201,13 +11201,12 @@ async function finishDuelRound() {
       await window.FB.set(window.FB.ref(window.FB.db, `duels/${duel.id}/rivals/${uid}`), me);
       window.FB.remove(window.FB.ref(window.FB.db, `duelInbox/${uid}/${duel.id}`)).catch(() => {});
     }
-    const snap = await window.FB.get(ref);
+    const datosDuelo = (await leerDuelo(duel.id, { tabla: true })) || {};
     // Si le ganaste al que creó el duelo, se le avisa en el iPhone (si tiene la app).
-    const datosDuelo = snap.val() || {};
     if (role !== "creator" && window.APP && APP.avisar && datosDuelo.creator && datosDuelo.creator.uid !== uid && score > (datosDuelo.creator.score || 0)) {
       APP.avisar("duelo_ganado", datosDuelo.creator.uid, { duelo: duel.id });
     }
-    showDuelResult(duel.id, snap.val(), true);
+    showDuelResult(duel.id, datosDuelo, true);
     addSeeds(seedsForScore(score));
   });
 }
@@ -11224,11 +11223,11 @@ function applyDuelLinkFromUrl() {
 
 function openDuelLink(id) {
   whenFirebaseReady(async () => {
-    const snap = await window.FB.get(window.FB.ref(window.FB.db, "duels/" + id));
-    if (!snap.exists()) { alert(t("duel_not_found")); return; }
-    const data = snap.val();
+    let data = await leerDuelo(id);
+    if (!data) { alert(t("duel_not_found")); return; }
     const uid = myDuelUid(id, data);
     if ((data.creator && data.creator.uid === uid) || (data.rivals && data.rivals[uid])) {
+      data = await leerDuelo(id, { tabla: true }) || data; // ya lo jugó: el resultado, con la tabla
       showDuelResult(id, data, false);
       return;
     }
@@ -11275,6 +11274,39 @@ function saveMyDuels(list) {
 }
 function duelPlayersCount(data) { return 1 + Object.keys((data && data.rivals) || {}).length; }
 
+// (29/12/2026) Un duelo que se comparte en un video puede tener miles de rivales. Antes cada persona bajaba
+// duels/ID entero, con las respuestas de todos; ahora se lee por partes: los datos de la ronda y de quien lo creó,
+// las filas propias (rivals/<mi uid>, y la del uid con que se jugó antes de iniciar sesión) y, solo si hace falta la
+// tabla, los mejores DUELO_TOPE_RIVALES. Un duelo entre amigos (menos rivales que el tope) queda igual que antes.
+// Devuelve null si el duelo no existe. data.rivalesTope = true si la tabla quedó cortada.
+const DUELO_TOPE_RIVALES = 50;
+const DUELO_CAMPOS = ["letter", "categories", "wildcard", "duration", "modo", "extra", "createdAt", "creator"];
+async function leerDuelo(id, { tabla = false } = {}) {
+  const F = window.FB, base = "duels/" + id;
+  const data = {};
+  const campos = await Promise.all(DUELO_CAMPOS.map(k => F.get(F.ref(F.db, base + "/" + k)).then(s => [k, s.val()])));
+  campos.forEach(([k, v]) => { if (v !== null && v !== undefined) data[k] = v; });
+  if (!data.creator || !data.letter) return null;
+  const local = getMyDuels().find(d => d.id === id);
+  const mios = [...new Set([F.uid, local && local.uid].filter(Boolean))];
+  const rivals = {};
+  const lecturas = mios.map(u => F.get(F.ref(F.db, base + "/rivals/" + u)).then(s => { if (s.exists()) rivals[u] = s.val(); }));
+  if (tabla) {
+    // Los mejores necesitan el índice "rivals": { ".indexOn": ["score"] } en las reglas. Si todavía no está (Firebase
+    // contesta "Index not defined"), se baja la lista entera, como antes: nunca se queda sin tabla.
+    lecturas.push(F.get(F.query(F.ref(F.db, base + "/rivals"), F.orderByChild("score"), F.limitToLast(DUELO_TOPE_RIVALES)))
+      .then(s => {
+        let n = 0;
+        s.forEach(c => { rivals[c.key] = c.val(); n++; });
+        if (n >= DUELO_TOPE_RIVALES) data.rivalesTope = true;
+      })
+      .catch(() => F.get(F.ref(F.db, base + "/rivals")).then(s => { Object.assign(rivals, s.val() || {}); })));
+  }
+  await Promise.all(lecturas);
+  if (Object.keys(rivals).length) data.rivals = rivals;
+  return data;
+}
+
 function rememberDuel(id, role, seen, uid) {
   const list = getMyDuels();
   const existing = list.find(d => d.id === id);
@@ -11286,7 +11318,7 @@ function rememberDuel(id, role, seen, uid) {
 async function fetchMyDuels(limit = MY_DUELS_MAX) {
   const list = getMyDuels().slice(0, limit);
   const datas = await Promise.all(list.map(d =>
-    window.FB.get(window.FB.ref(window.FB.db, "duels/" + d.id)).then(snap => (snap.exists() ? snap.val() : null)).catch(() => null)));
+    leerDuelo(d.id, { tabla: true }).catch(() => null)));
   return list.map((d, i) => ({ ...d, data: datas[i] })).filter(d => d.data);
 }
 
@@ -11302,9 +11334,9 @@ async function fetchDuelInbox() {
       const local = getMyDuels().find(d => d.id === id);
       let played = !!(local && local.role === "rival");
       if (!played) {
-        const ds = await F.get(F.ref(F.db, `duels/${id}`)).catch(() => null);
-        if (!ds || !ds.exists()) played = true; // el duelo ya no existe
-        else if ((ds.val().rivals || {})[F.uid]) played = true;
+        const [creador, mia] = await Promise.all([F.get(F.ref(F.db, `duels/${id}/creator/uid`)), F.get(F.ref(F.db, `duels/${id}/rivals/${F.uid}`))].map(p => p.catch(() => null)));
+        if (!creador || !creador.exists()) played = true; // el duelo ya no existe
+        else if (mia && mia.exists()) played = true;
       }
       if (played) { F.remove(F.ref(F.db, `duelInbox/${F.uid}/${id}`)).catch(() => {}); return null; }
       return { id, ...v };
@@ -11334,7 +11366,7 @@ function duelStatus(data, uid) {
     const me = creator.score || 0;
     if (!rivals.length) return { title: t("duels_row_created_none"), text: t("duels_status_waiting", { score: me }), cls: "" };
     const best = rivals.reduce((a, b) => ((b.score || 0) > (a.score || 0) ? b : a));
-    const title = rivals.length === 1 ? t("duels_row_created_one") : t("duels_row_created_many", { n: rivals.length });
+    const title = rivals.length === 1 ? t("duels_row_created_one") : t("duels_row_created_many", { n: data.rivalesTope ? rivals.length + "+" : rivals.length });
     if (me > (best.score || 0)) return { title, text: t("duels_status_leading", { score: me }), cls: "good" };
     if (me === (best.score || 0)) return { title, text: t("duels_status_tie", { score: me }), cls: "" };
     return { title, text: t("duels_status_behind", { name: best.name || "?", them: best.score || 0, me }), cls: "bad" };
@@ -11474,9 +11506,20 @@ function showDuelResult(id, data, fresh) {
       <div class="duel-compare">${cats.map((cat, i) => `<div class="duel-compare-row"><span class="duel-cat">${escapeHtml(catLabel(cat))}${cat === data.wildcard ? " ×2" : ""}</span>${cell(mineRes[i], cat)}${cell(theirRes[i], cat)}</div>`).join("")}</div>`;
   }
 
+  // Tabla cortada (duelo con más de DUELO_TOPE_RIVALES rivales): los mejores y, si mi fila no está entre ellos, al
+  // final y sin número de puesto (no se sabe cuál es sin bajar todo).
+  let fueraDeLaTabla = null;
+  if (data.rivalesTope && mineEntry && !isCreator) {
+    const mejores = everyone.filter(p => p.uid !== uid);
+    if (mejores.length >= DUELO_TOPE_RIVALES + 1 && (mejores[DUELO_TOPE_RIVALES].score || 0) >= (mineEntry.score || 0)) {
+      fueraDeLaTabla = everyone.find(p => p.uid === uid);
+      everyone.splice(everyone.indexOf(fueraDeLaTabla), 1);
+    }
+  }
+  if (fueraDeLaTabla) everyone.push(fueraDeLaTabla);
   document.getElementById("duelBoard").innerHTML = everyone.map((p, i) => `
     <div class="rank-row ${p.uid === uid ? "me" : ""}">
-      <span class="rank-pos">${i + 1}</span>
+      <span class="rank-pos">${p === fueraDeLaTabla ? "…" : i + 1}</span>
       <span class="player-avatar">${fruitSvg(AVATARS.includes(p.avatar) ? p.avatar : "🍏")}</span>
       <span class="rank-name">${escapeHtml(p.name || "?")}</span>
       <span class="rank-score">${p.score || 0} pts</span>

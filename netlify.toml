@@ -24,6 +24,28 @@
   status = 301
   force = true
 
+# ---------------------------------------------------------------------------
+# /reto: dirección corta y fija para los videos (29/12/2026, plan de crecimiento, semana 3).
+# Para cambiar de duelo, editar SOLO la línea "to" de abajo: /jugar?duelo=<ID>&de=video_<nombre>.
+#   - <ID>: el código de 10 letras y números del link del duelo (tuttipuntofrutti.com/jugar?duelo=<ID>).
+#   - <nombre>: minúsculas y guion bajo (por ejemplo video_navidad): así aparece el video en las estadísticas
+#     (fuente "video", campaña "<nombre>").
+# Sin video vigente lleva al desafío del día. Es temporal (302): el navegador no la guarda y el cambio se ve
+# en el próximo deploy. /reto/<nombre> (más abajo) deja fijo el duelo de un video viejo.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/reto"
+  to = "/jugar?desafio&de=video_sin_video"
+  status = 302
+  force = true
+
+# Videos viejos que conviene que sigan llevando a su duelo (copiar este bloque, uno por video):
+# [[redirects]]
+#   from = "/reto/navidad"
+#   to = "/jugar?duelo=<ID>&de=video_navidad"
+#   status = 302
+#   force = true
+
 # URLs viejas con .html -> URL limpia. Van una por una (Netlify no admite
 # comodines del tipo /*.html) y los parámetros (?room=ABCDE) se conservan solos.
 # No hay loop: /reglas se sirve desde reglas.html sin volver a pasar por estas reglas.
