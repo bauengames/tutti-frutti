@@ -446,6 +446,7 @@
 
   var TEXTOS = {
     es: {
+      sh_n: "En {n} intentos", sh_1: "En 1 intento", sh_no: "Se me escapó", sh_hoy: "Frutigrama de hoy", sh_reto: "¿La adivinás?", sh_reto_no: "¿Vos la sacás?", sh_pistas: "{n} pistas", sh_pista_1: "1 pista", sh_sin: "Sin pistas", sh_racha: "Racha de {n} días", sh_donde: "Gratis en el celu y en la web", sh_donde_mx: "Gratis en el celular y en la web", sh_donde_es: "Gratis en el móvil y en la web",
       titulo: "Frutigrama", sub: "Adiviná la palabra del día",
       kicker: "Palabra del día · #{n}", largo_mal: "Tiene que tener {n} letras", f_empezar: "¿Se te ocurre?", f_otra: "¡Probá otra!", f_cerca: "¡Casi, casi!", f_gano: "¡Genial!", f_perdio: "Era {w}…",
       ver_pista: "Ver pista", pista_titulo: "¿Querés una pista?", pista_que_def: "Te mostramos una definición de la palabra.", pista_que_ultima: "Te destapamos la última letra.", pista_que_letra: "Te destapamos una letra más.", pista_video: "Ver un video", pista_semillas: "Usar {n} semillas", pista_sin: "No tenés semillas suficientes.", no_es: "No es esa. Te quedan {n} intentos.", numero: "Frutigrama #{n}", categoria: "Categoría",
@@ -457,6 +458,7 @@
       inicio: "Modos", como: "Tenés 6 intentos. Verde: letra en su lugar. Amarillo: está, pero en otro lugar. Si te trabás, pedí una pista.", como_dalton: "Tenés 6 intentos. Naranja: letra en su lugar. Celeste: está, pero en otro lugar. Si te trabás, pedí una pista.",
     },
     en: {
+      sh_n: "In {n} guesses", sh_1: "In 1 guess", sh_no: "It got away", sh_hoy: "Today's Frutigram", sh_reto: "Can you guess it?", sh_reto_no: "Can you get it?", sh_pistas: "{n} hints", sh_pista_1: "1 hint", sh_sin: "No hints", sh_racha: "{n}-day streak", sh_donde: "Free on your phone and on the web",
       titulo: "Frutigram", sub: "Guess today's word",
       kicker: "Word of the day · #{n}", largo_mal: "It has to have {n} letters", f_empezar: "Any ideas?", f_otra: "Try another!", f_cerca: "So close!", f_gano: "Awesome!", f_perdio: "It was {w}…",
       ver_pista: "Get a hint", pista_titulo: "Want a hint?", pista_que_def: "We'll show you a definition of the word.", pista_que_ultima: "We'll reveal the last letter.", pista_que_letra: "We'll reveal one more letter.", pista_video: "Watch a video", pista_semillas: "Use {n} seeds", pista_sin: "You don't have enough seeds.", no_es: "Not that one. {n} guesses left.", numero: "Frutigram #{n}", categoria: "Category",
@@ -468,6 +470,7 @@
       inicio: "Modes", como: "You have 6 guesses. Green: right letter, right spot. Yellow: it's in the word, somewhere else. Stuck? Get a hint.", como_dalton: "You have 6 guesses. Orange: right letter, right spot. Blue: it's in the word, somewhere else. Stuck? Get a hint.",
     },
     pt: {
+      sh_n: "Em {n} tentativas", sh_1: "Em 1 tentativa", sh_no: "Não consegui", sh_hoy: "Frutigrama de hoje", sh_reto: "Você adivinha?", sh_reto_no: "Você consegue?", sh_pistas: "{n} dicas", sh_pista_1: "1 dica", sh_sin: "Sem dicas", sh_racha: "Sequência de {n} dias", sh_donde: "Grátis no celular e na web",
       titulo: "Frutigrama", sub: "Adivinhe a palavra do dia",
       kicker: "Palavra do dia · #{n}", largo_mal: "Tem que ter {n} letras", f_empezar: "Alguma ideia?", f_otra: "Tente outra!", f_cerca: "Quase, quase!", f_gano: "Genial!", f_perdio: "Era {w}…",
       ver_pista: "Ver dica", pista_titulo: "Quer uma dica?", pista_que_def: "Mostramos uma definição da palavra.", pista_que_ultima: "Revelamos a última letra.", pista_que_letra: "Revelamos mais uma letra.", pista_video: "Ver um vídeo", pista_semillas: "Usar {n} sementes", pista_sin: "Você não tem sementes suficientes.", no_es: "Não é essa. Restam {n} tentativas.", numero: "Frutigrama #{n}", categoria: "Categoria",
@@ -479,6 +482,7 @@
       inicio: "Modos", como: "Você tem 6 tentativas. Verde: letra no lugar certo. Amarelo: está na palavra, em outro lugar. Travou? Peça uma dica.", como_dalton: "Você tem 6 tentativas. Laranja: letra no lugar certo. Azul: está na palavra, em outro lugar. Travou? Peça uma dica.",
     },
     de: {
+      sh_n: "In {n} Versuchen", sh_1: "In 1 Versuch", sh_no: "Nicht geschafft", sh_hoy: "Frutigrama von heute", sh_reto: "Errätst du es?", sh_reto_no: "Schaffst du es?", sh_pistas: "{n} Tipps", sh_pista_1: "1 Tipp", sh_sin: "Ohne Tipps", sh_racha: "Serie von {n} Tagen", sh_donde: "Kostenlos auf dem Handy und im Web",
       titulo: "Frutigrama",
       sub: "Errate das Wort des Tages",
       kicker: "Wort des Tages · #{n}",
@@ -534,6 +538,7 @@
       como_dalton: "Du hast 6 Versuche. Orange: richtiger Buchstabe an der richtigen Stelle. Blau: kommt vor, aber woanders. Kommst du nicht weiter? Hol dir einen Tipp."
     },
     fr: {
+      sh_n: "En {n} essais", sh_1: "En 1 essai", sh_no: "Je l'ai raté", sh_hoy: "Frutigrama du jour", sh_reto: "Tu le trouves ?", sh_reto_no: "Et toi ?", sh_pistas: "{n} indices", sh_pista_1: "1 indice", sh_sin: "Sans indice", sh_racha: "Série de {n} jours", sh_donde: "Gratuit sur ton téléphone et sur le web",
       titulo: "Frutigrama",
       sub: "Devine le mot du jour",
       kicker: "Mot du jour · #{n}",
@@ -589,6 +594,7 @@
       como_dalton: "Tu as 6 essais. Orange : bonne lettre, bonne place. Bleu : elle est dans le mot, ailleurs. Bloqué ? Demande un indice."
     },
     it: {
+      sh_n: "In {n} tentativi", sh_1: "In 1 tentativo", sh_no: "Mi è sfuggita", sh_hoy: "Frutigrama di oggi", sh_reto: "La indovini?", sh_reto_no: "Tu ci riesci?", sh_pistas: "{n} indizi", sh_pista_1: "1 indizio", sh_sin: "Senza indizi", sh_racha: "Serie di {n} giorni", sh_donde: "Gratis sul telefono e sul web",
       titulo: "Frutigrama",
       sub: "Indovina la parola del giorno",
       kicker: "Parola del giorno · #{n}",
@@ -1029,9 +1035,79 @@
     if (window.renderShopButton) renderShopButton();
   }
 
-  window.appFrutigramaCompartir = function () {
-    var D = delDia(), H = leer().hoy;
-    // Como el Wordle: una fila de cuadraditos por intento (verde en su lugar, amarillo en otro lugar), sin mostrar letras.
+  // (29/12) La ficha para compartir (1080 × 1920), igual que en la app: tu fruta, cómo te fue y el tablero grande, sin ninguna letra.
+  async function dibujarFicha(A) {
+    var D = A.D, H = A.H, W = 1080, alto = 1920, cx = W / 2, canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = alto;
+    var x = canvas.getContext("2d"), st = getComputedStyle(document.documentElement);
+    var color = function (k, def) { return (st.getPropertyValue(k) || "").trim() || def; };
+    var bg = color("--bg", "#14101F"), surface = color("--surface", "#221B33"), primary = color("--primary", "#FF5E5B"), secondary = color("--secondary", "#FFA62B"), text = color("--text", "#FFF3E2");
+    var claro = document.documentElement.hasAttribute("data-light"), dalton = APP.daltonismo && APP.daltonismo();
+    var FICHA = { v: dalton ? ["#F5793A", "#C25A22"] : ["#3FAE49", "#2A8034"], a: dalton ? ["#4FA3E8", "#2D7CBF"] : ["#E6A817", "#B5820C"], g: claro ? ["#CFC4B8", "#B3A799"] : ["#4B4162", "#352D49"] };
+    var TIT = "'Bricolage Grotesque', sans-serif", TXT = "'Instrument Sans', sans-serif";
+    // Si no entra en el ancho (hay idiomas más largos), baja de tamaño.
+    var letra = function (s, px, py, peso, tam, fam, col, ancho, izq) {
+      x.font = peso + " " + tam + "px " + fam;
+      var w = x.measureText(s).width;
+      if (w > ancho) x.font = peso + " " + Math.floor(tam * ancho / w) + "px " + fam;
+      x.fillStyle = col; x.textAlign = izq ? "left" : "center"; x.fillText(s, px, py);
+    };
+    var caja = function (px, py, w, h, r, col) { x.fillStyle = col; x.beginPath(); x.roundRect(px, py, w, h, r); x.fill(); };
+    var mancha = function (px, py, r, col) { var g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, col + "66"); g.addColorStop(1, col + "00"); x.fillStyle = g; x.fillRect(0, 0, W, alto); };
+    x.fillStyle = bg; x.fillRect(0, 0, W, alto);
+    mancha(140, 120, 620, primary); mancha(960, 1800, 640, secondary); mancha(900, 700, 420, "#B6EF3C");
+    drawShareLogoIcon(x, cx - 190, 190, 110, { primary: primary, lima: "#B6EF3C", limaOscura: "#8FD32E" });
+    letra("tutti.frutti", cx - 120, 216, 800, 76, TIT, text, 700, true);
+
+    var L = D.limpia.length, filas = H.intentos.map(function (g) { return colores(g, D.limpia) || D.limpia.split("").map(function () { return g === D.limpia ? "v" : "g"; }); });
+    var n = Math.max(1, filas.length), gap = 14, ancho = 880, t = Math.min(126, Math.floor((ancho - 54 + gap) / L - gap), Math.floor((694 + gap) / n - gap));
+    var panel = n * (t + gap) - gap + 176, y0 = 290 + Math.max(0, (1200 - 300 - panel) / 2), py = y0 + 300, izq = cx - ancho / 2, tx0 = izq + 310, resto = ancho - 310;
+    // La fruta, sobre un círculo.
+    var R = 135, fx = izq + R, fy = y0 + 125;
+    x.fillStyle = claro ? "#FFFFFF" : "#FFF3E2"; x.beginPath(); x.arc(fx, fy, R, 0, Math.PI * 2); x.fill();
+    var fondo = myBackground(), imgFondo = fondo ? await loadSvgImage(bgSvg(fondo), 540) : null;
+    if (imgFondo) { x.save(); x.beginPath(); x.arc(fx, fy, R, 0, Math.PI * 2); x.clip(); x.drawImage(imgFondo, fx - R, fy - R, R * 2, R * 2); x.restore(); }
+    var fruta = await loadSvgImage(mascotSvg(H.gano ? "happy" : "sad", getMyAvatar(), myEquipped()), 480);
+    if (fruta) x.drawImage(fruta, fx - 105, fy - 105, 210, 210);
+    var nombre = (state.playerName || (document.getElementById("playerName") || {}).value || "").trim().slice(0, 30);
+    if (nombre) letra(nombre, tx0, y0 + 62, 700, 46, TXT, text, resto, true);
+    letra(H.gano ? tx(n === 1 ? "sh_1" : "sh_n", { n: n }) : tx("sh_no"), tx0, y0 + 158, 800, 92, TIT, primary, resto, true);
+    var pistasTxt = !H.pistas ? tx("sh_sin") : tx(H.pistas === 1 ? "sh_pista_1" : "sh_pistas", { n: H.pistas });
+    var racha = H.gano && A.d.racha > 1 ? tx("sh_racha", { n: A.d.racha }) : "", dx = 0;
+    if (H.gano) {
+      var estrella = function (relleno) { return loadSvgImage(ADV_STAR_SVG.replace("%c", "").replace("<path ", "<path " + relleno + " "), 200); };
+      var si = await estrella('fill="#FFD23F"'), no = await estrella('fill="' + text + '" fill-opacity=".2"');
+      [0, 1, 2].forEach(function (k) { var im = k < H.estrellas ? si : no; if (im) x.drawImage(im, tx0 + k * 66, y0 + 188, 58, 58); });
+      dx = 216;
+    }
+    x.globalAlpha = .75;
+    letra(racha || pistasTxt, tx0 + dx, y0 + 231, 500, 38, TXT, text, resto - dx, true);
+    x.globalAlpha = 1;
+    // El tablero.
+    caja(izq, py, ancho, panel, 56, claro ? "rgba(255,255,255,.8)" : "rgba(0,0,0,.26)");
+    letra(tx("sh_hoy") + " · " + catLabel(D.cat), cx, py + 82, 700, 44, TXT, text, ancho - 80);
+    var bx = cx - (L * (t + gap) - gap) / 2;
+    filas.forEach(function (f, i) { f.forEach(function (c, k) {
+      var X = bx + k * (t + gap), Y = py + 124 + i * (t + gap);
+      caja(X, Y, t, t, t * .17, FICHA[c][1]); caja(X, Y, t, t * .94, t * .17, FICHA[c][0]);
+    }); });
+    // La invitación y dónde se juega.
+    letra(tx(H.gano ? "sh_reto" : "sh_reto_no"), cx, alto - 330, 800, 92, TIT, text, 980);
+    x.globalAlpha = .75;
+    var h = state.lang === "es" && APP.habla ? APP.habla() : "vos";
+    letra(tx(h === "mx" ? "sh_donde_mx" : h === "es" ? "sh_donde_es" : "sh_donde"), cx, alto - 262, 500, 40, TXT, text, 980);
+    x.globalAlpha = 1;
+    x.font = "700 46px " + TXT;
+    var pw = x.measureText("tuttipuntofrutti.com").width + 100;
+    caja(cx - pw / 2, alto - 206, pw, 92, 46, surface);
+    letra("tuttipuntofrutti.com", cx, alto - 144, 700, 46, TXT, primary, 980);
+    return canvas;
+  }
+
+  window.appFrutigramaCompartir = async function () {
+    var d = leer(), A = { D: delDia(), H: d.hoy, d: d }, D = A.D, H = A.H;
+    // En el texto, como el Wordle: una fila de cuadraditos por intento, sin letras. (29/12) Tampoco la primera: antes iba al
+    // lado de la categoría, y el juego no la da nunca como pista.
     var dalton = APP.daltonismo && APP.daltonismo();
     var EMOJI = dalton ? { v: "🟧", a: "🟦", g: "⬛" } : { v: "🟩", a: "🟨", g: "⬛" };
     var filas = H.intentos.map(function (g) {
@@ -1039,13 +1115,18 @@
       return c ? c.map(function (x) { return EMOJI[x]; }).join("") : (g === D.limpia ? EMOJI.v : "⬛");
     }).join("\n");
     var texto = "tutti.frutti · " + tx("numero", { n: D.n }) + " · " + (H.gano ? H.intentos.length : "X") + "/" + INTENTOS +
-      (H.gano ? " " + "★★★".slice(0, H.estrellas) : "") + (H.pistas ? " 💡" + H.pistas : "") + "\n" +
-      catLabel(D.cat) + " · " + D.limpia[0].toUpperCase() + "\n\n" + filas + "\n\n" + "https://tuttipuntofrutti.com/jugar?de=ficha_frutigrama";
-    var S = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
-    if (S) S.share({ text: texto }).catch(function () {});
-    else if (navigator.share) navigator.share({ text: texto }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(texto).then(function () { seedToast("✓"); });
+      (H.gano ? " " + "★★★".slice(0, H.estrellas) : "") + (H.pistas ? " 💡" + H.pistas : "") + "\n" + catLabel(D.cat) + "\n\n" + filas + "\n\n";
+    var link = "https://tuttipuntofrutti.com/jugar?frutigrama&de=ficha_frutigrama", canvas = null;
     if (APP.evento) APP.evento("compartir", { que: "frutigrama" });
+    try { canvas = await dibujarFicha(A); } catch (e) { console.error(e); }
+    if (canvas) {
+      // En la computadora no hay menú de compartir: se descarga la imagen y, como antes, se copia el texto.
+      if (!navigator.share && navigator.clipboard) navigator.clipboard.writeText(texto + link).then(function () { seedToast("✓"); }).catch(function () {});
+      shareCanvasImage(canvas, texto, link); return;
+    }
+    // Si la imagen no se pudo hacer, el texto solo, como antes.
+    if (navigator.share) navigator.share({ text: texto + link }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(texto + link).then(function () { seedToast("✓"); });
   };
 
   // Para las notificaciones: si el de hoy ya está hecho y qué número tiene dentro de "dias" días.

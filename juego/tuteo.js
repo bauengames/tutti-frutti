@@ -28,7 +28,7 @@
     mandás: "mandas", necesitás: "necesitas", pasás: "pasas", quedás: "quedas", recuperás: "recuperas",
     reintentás: "reintentas", salteás: "saltas", sorteás: "sorteas", sumás: "sumas", superás: "superas",
     olés: "hueles", escuchás: "escuchas", dormís: "duermes", caminás: "caminas", sentís: "sientes", secás: "secas",
-    pagás: "pagas", sentás: "sientas",
+    pagás: "pagas", sentás: "sientas", sacás: "sacas",
     terminás: "terminas", tocás: "tocas", trabás: "trabas", empezás: "empiezas", pensás: "piensas", usás: "usas",
     abrí: "abre", adiviná: "adivina", anotá: "anota", armá: "arma", cambiá: "cambia", compartí: "comparte",
     completá: "completa", confirmá: "confirma", conseguí: "consigue", copiá: "copia", creá: "crea", cumplí: "cumple",

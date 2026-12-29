@@ -12590,7 +12590,8 @@ async function buildShareCanvas(big, subtitle, badgeSvg, extras = {}) {
 }
 
 function shareCanvasImage(canvas, shareText, url = "https://tuttipuntofrutti.com/jugar?de=ficha") {
-  const fullText = shareText + " " + url;
+  // Sin espacio antes del link si el texto ya termina en salto de línea (el del Frutigrama).
+  const fullText = shareText + (/\n$/.test(shareText) ? "" : " ") + url;
   canvas.toBlob(blob => {
     if (!blob) return;
     let file = null;
