@@ -14,7 +14,18 @@
 <script>if (/[?&]room=/.test(location.search)) document.querySelector('meta[name="robots"]').setAttribute("content", "noindex, nofollow");
 // La dirección con la que se llegó, antes de que el juego la limpie (history.replaceState): la leen las estadísticas
 // (analytics.js, por las marcas de campaña) y la pantalla del link compartido (juego/llegada.js).
-window.__llegada = location.href;</script>
+window.__llegada = location.href;
+// (29/12) Las imágenes para compartir usan roundRect, que recién tienen Safari 16 y Chrome 99. En los más viejos,
+// sin esto, el dibujo fallaba y al tocar compartir no pasaba nada. Igual a la app (app-nativo.js).
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.max(0, Math.min(r || 0, w / 2, h / 2));
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+  };
+}</script>
 <!-- Aplica el tema elegido antes de dibujar nada (igual que en las demás páginas): así al entrar
      no se ve primero el tema claro de fábrica y después un fundido al tuyo. -->
 <script>
