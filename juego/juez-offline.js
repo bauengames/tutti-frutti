@@ -9,7 +9,7 @@
    en este teléfono (se guardan) y las de la lista de respaldo de Frutibot.
    Formato del diccionario: palabras sin tildes y en minúscula, ordenadas; cada renglón = un carácter con cuántas letras
    comparte con la anterior (0-9, a-z = 10-35) + el resto. Se carga solo la primera vez que hace falta.
-   En la web solo están los diccionarios de español, inglés y portugués. */
+   Hay un diccionario por idioma del juego y se baja solo el que se está usando. */
 (function () {
   var TX = {
     es: "No está en el diccionario (sin conexión)", en: "Not in the dictionary (offline)", pt: "Não está no dicionário (sem conexão)",
@@ -28,7 +28,7 @@
     return String(w).toLowerCase().replace(/ß/g, "ss").replace(/æ/g, "ae").replace(/œ/g, "oe")
       .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "");
   }
-  function idioma() { var l = state.lang || "es"; return ["es", "en", "pt"].indexOf(l) >= 0 ? l : "es"; }
+  function idioma() { var l = state.lang || "es"; return TX[l] ? l : "es"; }
 
   // ---------- Diccionario del idioma ----------
   var cargados = {};

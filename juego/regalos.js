@@ -27,6 +27,24 @@
       ganaste: "Você ganhou {premio}!", manana: "Volte amanhã para o dia {n}",
       duplicar: "Dobrar com um vídeo", duplicado: "Dobrado! {premio} de novo", banner_sub: "Dia {n} de 7 · toque para abrir",
     },
+    de: {
+      titulo: "Tagesgeschenk", sub: "Komm jeden Tag wieder, an Tag 7 gibt's das größte Geschenk.", dia: "Tag {n}", abrir: "Geschenk öffnen", gracias: "Danke!",
+      vuelve: "Wenn du einen Tag auslässt, beginnt der Kalender von vorn.", semillas: "{n} Samen", pista: "Einen Tipp", congelador: "Einen Serien-Frost", comodin: "Einen Joker", xp: "+{n} XP",
+      ganaste: "Du hast {premio} bekommen!", manana: "Komm morgen für Tag {n} wieder", duplicar: "Mit einem Video verdoppeln", duplicado: "Verdoppelt! Nochmal {premio}",
+      banner_sub: "Tag {n} von 7 · tippen zum Öffnen",
+    },
+    fr: {
+      titulo: "Cadeau du jour", sub: "Reviens chaque jour, le jour 7 a le plus gros cadeau.", dia: "Jour {n}", abrir: "Ouvrir le cadeau", gracias: "Merci !",
+      vuelve: "Si tu sautes un jour, le calendrier recommence.", semillas: "{n} graines", pista: "Un indice", congelador: "Un gel de série", comodin: "Un joker", xp: "+{n} XP",
+      ganaste: "Tu as gagné {premio} !", manana: "Reviens demain pour le jour {n}", duplicar: "Doubler avec une vidéo", duplicado: "Doublé ! Encore {premio}",
+      banner_sub: "Jour {n} sur 7 · touche pour l'ouvrir",
+    },
+    it: {
+      titulo: "Regalo del giorno", sub: "Torna ogni giorno, il giorno 7 c'è il regalo più grande.", dia: "Giorno {n}", abrir: "Apri il regalo", gracias: "Grazie!",
+      vuelve: "Se salti un giorno, il calendario ricomincia.", semillas: "{n} semi", pista: "Un indizio", congelador: "Un congelamento della serie", comodin: "Un jolly", xp: "+{n} XP",
+      ganaste: "Hai ricevuto {premio}!", manana: "Torna domani per il giorno {n}", duplicar: "Raddoppia con un video", duplicado: "Raddoppiato! Ancora {premio}",
+      banner_sub: "Giorno {n} di 7 · tocca per aprirlo",
+    },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave;

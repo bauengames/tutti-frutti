@@ -37,6 +37,36 @@
       como_sube: "Você ganha XP jogando qualquer modo. Cada prêmio pede um pouco mais: {a} XP os primeiros, {b} os do meio e {c} os últimos. Os exclusivos não voltam quando a temporada acaba.",
       cobrado: "{p}!", pase_tema: "Passe",
     },
+    de: {
+      tab: "Saison", pase: "Pass", liga: "Liga", titulo: "Saison {t}", termina: "Endet in {n} Tagen", termina_hoy: "Endet heute", nivel: "Belohnung {n} von {t}",
+      xp: "{a} / {b} XP bis zur nächsten", completo: "Du hast den Pass abgeschlossen!", exclusivos: "Exklusiv in dieser Saison", cobrar: "Abholen", bloqueado: "Spiel, um es freizuschalten",
+      semillas: "{n} Samen", hint: "Tipp", joker: "Joker", reroll: "Neuer Buchstabe", clock: "Extrazeit", shield: "Schild", freeze: "Serien-Frost", acc: "Accessoire",
+      icono: "Symbol für die iPhone-App „{n}“", titulo_banner: "Saisonpass", sub_banner: "Belohnung {n} von {t} · gratis beim Spielen", para_cobrar: "Du kannst {n} Belohnungen abholen!",
+      para_cobrar_1: "Du kannst eine Belohnung abholen!", volver: "Modi", tema: "Design „{n}“", pronto: "Die nächste Saison startet bald. Sammle weiter XP!",
+      como: "Sammle XP in jedem Modus. Alle {n} XP schaltest du eine Belohnung frei. Exklusives kommt nach Saisonende nicht wieder.",
+      como_sube: "Sammle XP in jedem Modus. Jede Belohnung braucht etwas mehr: {a} XP die ersten, {b} die mittleren und {c} die letzten. Exklusives kommt nach Saisonende nicht wieder.",
+      cobrado: "{p}!", pase_tema: "Pass",
+    },
+    fr: {
+      tab: "Saison", pase: "Passe", liga: "Ligue", titulo: "Saison {t}", termina: "Se termine dans {n} jours", termina_hoy: "Se termine aujourd'hui", nivel: "Récompense {n} sur {t}",
+      xp: "{a} / {b} XP jusqu'à la suivante", completo: "Tu as terminé le passe !", exclusivos: "Les exclusivités de la saison", cobrar: "Récupérer", bloqueado: "Joue pour le débloquer",
+      semillas: "{n} graines", hint: "Indice", joker: "Joker", reroll: "Nouvelle lettre", clock: "Temps en plus", shield: "Bouclier", freeze: "Gel de série", acc: "Accessoire",
+      icono: "Icône pour l'app iPhone « {n} »", titulo_banner: "Passe de saison", sub_banner: "Récompense {n} sur {t} · gratuit en jouant", para_cobrar: "Tu as {n} récompenses à récupérer !",
+      para_cobrar_1: "Tu as une récompense à récupérer !", volver: "Modes", tema: "Thème « {n} »", pronto: "La prochaine saison commence bientôt. Continue à gagner des XP !",
+      como: "Gagne des XP en jouant à n'importe quel mode. Tous les {n} XP, une récompense se débloque. Les exclusivités ne reviennent pas après la saison.",
+      como_sube: "Gagne des XP en jouant à n'importe quel mode. Chaque récompense demande un peu plus : {a} XP pour les premières, {b} pour celles du milieu et {c} pour les dernières. Les exclusivités ne reviennent pas après la saison.",
+      cobrado: "{p} !", pase_tema: "Passe",
+    },
+    it: {
+      tab: "Stagione", pase: "Pass", liga: "Lega", titulo: "Stagione {t}", termina: "Finisce tra {n} giorni", termina_hoy: "Finisce oggi", nivel: "Premio {n} di {t}",
+      xp: "{a} / {b} XP al prossimo", completo: "Hai completato il pass!", exclusivos: "Gli esclusivi della stagione", cobrar: "Riscuoti", bloqueado: "Gioca per sbloccarlo", semillas: "{n} semi",
+      hint: "Indizio", joker: "Jolly", reroll: "Nuova lettera", clock: "Tempo extra", shield: "Scudo", freeze: "Congelamento della serie", acc: "Accessorio", icono: "Icona per l'app iPhone «{n}»",
+      titulo_banner: "Pass stagionale", sub_banner: "Premio {n} di {t} · gratis giocando", para_cobrar: "Hai {n} premi da riscuotere!", para_cobrar_1: "Hai un premio da riscuotere!",
+      volver: "Modalità", tema: "Tema “{n}”", pronto: "La prossima stagione inizia presto. Continua a guadagnare XP!",
+      como: "Guadagna XP giocando a qualsiasi modalità. Ogni {n} XP si sblocca un premio. Gli esclusivi non tornano quando finisce la stagione.",
+      como_sube: "Guadagna XP giocando a qualsiasi modalità. Ogni premio chiede un po' di più: {a} XP i primi, {b} quelli di mezzo e {c} gli ultimi. Gli esclusivi non tornano quando finisce la stagione.",
+      cobrado: "{p}!", pase_tema: "Pass",
+    },
   };
   // (16/11, igual que la app) Más claro (un jugador: "no se entiende lo de los premios, ni que dice exclusivos de esta
   // temporada; no queda claro que hay que ganarlos"). "Pase" pasa a "Premios"; en vez del párrafo, tres pasos; los
@@ -83,6 +113,33 @@
       d_freeze: "Se você não jogar um dia, ele é usado sozinho e sua sequência continua.",
       d_solo: "Só nesta temporada.",
       d_cuando: "Prêmio {n} · faltam {x} XP" },
+    de: {
+      pase: "Prämien", pase_tema: "Saison", completo: "Du hast alle 30 Belohnungen!", jugar: "Spiel und gewinn Belohnungen", paso1: "Spiel einen Modus", paso2: "Sammle XP",
+      paso3: "Hol dir eine Belohnung", ganados: "{n} von {t} Belohnungen", faltan: "Noch {n} XP", falta_fila: "{n} XP", especiales: "Besondere Belohnungen",
+      especiales_sub: "Gibt es nur, wenn du in dieser Saison spielst. Man kann sie nicht kaufen und sie kommen nicht wieder.", premio_n: "Belohnung {n}", icono_corto: "App-Symbol",
+      tema_corto: "Farbdesign", listo: "Bereit zum Abholen!", tuyo: "Gehört dir", ayuda: "So funktioniert die Saison", entendido: "Verstanden",
+      d_semillas: "Zum Eintauschen im Shop gegen Früchte, Accessoires und mehr.", d_acc: "Ein Accessoire für deine Frucht. Hast du es schon, bekommst du 25 Samen.",
+      d_icono: "Für die iPhone-App: Ändert, wie tutti.frutti auf dem Startbildschirm deines Handys aussieht.", d_tema: "Die Farben des ganzen Spiels. Du wählst es im Shop.",
+      d_freeze: "Wenn du einen Tag auslässt, wird er automatisch benutzt und deine Serie läuft weiter.", d_solo: "Nur in dieser Saison.", d_cuando: "Belohnung {n} · noch {x} XP",
+    },
+    fr: {
+      pase: "Cadeaux", pase_tema: "Saison", completo: "Tu as gagné les 30 récompenses !", jugar: "Joue et gagne des récompenses", paso1: "Joue à un mode", paso2: "Gagne des XP",
+      paso3: "Débloque une récompense", ganados: "{n} sur {t} récompenses", faltan: "Encore {n} XP", falta_fila: "{n} XP", especiales: "Récompenses spéciales",
+      especiales_sub: "Elles se gagnent seulement en jouant cette saison. Elles ne se vendent pas et ne reviennent pas.", premio_n: "Récompense {n}", icono_corto: "Icône de l'app",
+      tema_corto: "Thème de couleurs", listo: "Prête à récupérer !", tuyo: "C'est à toi", ayuda: "Comment marche la saison", entendido: "Compris",
+      d_semillas: "À échanger dans la Boutique contre des fruits, des accessoires et plus encore.", d_acc: "Un accessoire pour ton fruit. Si tu l'as déjà, tu reçois 25 graines.",
+      d_icono: "Pour l'app iPhone : change l'apparence de tutti.frutti sur l'écran d'accueil de ton téléphone.", d_tema: "Les couleurs de tout le jeu. Tu le choisis dans la Boutique.",
+      d_freeze: "Si tu sautes un jour, il s'utilise tout seul et ta série continue.", d_solo: "Seulement cette saison.", d_cuando: "Récompense {n} · encore {x} XP",
+    },
+    it: {
+      pase: "Premi", pase_tema: "Stagione", completo: "Hai vinto tutti i 30 premi!", jugar: "Gioca e vinci premi", paso1: "Gioca a una modalità", paso2: "Guadagni XP", paso3: "Sblocchi un premio",
+      ganados: "{n} di {t} premi", faltan: "Mancano {n} XP", falta_fila: "{n} XP", especiales: "Premi speciali",
+      especiales_sub: "Si vincono solo giocando in questa stagione. Non si vendono e non tornano.", premio_n: "Premio {n}", icono_corto: "Icona dell'app", tema_corto: "Tema di colori",
+      listo: "Pronto da riscuotere!", tuyo: "È tuo", ayuda: "Come funziona la stagione", entendido: "Capito", d_semillas: "Da scambiare nel Negozio con frutti, accessori e altro.",
+      d_acc: "Un accessorio per il tuo frutto. Se ce l'hai già, ricevi 25 semi.", d_icono: "Per l'app iPhone: cambia l'aspetto di tutti.frutti nella schermata Home del tuo telefono.",
+      d_tema: "I colori di tutto il gioco. Lo scegli nel Negozio.", d_freeze: "Se salti un giorno, si usa da solo e la tua serie continua.", d_solo: "Solo in questa stagione.",
+      d_cuando: "Premio {n} · mancano {x} XP",
+    },
   };
   Object.keys(NUEVOS).forEach(function (l) { Object.assign(TEXTOS[l], NUEVOS[l]); });
   function miles(n) { try { return Number(n).toLocaleString(state.lang === "pt" ? "pt-BR" : state.lang); } catch (e) { return String(n); } }
@@ -97,21 +154,33 @@
 
   var XP_POR_PREMIO = 100, TOTAL = 30;
   var TEMPORADAS = [
-    { id: "t1", emoji: "cerezo", nombre: { es: "Primavera", en: "Spring", pt: "Primavera" }, desde: "2026-10-04", hasta: "2026-11-15",
+    { id: "t1", emoji: "cerezo", nombre: { es: "Primavera", en: "Spring", pt: "Primavera", de: "Frühling", fr: "Printemps", it: "Primavera" }, desde: "2026-10-04", hasta: "2026-11-15",
       icono: "primavera", tema: "lima__lavanda", acc: ["balloon", "sparkles", "tophat", "crown"] },
-    { id: "t2", emoji: "sun", nombre: { es: "Verano", en: "Summer", pt: "Verão" }, desde: "2026-11-16", hasta: "2027-01-06",
+    { id: "t2", emoji: "sun", nombre: { es: "Verano", en: "Summer", pt: "Verão", de: "Sommer", fr: "Été", it: "Estate" }, desde: "2026-11-16", hasta: "2027-01-06",
       icono: "verano", tema: "mandarina__noche", acc: ["icecream", "straw", "mustache", "trophy"], xp: [200, 300, 400] },
-    { id: "t3", emoji: "mascara", nombre: { es: "Carnaval", en: "Carnival", pt: "Carnaval" }, desde: "2027-01-07", hasta: "2027-02-14", // junto con el mundo Carnaval de la Aventura, cuando termina la Navidad
+    { id: "t3", emoji: "mascara", nombre: { es: "Carnaval", en: "Carnival", pt: "Carnaval", de: "Karneval", fr: "Carnaval", it: "Carnevale" }, desde: "2027-01-07", hasta: "2027-02-14", // junto con el mundo Carnaval de la Aventura, cuando termina la Navidad
       icono: "carnaval", tema: "sandia__lavanda", acc: ["party", "bowtie", "mic", "beanie"], xp: [200, 300, 400] },
   ];
   if (APP.hemisferioSur && !APP.hemisferioSur()) {
-    TEMPORADAS[0].nombre = { es: "Flores", en: "Blossom", pt: "Flores" };
-    TEMPORADAS[1].nombre = { es: "Tropical", en: "Tropical", pt: "Tropical" };
+    TEMPORADAS[0].nombre = { es: "Flores", en: "Blossom", pt: "Flores", de: "Blüte", fr: "Fleurs", it: "Fiori" };
+    TEMPORADAS[1].nombre = { es: "Tropical", en: "Tropical", pt: "Tropical", de: "Tropisch", fr: "Tropical", it: "Tropicale" };
   }
   // Nombres de los temas de color (Ajustes y tienda): estaban solo en español.
   var NOMBRES_TEMA = {
     en: { "Uva": "Grape", "Pomelo": "Grapefruit", "Tinta": "Ink", "Cielo": "Sky", "Lima": "Lime", "Mandarina": "Tangerine", "Sandía": "Watermelon", "Noche": "Night", "Lila": "Lilac", "Primavera": "Spring", "Verano": "Summer", "Carnaval": "Carnival" },
     pt: { "Pomelo": "Toranja", "Cielo": "Céu", "Mandarina": "Tangerina", "Sandía": "Melancia", "Noche": "Noite", "Lila": "Lilás", "Verano": "Verão" },
+    de: {
+      Uva: "Traube", Pomelo: "Grapefruit", Tinta: "Tinte", Cielo: "Himmel", Lima: "Limette", Mandarina: "Mandarine", "Sandía": "Melone", Noche: "Nacht", Lila: "Flieder", Primavera: "Frühling",
+      Verano: "Sommer", Carnaval: "Karneval",
+    },
+    fr: {
+      Uva: "Raisin", Pomelo: "Pamplemousse", Tinta: "Encre", Cielo: "Ciel", Lima: "Citron vert", Mandarina: "Mandarine", "Sandía": "Pastèque", Noche: "Nuit", Lila: "Lilas", Primavera: "Printemps",
+      Verano: "Été", Carnaval: "Carnaval",
+    },
+    it: {
+      Uva: "Uva", Pomelo: "Pompelmo", Tinta: "Inchiostro", Cielo: "Cielo", Lima: "Lime", Mandarina: "Mandarino", "Sandía": "Anguria", Noche: "Notte", Lila: "Lilla", Primavera: "Primavera",
+      Verano: "Estate", Carnaval: "Carnevale",
+    },
   };
   function nombrarTemas() {
     if (typeof PRESETS === "undefined") return;
@@ -327,9 +396,36 @@
   });
   // La hoja que explica la Temporada (el "?" de Premios, Liga y Copa).
   var EXPLICA = {
-    es: ["Temporada: tres formas de ganar premios", [["Premios", "30 premios gratis que se abren con la XP que ganás jugando cualquier modo. Los especiales solo se ganan esta temporada."], ["Liga", "Cada semana competís por XP con hasta 20 jugadores: los primeros suben de liga y ganan semillas."], ["Copa", "8 rivales de Frutibot, uno tras otro, con 3 vidas. Si los ganás a todos, te llevás la copa de la semana."]], "Entendido"],
-    en: ["Season: three ways to win prizes", [["Rewards", "30 free rewards you unlock with the XP you earn playing any mode. The special ones can only be won this season."], ["League", "Every week you compete for XP with up to 20 players: the top ones move up a league and win seeds."], ["Cup", "8 Frutibot rivals, one after another, with 3 lives. Beat them all and you win this week's cup."]], "Got it"],
-    pt: ["Temporada: três jeitos de ganhar prêmios", [["Prêmios", "30 prêmios grátis que você libera com a XP que ganha jogando qualquer modo. Os especiais só dá para ganhar nesta temporada."], ["Liga", "Toda semana você disputa XP com até 20 jogadores: os primeiros sobem de liga e ganham sementes."], ["Copa", "8 rivais do Frutibot, um depois do outro, com 3 vidas. Se vencer todos, leva a copa da semana."]], "Entendi"],
+    es: ["Temporada: tres formas de ganar premios", [["Premios", "30 premios gratis que se abren con la XP que ganás jugando cualquier modo. Los especiales solo se ganan esta temporada."], ["Liga", "Cada semana competís por XP con hasta 20 jugadores: los primeros suben de liga y ganan semillas."], ["Copa", "5 rivales de Frutibot, uno tras otro, con 3 vidas. Si los ganás a todos, te llevás la copa de la semana."]], "Entendido"],
+    en: ["Season: three ways to win prizes", [["Rewards", "30 free rewards you unlock with the XP you earn playing any mode. The special ones can only be won this season."], ["League", "Every week you compete for XP with up to 20 players: the top ones move up a league and win seeds."], ["Cup", "5 Frutibot rivals, one after another, with 3 lives. Beat them all and you win this week's cup."]], "Got it"],
+    pt: ["Temporada: três jeitos de ganhar prêmios", [["Prêmios", "30 prêmios grátis que você libera com a XP que ganha jogando qualquer modo. Os especiais só dá para ganhar nesta temporada."], ["Liga", "Toda semana você disputa XP com até 20 jogadores: os primeiros sobem de liga e ganham sementes."], ["Copa", "5 rivais do Frutibot, um depois do outro, com 3 vidas. Se vencer todos, leva a copa da semana."]], "Entendi"],
+    de: [
+      "Saison: drei Wege zu Belohnungen",
+      [
+        ["Belohnungen", "30 Gratis-Belohnungen, die du mit der XP freischaltest, die du in jedem Modus sammelst. Die besonderen gibt es nur in dieser Saison."],
+        ["Liga", "Jede Woche spielst du mit bis zu 20 Leuten um XP: Die Besten steigen auf und bekommen Samen."],
+        ["Pokal", "5 Frutibot-Gegner nacheinander, mit 3 Leben. Besiegst du alle, gehört dir der Pokal der Woche."]
+      ],
+      "Verstanden"
+    ],
+    fr: [
+      "Saison : trois façons de gagner des récompenses",
+      [
+        ["Récompenses", "30 récompenses gratuites que tu débloques avec l'XP gagnée dans n'importe quel mode. Les spéciales se gagnent seulement cette saison."],
+        ["Ligue", "Chaque semaine, tu joues pour l'XP contre 20 joueurs au plus : les premiers montent de ligue et gagnent des graines."],
+        ["Coupe", "5 rivaux Frutibot, l'un après l'autre, avec 3 vies. Bats-les tous et tu gagnes la coupe de la semaine."]
+      ],
+      "Compris"
+    ],
+    it: [
+      "Stagione: tre modi per vincere premi",
+      [
+        ["Premi", "30 premi gratis che sblocchi con l'XP che guadagni giocando in qualsiasi modalità. Quelli speciali si vincono solo in questa stagione."],
+        ["Lega", "Ogni settimana giochi per l'XP con fino a 20 giocatori: i primi salgono di lega e vincono semi."],
+        ["Coppa", "5 rivali Frutibot, uno dopo l'altro, con 3 vite. Se li batti tutti, vinci la coppa della settimana."]
+      ],
+      "Capito"
+    ],
   };
   window.appExplicarTemporada = function () {
     if (!APP.abrirHoja) return;

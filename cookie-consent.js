@@ -14,6 +14,10 @@
     es: { label: "Aviso de cookies", text: "Usamos cookies propias, de anuncios (Google AdSense) y de estadísticas (Google Analytics) para mostrar publicidad y entender cómo se usa el sitio. Más info en nuestra", link: "política de privacidad", href: "/privacidad", reject: "Rechazar", accept: "Aceptar" },
     en: { label: "Cookie notice", text: "We use our own cookies, advertising cookies (Google AdSense) and analytics cookies (Google Analytics) to show ads and understand how the site is used. More info in our", link: "privacy policy", href: "/en/privacy", reject: "Reject", accept: "Accept" },
     pt: { label: "Aviso de cookies", text: "Usamos cookies próprios, de anúncios (Google AdSense) e de estatísticas (Google Analytics) para mostrar publicidade e entender como o site é usado. Mais informações na nossa", link: "política de privacidade", href: "/pt/privacidade", reject: "Recusar", accept: "Aceitar" },
+    // El juego está también en estos tres idiomas; la política de privacidad, en inglés.
+    de: { label: "Cookie-Hinweis", text: "Wir verwenden eigene Cookies, Werbe-Cookies (Google AdSense) und Statistik-Cookies (Google Analytics), um Werbung zu zeigen und zu verstehen, wie die Seite genutzt wird. Mehr dazu in unserer", link: "Datenschutzerklärung (auf Englisch)", href: "/en/privacy", reject: "Ablehnen", accept: "Akzeptieren" },
+    fr: { label: "Avis sur les cookies", text: "Nous utilisons nos propres cookies, des cookies publicitaires (Google AdSense) et des cookies de statistiques (Google Analytics) pour afficher de la publicité et comprendre comment le site est utilisé. Plus d'infos dans notre", link: "politique de confidentialité (en anglais)", href: "/en/privacy", reject: "Refuser", accept: "Accepter" },
+    it: { label: "Avviso sui cookie", text: "Usiamo cookie nostri, pubblicitari (Google AdSense) e statistici (Google Analytics) per mostrare annunci e capire come viene usato il sito. Maggiori informazioni nella nostra", link: "informativa sulla privacy (in inglese)", href: "/en/privacy", reject: "Rifiuta", accept: "Accetta" },
   };
 
   function getConsent() {

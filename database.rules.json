@@ -318,6 +318,7 @@
           }
         },
         "rivals": {
+          ".indexOn": ["score"],
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && ((!data.exists() && data.parent().parent().exists()) || (data.exists() && !newData.exists()))",
             ".validate": "newData.hasChildren(['name', 'avatar', 'score', 'valid', 'total', 'results'])",

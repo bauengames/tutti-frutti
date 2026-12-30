@@ -6,6 +6,9 @@
     es: { ios: "Para instalarla en tu iPhone: tocá el botón Compartir (el cuadrado con la flecha) y elegí \"Agregar a inicio\"." },
     en: { ios: "To install it on your iPhone: tap the Share button (the square with the arrow) and choose \"Add to Home Screen\"." },
     pt: { ios: "Para instalar no seu iPhone: toque no botão Compartilhar (o quadrado com a seta) e escolha \"Adicionar à Tela de Início\"." },
+    de: { ios: "So installierst du es auf deinem iPhone: Tipp auf Teilen (das Quadrat mit dem Pfeil) und wähl „Zum Home-Bildschirm“." },
+    fr: { ios: "Pour l'installer sur ton iPhone\u00a0: touche le bouton Partager (le carré avec la flèche) et choisis «\u00a0Sur l'écran d'accueil\u00a0»." },
+    it: { ios: "Per installarla sul tuo iPhone: tocca il pulsante Condividi (il quadrato con la freccia) e scegli «Aggiungi alla schermata Home»." },
   };
   function text(key) {
     var lang = (document.documentElement.lang || "es").slice(0, 2);

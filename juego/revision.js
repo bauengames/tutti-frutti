@@ -30,6 +30,22 @@
       aceptar: "Aceito (vale 0)", tuya: "Contestaram sua palavra. Se você não aceitar, o juiz decide.", aceptada: "Você aceitou: vale 0",
       riesgo: "Se o juiz der razão a {n}, você perde 5 pontos.", reaccionar: "Reagir", vale0: "vale 0", contra: "{n} contra",
     },
+    de: {
+      corto: "Tipp auf ein Wort, wenn du findest, dass es nicht zählt, oder um zu reagieren.", como: "So funktioniert's", de: "{n} · {c}", objetar: "Anfechten: zählt nicht",
+      quitar: "Meinen Einspruch zurückziehen", objetada_n: "{n} haben es angefochten", objetada_1: "1 hat es angefochten", aceptar: "Ich akzeptiere (zählt 0)",
+      tuya: "Jemand hat es angefochten. Wenn du nicht akzeptierst, entscheidet der Schiedsrichter.", aceptada: "Akzeptiert: zählt 0",
+      riesgo: "Gibt der Schiedsrichter {n} recht, verlierst du 5 Punkte.", reaccionar: "Reagieren", vale0: "zählt 0", contra: "{n} dagegen",
+    },
+    fr: {
+      corto: "Touche un mot si tu penses qu'il ne compte pas, ou pour réagir.", como: "Comment ça marche", de: "{n} · {c}", objetar: "Contester : ne compte pas", quitar: "Retirer ma contestation",
+      objetada_n: "{n} l'ont contesté", objetada_1: "1 l'a contesté", aceptar: "J'accepte (vaut 0)", tuya: "Quelqu'un l'a contesté. Si tu n'acceptes pas, le juge décide.",
+      aceptada: "Tu as accepté : vaut 0", riesgo: "Si le juge donne raison à {n}, tu perds 5 points.", reaccionar: "Réagir", vale0: "vaut 0", contra: "{n} contre",
+    },
+    it: {
+      corto: "Tocca una parola se pensi che non valga, o per reagire.", como: "Come funziona", de: "{n} · {c}", objetar: "Contesta: non vale", quitar: "Togli la mia contestazione",
+      objetada_n: "Contestata da {n}", objetada_1: "Contestata da 1", aceptar: "Accetto (vale 0)", tuya: "Qualcuno l'ha contestata. Se non accetti, decide il giudice.",
+      aceptada: "Hai accettato: vale 0", riesgo: "Se il giudice dà ragione a {n}, perdi 5 punti.", reaccionar: "Reagisci", vale0: "vale 0", contra: "{n} contro",
+    },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave;

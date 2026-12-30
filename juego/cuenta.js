@@ -35,6 +35,29 @@
       otra_cuenta: "Você escolheu uma conta diferente da que está aberta. Tente de novo com a mesma.",
       error: "Não foi possível apagar a conta. Verifique sua conexão e tente de novo.",
     },
+    de: {
+      boton: "Mein Konto löschen", titulo: "Konto löschen?",
+      texto: "Dein Fortschritt, deine Samen, Früchte, Erfolge, Freunde, Duelle und Ranglistenpunkte werden für immer gelöscht, in diesem Browser und überall sonst, wo du dieses Konto nutzt. Das lässt sich nicht rückgängig machen.",
+      escribi: "Gib LÖSCHEN ein, um zu bestätigen", palabra: "LÖSCHEN", seguir: "Konto löschen", cancelar: "Abbrechen",
+      confirmar: "Bestätige jetzt, dass du es bist, indem du dasselbe Konto wählst, mit dem du angemeldet bist.", borrando: "Wird gelöscht…", listo: "Fertig, dein Konto wurde gelöscht.",
+      otra_cuenta: "Du hast ein anderes Konto gewählt als das, mit dem du angemeldet bist. Versuch es nochmal mit demselben.",
+      error: "Das Konto konnte nicht gelöscht werden. Prüf deine Verbindung und versuch es nochmal.",
+    },
+    fr: {
+      boton: "Supprimer mon compte", titulo: "Supprimer ton compte ?",
+      texto: "Ta progression, tes graines, tes fruits, tes succès, tes amis, tes duels et tes scores des classements seront supprimés pour toujours, dans ce navigateur et partout où tu utilises ce compte. C'est irréversible.",
+      escribi: "Écris SUPPRIMER pour confirmer", palabra: "SUPPRIMER", seguir: "Supprimer le compte", cancelar: "Annuler",
+      confirmar: "Confirme maintenant que c'est bien toi en choisissant le même compte que celui avec lequel tu t'es connecté.", borrando: "Suppression…",
+      listo: "C'est fait, ton compte a été supprimé.", otra_cuenta: "Tu as choisi un autre compte que celui avec lequel tu es connecté. Réessaie avec le même.",
+      error: "Impossible de supprimer le compte. Vérifie ta connexion et réessaie.",
+    },
+    it: {
+      boton: "Elimina il mio account", titulo: "Eliminare il tuo account?",
+      texto: "I tuoi progressi, semi, frutti, obiettivi, amici, duelli e punteggi nelle classifiche verranno eliminati per sempre, in questo browser e ovunque usi questo account. Non si può annullare.",
+      escribi: "Scrivi ELIMINA per confermare", palabra: "ELIMINA", seguir: "Elimina account", cancelar: "Annulla",
+      confirmar: "Ora conferma che sei tu scegliendo lo stesso account con cui hai effettuato l'accesso.", borrando: "Eliminazione…", listo: "Fatto, il tuo account è stato eliminato.",
+      otra_cuenta: "Hai scelto un account diverso da quello con cui hai effettuato l'accesso. Riprova con lo stesso.", error: "Impossibile eliminare l'account. Controlla la connessione e riprova.",
+    },
   };
   function tx(clave) { var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave; return APP.tu ? APP.tu(str) : str; }
   APP.txCuenta = tx;

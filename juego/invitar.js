@@ -30,6 +30,18 @@
       sig_amigo: "Desafie um amigo",
       cerrar: "Fechar",
     },
+    de: {
+      retar: "Freund herausfordern", retar_sub: "Spiel eine Runde und schick ihm den Link", sig_titulo: "Du kannst jetzt spielen! Und jetzt?", sig_aventura: "Abenteuer",
+      sig_amigo: "Freund herausfordern", cerrar: "Schließen",
+    },
+    fr: {
+      retar: "Défier un ami", retar_sub: "Joue une manche et envoie-lui le lien", sig_titulo: "Tu sais jouer ! Et maintenant ?", sig_aventura: "Aventure", sig_amigo: "Duel avec un ami",
+      cerrar: "Fermer",
+    },
+    it: {
+      retar: "Sfida un amico", retar_sub: "Gioca un round e mandagli il link", sig_titulo: "Sai già giocare! E adesso?", sig_aventura: "Avventura", sig_amigo: "Duello con un amico",
+      cerrar: "Chiudi",
+    },
   };
   function tx(clave) { var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave; return APP.tu ? APP.tu(str) : str; }
   function esc(s) { return escapeHtml(String(s == null ? "" : s)); }

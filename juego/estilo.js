@@ -23,6 +23,21 @@
       t_explorador: "Explorador", t_conquistador: "Conquistador", t_maestro: "Mestre da Aventura", t_experto: "Expert", t_campeon: "Campeão da Copa",
       m_madera: "Caixote de madeira",
     },
+    de: {
+      t_fan_n: "Ñ-Fan", t_rayo: "Blitz­schnell", t_maquina: "Wort­maschine", t_diccionario: "Wandelndes Wörterbuch", t_rey: "Stopp-König", t_leyenda: "Legende", t_constante: "Ausdauernd",
+      t_aventurero: "Abenteurer", t_veterano: "Veteran", t_explorador: "Entdecker", t_conquistador: "Eroberer", t_maestro: "Abenteuer­meister", t_experto: "Experte", t_campeon: "Pokalsieger",
+      m_madera: "Holzkiste",
+    },
+    fr: {
+      t_fan_n: "Fan du Ñ", t_rayo: "Rapide comme l'éclair", t_maquina: "Machine à mots", t_diccionario: "Dictionnaire ambulant", t_rey: "Roi du Stop", t_leyenda: "Légende", t_constante: "Régulier",
+      t_aventurero: "Aventurier", t_veterano: "Vétéran", t_explorador: "Explorateur", t_conquistador: "Conquérant", t_maestro: "Maître de l'Aventure", t_experto: "Expert",
+      t_campeon: "Champion de la Coupe", m_madera: "Caisse en bois",
+    },
+    it: {
+      t_fan_n: "Fan della Ñ", t_rayo: "Veloce come un fulmine", t_maquina: "Macchina di parole", t_diccionario: "Dizionario ambulante", t_rey: "Re dello Stop", t_leyenda: "Leggenda",
+      t_constante: "Costante", t_aventurero: "Avventuriero", t_veterano: "Veterano", t_explorador: "Esploratore", t_conquistador: "Conquistatore", t_maestro: "Maestro dell'Avventura",
+      t_experto: "Esperto", t_campeon: "Campione della Coppa", m_madera: "Cassa di legno",
+    },
   };
   function tx(clave) { var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave; return APP.tu ? APP.tu(str) : str; }
   function esc(s) { return escapeHtml(String(s == null ? "" : s)); }

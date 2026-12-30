@@ -13,6 +13,9 @@
     es: { tarjeta: "Le ganaste al {p} % de los que jugaron", mejor: "Hiciste más puntos que el {p} % de los que jugaron hoy" },
     en: { tarjeta: "You beat {p}% of today's players", mejor: "You scored more than {p}% of today's players" },
     pt: { tarjeta: "Você superou {p}% de quem jogou hoje", mejor: "Você fez mais pontos que {p}% de quem jogou hoje" },
+    de: { tarjeta: "Du warst besser als {p} % der heutigen Spieler", mejor: "Du hast mehr Punkte als {p} % der heutigen Spieler" },
+    fr: { tarjeta: "Tu as battu {p} % des joueurs du jour", mejor: "Tu as fait plus de points que {p} % des joueurs du jour" },
+    it: { tarjeta: "Hai battuto il {p}% dei giocatori di oggi", mejor: "Hai fatto più punti del {p}% dei giocatori di oggi" },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave];

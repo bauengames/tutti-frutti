@@ -11,6 +11,18 @@
     es: { basta_espera: "Completá todas las categorías para cantar ¡Basta! (o esperá {n} s)", solo_vos: "Los demás ya están listos. La revisión se cierra en {n} s", revision_cierra: "La revisión se cierra sola en {n} s" },
     en: { basta_espera: "Fill in every category to call Stop! (or wait {n} s)", solo_vos: "Everyone else is done. Review closes in {n} s", revision_cierra: "Review closes by itself in {n} s" },
     pt: { basta_espera: "Preencha todas as categorias para gritar Basta! (ou espere {n} s)", solo_vos: "Os outros já terminaram. A revisão fecha em {n} s", revision_cierra: "A revisão fecha sozinha em {n} s" },
+    de: {
+      basta_espera: "Fülle alle Kategorien aus, um Stopp! zu rufen (oder warte {n} s)", solo_vos: "Die anderen sind fertig. Die Prüfung schließt sich in {n} s",
+      revision_cierra: "Die Prüfung schließt sich in {n} s",
+    },
+    fr: {
+      basta_espera: "Remplis toutes les catégories pour dire Stop ! (ou attends {n} s)", solo_vos: "Les autres ont fini. La vérification se ferme dans {n} s",
+      revision_cierra: "La vérification se ferme dans {n} s",
+    },
+    it: {
+      basta_espera: "Completa tutte le categorie per dire Stop! (o aspetta {n} s)", solo_vos: "Gli altri hanno finito. La revisione si chiude tra {n} s",
+      revision_cierra: "La revisione si chiude da sola tra {n} s",
+    },
   };
   function tx(k, v) {
     var s = (TEXTOS[state.lang] || TEXTOS.es)[k] || TEXTOS.es[k];

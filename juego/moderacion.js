@@ -37,6 +37,24 @@
       bloqueado: "Jogador bloqueado", bloquear: "Bloquear", desbloquear: "Desbloquear",
       bloqueados: "Jogadores bloqueados", bloqueados_vacio: "Você não bloqueou ninguém.", mas: "Opções", jugador: "Jogador",
     },
+    de: {
+      nombre_malo: "Dieser Name ist nicht erlaubt. Such dir einen anderen aus.", denunciar_titulo: "Was ist mit {n} los?", denunciar_sub: "Deine Meldung ist anonym. Wir prüfen sie von Hand.",
+      m_nombre: "Beleidigender Name", m_respuestas: "Beleidigende Antworten", m_trampa: "Schummeln", m_otro: "Etwas anderes", bloquear_tambien: "Auch blockieren (du siehst den Namen nicht mehr)",
+      enviar: "Meldung senden", gracias: "Danke für den Hinweis. Wir sehen es uns an.", error: "Konnte nicht gesendet werden. Versuch es später nochmal.", bloqueado: "Blockierter Spieler",
+      bloquear: "Blockieren", desbloquear: "Freigeben", bloqueados: "Blockierte Spieler", bloqueados_vacio: "Du hast niemanden blockiert.", mas: "Optionen", jugador: "Spieler",
+    },
+    fr: {
+      nombre_malo: "Ce nom n'est pas autorisé. Choisis-en un autre.", denunciar_titulo: "Quel est le problème avec {n} ?", denunciar_sub: "Ton signalement est anonyme. On le vérifie à la main.",
+      m_nombre: "Nom offensant", m_respuestas: "Réponses offensantes", m_trampa: "Triche", m_otro: "Autre chose", bloquear_tambien: "Bloquer aussi (tu ne verras plus son nom)",
+      enviar: "Envoyer le signalement", gracias: "Merci de nous avoir prévenus. On va vérifier.", error: "Impossible de l'envoyer. Réessaie plus tard.", bloqueado: "Joueur bloqué",
+      bloquear: "Bloquer", desbloquear: "Débloquer", bloqueados: "Joueurs bloqués", bloqueados_vacio: "Tu n'as bloqué personne.", mas: "Options", jugador: "Joueur",
+    },
+    it: {
+      nombre_malo: "Questo nome non è consentito. Scegline un altro.", denunciar_titulo: "Qual è il problema con {n}?", denunciar_sub: "La tua segnalazione è anonima. La controlliamo a mano.",
+      m_nombre: "Nome offensivo", m_respuestas: "Risposte offensive", m_trampa: "Imbroglio", m_otro: "Altro", bloquear_tambien: "Blocca anche (non vedrai più il suo nome)",
+      enviar: "Invia segnalazione", gracias: "Grazie per avercelo detto. Lo controlleremo.", error: "Impossibile inviarla. Riprova più tardi.", bloqueado: "Giocatore bloccato", bloquear: "Blocca",
+      desbloquear: "Sblocca", bloqueados: "Giocatori bloccati", bloqueados_vacio: "Non hai bloccato nessuno.", mas: "Opzioni", jugador: "Giocatore",
+    },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave;

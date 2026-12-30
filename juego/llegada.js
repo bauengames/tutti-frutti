@@ -54,6 +54,36 @@
       jugar: "Jogar", otros: "Ver outros jogos", app: "Abrir no app", falta: "Escreva seu nome para jogar.", seguir: "Continuar",
       nombre_duelo: "Qual é o seu nome? Quem receber o duelo vai ver.",
     },
+    de: {
+      supera: "Schaffst du mehr als {n} Punkte?", supera_1: "Schaffst du mehr als 1 Punkt?", desafio: "Tagesherausforderung",
+      desafio_lead: "Die Herausforderung von heute: derselbe Buchstabe und dieselben Kategorien für alle.",
+      desafio_paso: "Dir wurde die Herausforderung von heute geschickt: derselbe Buchstabe und dieselben Kategorien für alle.", termino: "Diese Herausforderung ist schon vorbei",
+      termino_lead: "Es war die vom {dia}, mit {n} Punkten. Die von heute ist neu: Spielst du sie?", termino_lead_sin: "Es war die vom {dia}. Die von heute ist neu: Spielst du sie?",
+      cats: "{n} Kategorien.", una: "Du hast nur einen Versuch pro Tag.", cr: "Zeitrennen", cr_lead: "2 Minuten, um so viele Punkte wie möglich zu holen.",
+      cr_paso: "Dir wurde ein Zeitrennen geschickt: 2 Minuten, um so viele Punkte wie möglich zu holen.",
+      cr_modo: "Du spielst allein gegen die Uhr. Jedes gültige Wort zählt und es geht mit dem nächsten Buchstaben weiter, auch wenn etwas falsch ist.", jugar: "Spielen",
+      otros: "Andere Spiele ansehen", app: "In der App öffnen", falta: "Gib deinen Namen ein, um zu spielen.", seguir: "Weiter",
+      nombre_duelo: "Wie heißt du? Wer das Duell bekommt, sieht deinen Namen.",
+    },
+    fr: {
+      supera: "Tu peux battre {n} points ?", supera_1: "Tu peux battre 1 point ?", desafio: "Défi du jour",
+      desafio_lead: "Le défi d'aujourd'hui : la même lettre et les mêmes catégories pour tout le monde.",
+      desafio_paso: "On t'a envoyé le défi d'aujourd'hui : la même lettre et les mêmes catégories pour tout le monde.", termino: "Ce défi est déjà terminé",
+      termino_lead: "C'était celui du {dia}, avec {n} points. Celui d'aujourd'hui est nouveau : tu le joues ?",
+      termino_lead_sin: "C'était celui du {dia}. Celui d'aujourd'hui est nouveau : tu le joues ?", cats: "{n} catégories.", una: "Tu n'as qu'un seul essai par jour.", cr: "Contre-la-montre",
+      cr_lead: "2 minutes pour faire le plus de points possible.", cr_paso: "On t'a envoyé un Contre-la-montre : 2 minutes pour faire le plus de points possible.",
+      cr_modo: "Tu joues seul contre le chrono. Chaque mot valide compte et tu passes à la lettre suivante, même s'il y a une erreur.", jugar: "Jouer", otros: "Voir les autres jeux",
+      app: "Ouvrir dans l'app", falta: "Écris ton nom pour jouer.", seguir: "Continuer", nombre_duelo: "Comment tu t'appelles ? La personne qui reçoit le duel verra ton nom.",
+    },
+    it: {
+      supera: "Riesci a superare {n} punti?", supera_1: "Riesci a superare 1 punto?", desafio: "Sfida del giorno",
+      desafio_lead: "La sfida di oggi: la stessa lettera e le stesse categorie per tutti.", desafio_paso: "Ti hanno mandato la sfida di oggi: la stessa lettera e le stesse categorie per tutti.",
+      termino: "Questa sfida è già finita", termino_lead: "Era quella del {dia}, con {n} punti. Quella di oggi è nuova: la giochi?",
+      termino_lead_sin: "Era quella del {dia}. Quella di oggi è nuova: la giochi?", cats: "{n} categorie.", una: "Hai un solo tentativo al giorno.", cr: "Contro il tempo",
+      cr_lead: "2 minuti per fare più punti possibile.", cr_paso: "Ti hanno mandato un Contro il tempo: 2 minuti per fare più punti possibile.",
+      cr_modo: "Giochi da solo contro il tempo. Ogni parola valida conta e passi alla lettera successiva, anche se qualcuna è sbagliata.", jugar: "Gioca", otros: "Vedi altri giochi",
+      app: "Apri nell'app", falta: "Scrivi il tuo nome per giocare.", seguir: "Continua", nombre_duelo: "Come ti chiami? Lo vedrà chi riceve il duello.",
+    },
   };
   function tx(k, v) {
     var s = (TEXTOS[state.lang] || TEXTOS.es)[k] || TEXTOS.es[k] || k;

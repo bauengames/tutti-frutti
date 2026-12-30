@@ -36,6 +36,24 @@
       lluvia: "Chuva de ideias", lluvia_d: "Uma só categoria e {n} palavras diferentes para escrever.",
       sorpresa: "Surpresa", sorpresa_d: "Você pega um destes modos ao acaso.",
     },
+    de: {
+      elegir: "Welchen Modus spielen wir?", elegir_sub: "Dein Gegner spielt dieselbe Runde mit derselben Regel.", modo: "Modus: {m}", clasico: "Klassisch",
+      clasico_d: "Ein Wort pro Kategorie, wie immer.", prohibida: "Verbotener Buchstabe", prohibida_d: "Du bekommst einen Buchstaben, der in keinem Wort vorkommen darf.", largas: "Lange Wörter",
+      largas_d: "Nur Wörter mit {m} oder mehr Buchstaben zählen.", termina: "Endet auf…", termina_d: "Jedes Wort muss auf einen Buchstaben enden, den du am Anfang bekommst.", lluvia: "Ideenregen",
+      lluvia_d: "Eine einzige Kategorie und {n} verschiedene Wörter.", sorpresa: "Überraschung", sorpresa_d: "Du bekommst zufällig einen dieser Modi.",
+    },
+    fr: {
+      elegir: "On joue à quel mode ?", elegir_sub: "Ton rival joue la même manche, avec la même règle.", modo: "Mode : {m}", clasico: "Classique",
+      clasico_d: "Un mot par catégorie, comme toujours.", prohibida: "Lettre interdite", prohibida_d: "Tu reçois une lettre qui ne peut apparaître dans aucun mot.", largas: "Mots longs",
+      largas_d: "Seuls les mots de {m} lettres ou plus comptent.", termina: "Finit par…", termina_d: "Chaque mot doit finir par une lettre que tu reçois au début.", lluvia: "Pluie d'idées",
+      lluvia_d: "Une seule catégorie et {n} mots différents à écrire.", sorpresa: "Surprise", sorpresa_d: "Tu reçois un de ces modes au hasard.",
+    },
+    it: {
+      elegir: "A che modalità giochiamo?", elegir_sub: "Il tuo rivale gioca lo stesso round, con la stessa regola.", modo: "Modalità: {m}", clasico: "Classica",
+      clasico_d: "Una parola per categoria, come sempre.", prohibida: "Lettera vietata", prohibida_d: "Ricevi una lettera che non può comparire in nessuna parola.", largas: "Parole lunghe",
+      largas_d: "Valgono solo le parole di {m} lettere o più.", termina: "Finisce con…", termina_d: "Ogni parola deve finire con una lettera che ricevi all'inizio.", lluvia: "Pioggia di idee",
+      lluvia_d: "Una sola categoria e {n} parole diverse da scrivere.", sorpresa: "Sorpresa", sorpresa_d: "Ricevi una di queste modalità a caso.",
+    },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave;

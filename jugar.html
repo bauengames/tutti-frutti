@@ -575,6 +575,8 @@ html[data-light] .card input.filled { background: rgba(182, 239, 60, .18); }
   padding: 14px 18px; background: var(--surface); border-radius: var(--radius-card); margin-bottom: 6px;
 }
 .answer-cat { flex: 1; min-width: 0; font-size: 15px; color: var(--text-muted); overflow-wrap: anywhere; }
+/* El alemán tiene palabras largas ("Gegenstand"): que se corten por la sílaba, con guion. */
+:lang(de) :is(.answer-cat, .cp-cat, #llegadaTitulo), :lang(fr) .answer-cat, :lang(it) .answer-cat { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
 .answer-val { font: 600 18px/1.25 var(--font-body); color: var(--text); text-align: right; overflow-wrap: anywhere; }
 .answer-val.empty { color: rgba(var(--fg-rgb), .35); font-weight: 400; font-style: italic; }
 
@@ -1436,6 +1438,9 @@ html[data-light] .duel-info span.good, html[data-light] .duel-info span.bad { co
         <button type="button" class="theme-option lang-option selected" data-lang="es" onclick="setLanguage('es')">Español</button>
         <button type="button" class="theme-option lang-option" data-lang="en" onclick="setLanguage('en')">English</button>
         <button type="button" class="theme-option lang-option" data-lang="pt" onclick="setLanguage('pt')">Português</button>
+        <button type="button" class="theme-option lang-option" data-lang="de" onclick="setLanguage('de')">Deutsch</button>
+        <button type="button" class="theme-option lang-option" data-lang="fr" onclick="setLanguage('fr')">Français</button>
+        <button type="button" class="theme-option lang-option" data-lang="it" onclick="setLanguage('it')">Italiano</button>
       </div>
     </div>
     <button type="button" id="muteBtn" class="icon-btn" onclick="toggleMute()" aria-label="Silenciar sonido"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M40 100 H84 L148 48 V208 L84 156 H40 Z" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="round"/><path d="M184 100 A40 40 0 0 1 184 156 M206 74 A76 76 0 0 1 206 182" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round"/></svg></button>
@@ -1685,7 +1690,7 @@ html[data-light] .duel-info span.good, html[data-light] .duel-info span.bad { co
       <div class="screen-back-row"><button type="button" class="lobby-back" onclick="backToModes()"><span aria-hidden="true">←</span> <span data-i18n="lobby_back_modes">Modos</span></button><button type="button" class="howto-link" onclick="showHowTo('adventure')" data-i18n="howto_help">¿Cómo se juega?</button></div>
       <div class="hero-band">
         <h2><span data-i18n="adv_map_title">Aventura</span></h2>
-        <p data-i18n="adv_map_lead">102 niveles en 17 mundos. Llegá a la meta de puntos para pasar cada uno.</p>
+        <p data-i18n="adv_map_lead">250 niveles en 25 mundos. Llegá a la meta de puntos para pasar cada uno.</p>
         <div class="adv-status">
           <div class="adv-status-item adv-lives"><div class="adv-hearts" id="advMapHearts"></div><span class="adv-status-text" data-adv-countdown></span></div>
           <div class="adv-status-item"><span id="advMapStarIcon"></span><span class="adv-status-text" id="advMapStars"></span></div>
@@ -2367,56 +2372,56 @@ function pickRandomCategorySet(count) {
 // del juego: se usan como paths de Firebase y para comparar respuestas entre
 // jugadores). CATEGORY_LABELS solo controla cómo se MUESTRAN en pantalla.
 const CATEGORY_LABELS = {
-  "Nombre": { es: "Nombre", en: "Name", pt: "Nome" },
-  "Apellido": { es: "Apellido", en: "Last name", pt: "Sobrenome" },
-  "País": { es: "País", en: "Country", pt: "País" },
-  "Ciudad": { es: "Ciudad", en: "City", pt: "Cidade" },
-  "Mundo": { es: "Mundo", en: "World", pt: "Mundo" },
-  "Animal": { es: "Animal", en: "Animal", pt: "Animal" },
-  "Comida": { es: "Comida", en: "Food", pt: "Comida" },
-  "Color": { es: "Color", en: "Color", pt: "Cor" },
-  "Objeto": { es: "Objeto", en: "Object", pt: "Objeto" },
-  "Fruta": { es: "Fruta", en: "Fruit", pt: "Fruta" },
-  "Verdura": { es: "Verdura", en: "Vegetable", pt: "Verdura" },
-  "Deporte": { es: "Deporte", en: "Sport", pt: "Esporte" },
-  "Película": { es: "Película", en: "Movie", pt: "Filme" },
-  "Marca": { es: "Marca", en: "Brand", pt: "Marca" },
-  "Profesión": { es: "Profesión", en: "Profession", pt: "Profissão" },
-  "Instrumento musical": { es: "Instrumento musical", en: "Musical instrument", pt: "Instrumento musical" },
-  "Personaje ficticio": { es: "Personaje ficticio", en: "Fictional character", pt: "Personagem fictício" },
-  "Bebida": { es: "Bebida", en: "Drink", pt: "Bebida" },
-  "Parte del cuerpo": { es: "Parte del cuerpo", en: "Body part", pt: "Parte do corpo" },
-  "Programa de TV": { es: "Programa de TV", en: "TV show", pt: "Programa de TV" },
-  "Cantante o banda": { es: "Cantante o banda", en: "Singer or band", pt: "Cantor ou banda" },
-  "Equipo de fútbol": { es: "Equipo de fútbol", en: "Soccer team", pt: "Time de futebol" },
-  "Comida argentina": { es: "Comida argentina", en: "Argentine food", pt: "Comida argentina" },
-  "Palabra en lunfardo": { es: "Palabra en lunfardo", en: "Lunfardo (Argentine slang) word", pt: "Palavra em lunfardo (gíria argentina)" },
-  "Geografía local": { es: "Geografía local", en: "Local geography", pt: "Geografia local" },
-  "Personaje histórico": { es: "Personaje histórico", en: "Historical figure", pt: "Personagem histórico" },
-  "Comida peruana": { es: "Comida peruana", en: "Peruvian food", pt: "Comida peruana" },
-  "Departamento del Perú": { es: "Departamento del Perú", en: "Region of Peru", pt: "Departamento do Peru" },
-  "Postre peruano": { es: "Postre peruano", en: "Peruvian dessert", pt: "Sobremesa peruana" },
-  "Palabra de la jerga peruana": { es: "Palabra de la jerga peruana", en: "Peruvian slang word", pt: "Gíria peruana" },
-  "Club de fútbol peruano": { es: "Club de fútbol peruano", en: "Peruvian soccer club", pt: "Time de futebol peruano" },
-  "Personaje histórico peruano": { es: "Personaje histórico peruano", en: "Peruvian historical figure", pt: "Personagem histórico peruano" },
-  "Comida mexicana": { es: "Comida mexicana", en: "Mexican food", pt: "Comida mexicana" },
-  "Disfraz": { es: "Disfraz", en: "Costume", pt: "Fantasia" },
-  "Monstruo o criatura": { es: "Monstruo o criatura", en: "Monster or creature", pt: "Monstro ou criatura" },
-  "Película de terror": { es: "Película de terror", en: "Horror movie", pt: "Filme de terror" },
-  "Golosina": { es: "Golosina", en: "Candy", pt: "Doce" },
-  "Algo que da miedo": { es: "Algo que da miedo", en: "Something scary", pt: "Algo que dá medo" },
-  "Algo de la ofrenda de muertos": { es: "Algo de la ofrenda de muertos", en: "Day of the Dead offering", pt: "Algo da oferenda do Dia dos Mortos" },
-  "Estado de la República Mexicana": { es: "Estado de la República Mexicana", en: "Mexican state", pt: "Estado do México" },
-  "Mexicanismo": { es: "Mexicanismo", en: "Mexican slang word", pt: "Gíria mexicana" },
-  "Equipo de fútbol mexicano": { es: "Equipo de fútbol mexicano", en: "Mexican soccer team", pt: "Time de futebol mexicano" },
-  "Cantante mexicano": { es: "Cantante mexicano", en: "Mexican singer", pt: "Cantor mexicano" },
-  "Personaje histórico mexicano": { es: "Personaje histórico mexicano", en: "Mexican historical figure", pt: "Personagem histórico mexicano" },
-  "CEP (ciudad, estado o país)": { es: "CEP (ciudad, estado o país)", en: "City, state or country", pt: "CEP (cidade, estado ou país)" },
-  "Mi suegra es… (adjetivo)": { es: "Mi suegra es…", en: "My mother-in-law is…", pt: "MSÉ (Minha sogra é…)" },
-  "Comida brasileña": { es: "Comida brasileña", en: "Brazilian food", pt: "Comida brasileira" },
-  "Club de fútbol brasileño": { es: "Club de fútbol brasileño", en: "Brazilian soccer club", pt: "Time de futebol brasileiro" },
-  "Novela o serie brasileña": { es: "Novela o serie brasileña", en: "Brazilian soap opera or series", pt: "Novela ou série brasileira" },
-  "Cantante o banda brasileña": { es: "Cantante o banda brasileña", en: "Brazilian singer or band", pt: "Cantor ou banda brasileira" },
+  "Nombre": { es: "Nombre", en: "Name", pt: "Nome", de: "Name", fr: "Prénom", it: "Nome" },
+  "Apellido": { es: "Apellido", en: "Last name", pt: "Sobrenome", de: "Nachname", fr: "Nom de famille", it: "Cognome" },
+  "País": { es: "País", en: "Country", pt: "País", de: "Land", fr: "Pays", it: "Paese" },
+  "Ciudad": { es: "Ciudad", en: "City", pt: "Cidade", de: "Stadt", fr: "Ville", it: "Città" },
+  "Mundo": { es: "Mundo", en: "World", pt: "Mundo", de: "Welt", fr: "Monde", it: "Mondo" },
+  "Animal": { es: "Animal", en: "Animal", pt: "Animal", de: "Tier", fr: "Animal", it: "Animale" },
+  "Comida": { es: "Comida", en: "Food", pt: "Comida", de: "Essen", fr: "Nourriture", it: "Cibo" },
+  "Color": { es: "Color", en: "Color", pt: "Cor", de: "Farbe", fr: "Couleur", it: "Colore" },
+  "Objeto": { es: "Objeto", en: "Object", pt: "Objeto", de: "Gegenstand", fr: "Objet", it: "Cosa" },
+  "Fruta": { es: "Fruta", en: "Fruit", pt: "Fruta", de: "Obst", fr: "Fruit", it: "Frutto" },
+  "Verdura": { es: "Verdura", en: "Vegetable", pt: "Verdura", de: "Gemüse", fr: "Légume", it: "Verdura" },
+  "Deporte": { es: "Deporte", en: "Sport", pt: "Esporte", de: "Sportart", fr: "Sport", it: "Sport" },
+  "Película": { es: "Película", en: "Movie", pt: "Filme", de: "Film", fr: "Film", it: "Film" },
+  "Marca": { es: "Marca", en: "Brand", pt: "Marca", de: "Marke", fr: "Marque", it: "Marca" },
+  "Profesión": { es: "Profesión", en: "Profession", pt: "Profissão", de: "Beruf", fr: "Métier", it: "Mestiere" },
+  "Instrumento musical": { es: "Instrumento musical", en: "Musical instrument", pt: "Instrumento musical", de: "Musikinstrument", fr: "Instrument de musique", it: "Strumento musicale" },
+  "Personaje ficticio": { es: "Personaje ficticio", en: "Fictional character", pt: "Personagem fictício", de: "Fiktive Figur", fr: "Personnage de fiction", it: "Personaggio di fantasia" },
+  "Bebida": { es: "Bebida", en: "Drink", pt: "Bebida", de: "Getränk", fr: "Boisson", it: "Bevanda" },
+  "Parte del cuerpo": { es: "Parte del cuerpo", en: "Body part", pt: "Parte do corpo", de: "Körperteil", fr: "Partie du corps", it: "Parte del corpo" },
+  "Programa de TV": { es: "Programa de TV", en: "TV show", pt: "Programa de TV", de: "TV-Sendung", fr: "Série télé", it: "Serie TV" },
+  "Cantante o banda": { es: "Cantante o banda", en: "Singer or band", pt: "Cantor ou banda", de: "Sänger oder Band", fr: "Chanteur ou groupe", it: "Cantante o gruppo" },
+  "Equipo de fútbol": { es: "Equipo de fútbol", en: "Soccer team", pt: "Time de futebol", de: "Fußballverein", fr: "Équipe de foot", it: "Squadra di calcio" },
+  "Comida argentina": { es: "Comida argentina", en: "Argentine food", pt: "Comida argentina", de: "Argentinisches Essen", fr: "Plat argentin", it: "Piatto argentino" },
+  "Palabra en lunfardo": { es: "Palabra en lunfardo", en: "Lunfardo (Argentine slang) word", pt: "Palavra em lunfardo (gíria argentina)", de: "Lunfardo-Wort (argentinischer Slang)", fr: "Mot de lunfardo (argot argentin)", it: "Parola di lunfardo (gergo argentino)" },
+  "Geografía local": { es: "Geografía local", en: "Local geography", pt: "Geografia local", de: "Heimische Geografie", fr: "Géographie locale", it: "Geografia locale" },
+  "Personaje histórico": { es: "Personaje histórico", en: "Historical figure", pt: "Personagem histórico", de: "Historische Person", fr: "Personnage historique", it: "Personaggio storico" },
+  "Comida peruana": { es: "Comida peruana", en: "Peruvian food", pt: "Comida peruana", de: "Peruanisches Essen", fr: "Plat péruvien", it: "Piatto peruviano" },
+  "Departamento del Perú": { es: "Departamento del Perú", en: "Region of Peru", pt: "Departamento do Peru", de: "Region in Peru", fr: "Région du Pérou", it: "Regione del Perù" },
+  "Postre peruano": { es: "Postre peruano", en: "Peruvian dessert", pt: "Sobremesa peruana", de: "Peruanische Süßspeise", fr: "Dessert péruvien", it: "Dolce peruviano" },
+  "Palabra de la jerga peruana": { es: "Palabra de la jerga peruana", en: "Peruvian slang word", pt: "Gíria peruana", de: "Peruanisches Slangwort", fr: "Mot d'argot péruvien", it: "Parola del gergo peruviano" },
+  "Club de fútbol peruano": { es: "Club de fútbol peruano", en: "Peruvian soccer club", pt: "Time de futebol peruano", de: "Peruanischer Fußballverein", fr: "Club de foot péruvien", it: "Squadra di calcio peruviana" },
+  "Personaje histórico peruano": { es: "Personaje histórico peruano", en: "Peruvian historical figure", pt: "Personagem histórico peruano", de: "Historische Person aus Peru", fr: "Personnage historique péruvien", it: "Personaggio storico peruviano" },
+  "Comida mexicana": { es: "Comida mexicana", en: "Mexican food", pt: "Comida mexicana", de: "Mexikanisches Essen", fr: "Plat mexicain", it: "Piatto messicano" },
+  "Disfraz": { es: "Disfraz", en: "Costume", pt: "Fantasia", de: "Kostüm", fr: "Déguisement", it: "Costume" },
+  "Monstruo o criatura": { es: "Monstruo o criatura", en: "Monster or creature", pt: "Monstro ou criatura", de: "Monster oder Wesen", fr: "Monstre ou créature", it: "Mostro o creatura" },
+  "Película de terror": { es: "Película de terror", en: "Horror movie", pt: "Filme de terror", de: "Horrorfilm", fr: "Film d'horreur", it: "Film horror" },
+  "Golosina": { es: "Golosina", en: "Candy", pt: "Doce", de: "Süßigkeit", fr: "Bonbon", it: "Caramella" },
+  "Algo que da miedo": { es: "Algo que da miedo", en: "Something scary", pt: "Algo que dá medo", de: "Etwas Gruseliges", fr: "Quelque chose qui fait peur", it: "Qualcosa che fa paura" },
+  "Algo de la ofrenda de muertos": { es: "Algo de la ofrenda de muertos", en: "Day of the Dead offering", pt: "Algo da oferenda do Dia dos Mortos", de: "Gabe für den Día de Muertos", fr: "Offrande du Jour des Morts", it: "Offerta del Giorno dei Morti" },
+  "Estado de la República Mexicana": { es: "Estado de la República Mexicana", en: "Mexican state", pt: "Estado do México", de: "Mexikanischer Bundesstaat", fr: "État mexicain", it: "Stato messicano" },
+  "Mexicanismo": { es: "Mexicanismo", en: "Mexican slang word", pt: "Gíria mexicana", de: "Mexikanisches Slangwort", fr: "Mot d'argot mexicain", it: "Parola del gergo messicano" },
+  "Equipo de fútbol mexicano": { es: "Equipo de fútbol mexicano", en: "Mexican soccer team", pt: "Time de futebol mexicano", de: "Mexikanischer Fußballverein", fr: "Équipe de foot mexicaine", it: "Squadra di calcio messicana" },
+  "Cantante mexicano": { es: "Cantante mexicano", en: "Mexican singer", pt: "Cantor mexicano", de: "Mexikanischer Sänger", fr: "Chanteur mexicain", it: "Cantante messicano" },
+  "Personaje histórico mexicano": { es: "Personaje histórico mexicano", en: "Mexican historical figure", pt: "Personagem histórico mexicano", de: "Historische Person aus Mexiko", fr: "Personnage historique mexicain", it: "Personaggio storico messicano" },
+  "CEP (ciudad, estado o país)": { es: "CEP (ciudad, estado o país)", en: "City, state or country", pt: "CEP (cidade, estado ou país)", de: "Stadt, Bundesstaat oder Land", fr: "Ville, État ou pays", it: "Città, stato o paese" },
+  "Mi suegra es… (adjetivo)": { es: "Mi suegra es…", en: "My mother-in-law is…", pt: "MSÉ (Minha sogra é…)", de: "Meine Schwiegermutter ist…", fr: "Ma belle-mère est…", it: "Mia suocera è…" },
+  "Comida brasileña": { es: "Comida brasileña", en: "Brazilian food", pt: "Comida brasileira", de: "Brasilianisches Essen", fr: "Plat brésilien", it: "Piatto brasiliano" },
+  "Club de fútbol brasileño": { es: "Club de fútbol brasileño", en: "Brazilian soccer club", pt: "Time de futebol brasileiro", de: "Brasilianischer Fußballverein", fr: "Club de foot brésilien", it: "Squadra di calcio brasiliana" },
+  "Novela o serie brasileña": { es: "Novela o serie brasileña", en: "Brazilian soap opera or series", pt: "Novela ou série brasileira", de: "Brasilianische Telenovela oder Serie", fr: "Telenovela ou série brésilienne", it: "Telenovela o serie brasiliana" },
+  "Cantante o banda brasileña": { es: "Cantante o banda brasileña", en: "Brazilian singer or band", pt: "Cantor ou banda brasileira", de: "Brasilianische Band oder Sänger", fr: "Chanteur ou groupe brésilien", it: "Cantante o gruppo brasiliano" },
 };
 
 // Nombres de jugador, categorías propias y respuestas escritas por cualquier
@@ -2458,7 +2463,7 @@ function catLabel(cat) {
   // Lluvia de ideas de la Aventura: "Animal#3" se muestra como "Animal".
   if (/#\d+$/.test(cat)) return catLabel(cat.replace(/#\d+$/, ""));
   const entry = CATEGORY_LABELS[cat];
-  return (entry && entry[state.lang]) || cat;
+  return (entry && (entry[state.lang] || (LANG_SIN_ES.includes(state.lang) && entry.en))) || cat;
 }
 
 const I18N = {
@@ -2493,9 +2498,9 @@ const I18N = {
     pack_mexico: "Cultura mexicana",
     adv_banner_title: "Aventura",
     adv_banner_sub: "Nivel {n} · {stars} estrellas",
-    adv_banner_sub_done: "¡Completaste los 102 niveles! · {stars} estrellas",
+    adv_banner_sub_done: "¡Completaste los 250 niveles! · {stars} estrellas",
     adv_map_title: "Aventura",
-    adv_map_lead: "102 niveles en 17 mundos. Llegá a la meta de puntos para pasar cada uno.",
+    adv_map_lead: "250 niveles en 25 mundos. Llegá a la meta de puntos para pasar cada uno.",
     adv_lives_full: "Vidas llenas",
     adv_next_life: "+1 vida en {time}",
     adv_world_name: "Mundo {name}",
@@ -3200,9 +3205,9 @@ const I18N = {
     pack_mexico: "Mexican culture",
     adv_banner_title: "Adventure",
     adv_banner_sub: "Level {n} · {stars} stars",
-    adv_banner_sub_done: "You beat all 102 levels! · {stars} stars",
+    adv_banner_sub_done: "You beat all 250 levels! · {stars} stars",
     adv_map_title: "Adventure",
-    adv_map_lead: "102 levels across 17 worlds. Reach the target score to clear each one.",
+    adv_map_lead: "250 levels across 25 worlds. Reach the target score to clear each one.",
     adv_lives_full: "Full lives",
     adv_next_life: "+1 life in {time}",
     adv_world_name: "{name} World",
@@ -3907,9 +3912,9 @@ const I18N = {
     pack_mexico: "Cultura mexicana",
     adv_banner_title: "Aventura",
     adv_banner_sub: "Nível {n} · {stars} estrelas",
-    adv_banner_sub_done: "Você completou os 102 níveis! · {stars} estrelas",
+    adv_banner_sub_done: "Você completou os 250 níveis! · {stars} estrelas",
     adv_map_title: "Aventura",
-    adv_map_lead: "102 níveis em 17 mundos. Chegue à meta de pontos para passar cada um.",
+    adv_map_lead: "250 níveis em 25 mundos. Chegue à meta de pontos para passar cada um.",
     adv_lives_full: "Vidas cheias",
     adv_next_life: "+1 vida em {time}",
     adv_world_name: "Mundo {name}",
@@ -4583,11 +4588,727 @@ const I18N = {
     ach_daily_7_t: "Colecionador",
     ach_daily_7_d: "Você terminou 7 desafios do dia.",
   },
+  de: {
+    theme_menu_label: "Designs", theme_btn_aria: "Design ändern", lang_btn_aria: "Sprache ändern", mute_btn_aria_on: "Ton aus", mute_btn_aria_off: "Ton an", brand_home_aria: "Zum Start",
+    lobby_lead: "Stadt, Land, Fluss online. Wähl deine Kategorien, lad deine Freunde ein und los geht die Runde.", tab_create: "Raum erstellen", tab_join: "Beitreten", tab_random: "Zufall",
+    online_note_main_html: "Ein Buchstabe wird gezogen, alle füllen gleichzeitig die Kategorien aus, und jeder kann <strong>Stopp!</strong> drücken, um die Runde zu beenden. Nach jeder Runde könnt ihr die Antworten prüfen und anfechten, bevor die Punkte berechnet werden.",
+    join_note: "Frag die Person, die den Raum erstellt hat, nach dem Code, und du landest direkt im Spiel.",
+    random_note: "Wir suchen dir einen echten Gegner unter den Leuten, die gerade ein Spiel suchen, ohne Code. Gespielt wird mit festen Kategorien und Regeln, weil man sich mit einem Fremden vorher nicht absprechen kann. Taucht in ein paar Sekunden niemand auf, spielst du gegen Frutibot.",
+    label_player_name: "Dein Name", player_name_placeholder: "Wie heißt du?", label_room_create: "Raum (teile diesen Code mit deinen Freunden)", copy_btn: "Kopieren", copied_btn: "Kopiert!",
+    share_btn: "Teilen", hint_room_link: "Der Link führt direkt in den Raum; du musst nur deinen Namen eingeben.", label_room_join: "Raumcode",
+    join_code_placeholder: "Gib den Code ein, den du bekommen hast", categories_label: "Kategorien (tipp die an, die du hinzufügen willst)", pack_clasico: "Klassisch",
+    pack_argento: "Argentinien", pack_peru: "Peru", pack_brasil: "Brasilien", pack_mexico: "Mexiko", adv_banner_title: "Abenteuer", adv_banner_sub: "Level {n} · {stars} Sterne",
+    adv_banner_sub_done: "Du hast alle 250 Level geschafft! · {stars} Sterne", adv_map_title: "Abenteuer", adv_map_lead: "250 Level in 25 Welten. Erreiche die Punktzahl, um jedes zu schaffen.",
+    adv_lives_full: "Leben voll", adv_next_life: "+1 Leben in {time}", adv_world_name: "Welt {name}", adv_wname_manzana: "Apfel", adv_wname_naranja: "Orange", adv_wname_uva: "Traube",
+    adv_wname_limon: "Zitrone", adv_wname_anana: "Ananas", adv_wdesc_manzana: "Ganz entspannt zum Start", adv_wdesc_naranja: "Weniger Zeit", adv_wdesc_uva: "Schwere Kategorien",
+    adv_wdesc_limon: "Schwere Buchstaben", adv_wdesc_anana: "Alles auf einmal", adv_wname_sandia: "Melone", adv_wname_coco: "Kokos", adv_wdesc_sandia: "Mit Vollgas",
+    adv_wdesc_coco: "Nur für Profis", adv_world_locked: "Wird freigeschaltet, wenn du die Welt {name} schaffst", adv_boss: "Boss", adv_your_turn: "Jetzt du!", adv_level_title: "Level {n}",
+    adv_goal_label: "Ziel zum Bestehen", adv_goal_value: "{pts} Punkte", adv_fact_cats: "Kategorien", adv_fact_time: "Zeit", adv_fact_letters: "Buchstaben", adv_fact_best: "Dein Bestes",
+    adv_letters_easy: "Leicht", adv_letters_medium: "Mittel", adv_letters_hard: "Schwer", adv_letters_mixed: "Gemischt", adv_stars_heading: "Sterne", adv_tier_points: "{pts} Punkte erreichen",
+    adv_tier_perfect: "Alle gültig und {s} s übrig", adv_life_warning: "Wenn du das Ziel verfehlst, verlierst du ein Leben.",
+    adv_replay_free: "Dieses Level hast du schon geschafft, nochmal spielen kostet also keine Leben.", adv_boss_flash: "Boss-Level: eine Blitzrunde von {s} Sekunden.",
+    adv_boss_long: "Boss-Level: Die Wörter müssen mindestens 5 Buchstaben haben.", adv_boss_long_note: "Wörter mit 5 oder mehr Buchstaben",
+    adv_boss_mixed: "Boss-Level: Jede Kategorie hat ihren eigenen Buchstaben.", adv_boss_mixed_note: "Jede Kategorie hat ihren eigenen Buchstaben",
+    adv_extra_flash: "Außerdem ist es eine Blitzrunde von {s} Sekunden.", adv_extra_long: "Außerdem müssen die Wörter mindestens 5 Buchstaben haben.",
+    adv_result_sub_mixed: "Welt {world} · Level {n} · Gemischte Buchstaben", adv_play_btn: "Spielen", adv_map_btn: "Zurück zur Karte", adv_round_label: "Abenteuer · Welt {world} · Level {n}",
+    adv_result_perfect: "Perfekt!", adv_result_pass: "Level geschafft!", adv_result_fail: "Ziel verfehlt", adv_result_nolives: "Du hast keine Leben mehr",
+    adv_result_sub: "Welt {world} · Level {n} · Buchstabe {letter}", adv_row_words: "Gültige Wörter ({valid} von {total})", adv_row_bonus: "Zeitbonus ({s} s)", adv_row_total: "Gesamt",
+    adv_missing: "Dir haben {pts} Punkte zum Ziel gefehlt.", adv_next_btn: "Nächstes Level", adv_retry_btn: "Nochmal", adv_retry_stars_btn: "Nochmal für mehr Sterne (kostet keine Leben)",
+    adv_lives_left: "Du hast noch {n} Leben.", adv_lives_left_one: "Du hast noch 1 Leben.", adv_next_life_label: "Nächstes Leben in",
+    adv_regen_note: "Alle 30 Minuten bekommst du ein Leben zurück, bis zu {n}. In den anderen Modi gibt es solange keine Grenzen.", adv_streak_btn: "Zeitrennen spielen",
+    adv_reason_long: "hat weniger als 5 Buchstaben", adv_new_world: "Du hast die Welt {name} freigeschaltet!", adv_buy_life_btn: "Ein Leben kaufen ({price} Samen)", adv_share_btn: "Teilen",
+    share_adv_subtitle: "{stars} von 3 Sternen in der Welt {world}", share_adv_text: "Ich habe Level {n} im tutti.frutti-Abenteuer mit {stars} ⭐ geschafft! Kommst du weiter?",
+    seeds_earned_toast: "+{n} Samen", seeds_spent_toast: "-{n} Samen", create_cost_ok: "Dieses Spiel kostet 🌱 {cost} · du hast {seeds}",
+    create_cost_short: "Dir fehlen 🌱 {missing} Samen. Nimm etwas raus oder spiel noch ein bisschen.", create_cost_alert: "Dir fehlen {missing} Samen, um diesen Raum zu erstellen.",
+    custom_cat_price_hint: "Jede eigene Kategorie kostet 🌱 {price} pro Spiel. Kategorien aus der Liste und Pakete sind gratis.", shop_heading: "Shop",
+    shop_lead: "Sammle beim Spielen Samen und tausch sie gegen Früchte, Accessoires und mehr.", shop_balance: "{n} Samen", shop_fruits_heading: "Früchte für deinen Avatar",
+    shop_adv_heading: "Abenteuer", shop_how_heading: "So bekommst du Samen",
+    shop_how_text: "Mit täglichen Missionen, Erfolgen, neuen Sternen im Abenteuer (2 pro Stern), Preisen aus der Tagesherausforderung, deiner Tagesserie, Levelaufstiegen, der Wochenliga und eingeladenen Freunden. Außer im Shop kannst du mit Samen Räume mit eigenen Kategorien (je 5) und Extraregeln (je 10) erstellen.",
+    shop_use: "Benutzen", shop_in_use: "Aktiv", shop_life_title: "Ein Extraleben", shop_life_desc: "Spiel ohne Warten im Abenteuer weiter. Du hast gerade {n}.",
+    shop_lives_full: "Deine Leben sind voll.", fruit_green_apple: "Grüner Apfel", fruit_pear: "Birne", fruit_mango: "Mango", fruit_blueberry: "Blaubeeren", fruit_tomato: "Tomate",
+    fruit_avocado: "Avocado", fruit_melon: "Honigmelone", fruit_golden_apple: "Goldener Apfel", shop_full_lives_title: "Volle Leben", shop_items_heading: "Für alle Modi",
+    login_btn: "Weiter mit Google", login_hint: "Optional und kostenlos. Wir nutzen dein Konto nur, um deinen Fortschritt zu speichern.",
+    login_done: "Erledigt, dein Fortschritt ist in deinem Konto gespeichert", login_error: "Die Anmeldung mit Google hat nicht geklappt. Versuch es gleich nochmal.",
+    login_popup_blocked: "Dein Browser hat das Google-Fenster blockiert. Erlaube Pop-ups für tuttipuntofrutti.com und versuch es nochmal.",
+    login_in_app_browser: "Um dich mit Google anzumelden, öffne tuttipuntofrutti.com in Chrome oder Safari (Google erlaubt keine Anmeldung aus WhatsApp oder Instagram heraus).",
+    login_sync_error: "Du bist angemeldet, aber dein Fortschritt konnte nicht geladen werden. Beim nächsten Mal wird es nochmal versucht.",
+    account_logged_title: "Fortschritt in deinem Konto gespeichert", login_invite_title: "Speichere deine Frucht und deinen Fortschritt",
+    login_invite_li1: "Deine Samen, Accessoires und Sterne gehen nicht verloren", login_invite_li2: "Spiel auf Handy oder Computer mit allem weiter", profile_btn_aria: "Meine Frucht",
+    profile_title: "Meine Frucht", profile_acc_heading: "Deine Accessoires", profile_no_acc: "Deine Frucht trägt noch nichts. Hüte und Brillen gibt's im Shop.", profile_to_shop: "Zum Shop",
+    profile_fruit_heading: "Deine Frucht", shop_acc_heading: "Accessoires für deine Frucht", shop_put_on: "Anziehen", shop_take_off: "Ausziehen", acc_slot_hat: "Hüte",
+    acc_slot_glasses: "Brillen", acc_slot_neck: "Hals", acc_party: "Partyhut", acc_cap: "Kappe", acc_beanie: "Mütze", acc_straw: "Strohhut", acc_tophat: "Zylinder", acc_crown: "Krone",
+    acc_roundglasses: "Runde Brille", acc_sunglasses: "Sonnenbrille", acc_bowtie: "Fliege", acc_scarf: "Schal", acc_witch: "Hexenhut", shop_limited: "Nur zu Halloween",
+    pack_halloween: "🎃 Halloween", logout_btn: "Abmelden", logout_confirm: "Auf diesem Gerät abmelden? Dein Fortschritt bleibt in deinem Konto gespeichert.",
+    welcome_gift_toast: "Willkommensgeschenk: {n} Samen!", shop_joker_title: "Joker",
+    shop_joker_desc: "Dir fällt kein Wort ein? Tipp bei der Kategorie auf 🃏 und sie zählt als gültig ({pts} Punkte). Einer pro Runde. Du hast {n}.", joker_label: "Joker",
+    joker_use_title: "Joker einsetzen (du hast {n})", joker_result_note: "Joker: {pts} feste Punkte", shop_full_lives_desc: "Füllt alle deine Leben im Abenteuer auf einmal auf.",
+    shop_clock_title: "Extrazeit", shop_clock_desc: "+{s} Sekunden in einem Abenteuer-Level. Du hast {n}.", shop_shield_title: "Schild",
+    shop_shield_desc: "Wenn du ein Level nicht schaffst, verlierst du das Leben nicht. Wird automatisch benutzt. Du hast {n}.", adv_use_clock: "Extrazeit benutzen (+{s} s) · du hast {n}",
+    adv_clock_on: "Extrazeit: +{s} s", adv_shield_info_one: "Du hast 1 Schild. Wenn du scheiterst, rettet er dein Leben.",
+    adv_shield_info_many: "Du hast {n} Schilde. Wenn du scheiterst, rettet einer dein Leben.", adv_shield_saved: "Dein Schild hat ein Leben gerettet!", duel_banner_title: "Duell mit Freunden",
+    duel_banner_sub: "Spiel eine Runde und fordere jeden per Link heraus", duel_need_name: "Gib deinen Namen ein, um ein Duell zu spielen.", duel_round_label: "Duell · Eine Runde",
+    duel_intro_title: "{name} hat dich herausgefordert!", duel_intro_lead: "Derselbe Buchstabe, dieselben Kategorien. Vorgelegt wurden {score} Punkte: Schlägst du das?",
+    duel_letter_hidden: "Der Buchstabe wird beim Start aufgedeckt.", duel_accept_btn: "Herausforderung annehmen", duel_created_title: "Duell bereit!", duel_yours_title: "Dein Duell",
+    duel_created_lead: "Du hast {score} Punkte geholt. Schick den Link deinen Freunden: Sie spielen dieselbe Runde, wann sie wollen.", duel_waiting_rivals: "Noch hat es niemand gespielt.",
+    duel_win: "Du hast {name} geschlagen!", duel_lose: "{name} hat dich geschlagen", duel_tie: "Unentschieden mit {name}!", duel_vs_lead: "Du: {me} Pkt. · {name}: {them} Pkt.",
+    duel_board_heading: "Wer dieses Duell gespielt hat", duel_you: "Du", duel_share_btn: "Herausforderung schicken", duel_share_more_btn: "Mehr Freunde herausfordern",
+    duel_new_btn: "Eigenes Duell erstellen", duel_share_text: "Ich habe in einem tutti.frutti-Duell {score} Punkte geholt. Schlägst du mich? Derselbe Buchstabe, dieselben Kategorien:",
+    duel_share_subtitle: "Schlägst du mich? Derselbe Buchstabe, dieselben Kategorien", duel_not_found: "Dieses Duell gibt es nicht oder der Link ist unvollständig.",
+    duels_lead: "Spiel eine Runde, schick den Link an wen du willst und schau hier nach, wer gewonnen hat.", duels_new_btn: "Neues Duell", duels_mine_heading: "Deine Duelle",
+    duels_my_btn: "Meine Duelle", duels_empty: "Du hast noch keine Duelle gespielt. Erstell eins und schick es deinen Freunden!", duels_loading: "Deine Duelle werden geladen...",
+    duels_row_created_none: "Dein Duell · noch niemand hat gespielt", duels_row_created_one: "Dein Duell · 1 Freund hat gespielt",
+    duels_row_created_many: "Dein Duell · {n} Freunde haben gespielt", duels_row_vs: "Duell von {name}", duels_status_waiting: "Du hast {score} Pkt. Schick den Link!",
+    duels_status_leading: "Du führst mit {score} Pkt.", duels_status_behind: "{name} hat dich geschlagen: {them} zu {me}", duels_status_tie: "Gleichstand mit {score} Pkt.",
+    duels_status_win: "Du hast {me} zu {them} gewonnen", duels_status_lose: "Du hast {me} zu {them} verloren", duels_new_badge: "Neu", duels_status_notplayed: "Du hast es noch nicht gespielt",
+    duels_banner_news_one: "Jemand hat eines deiner Duelle gespielt!", duels_banner_news_many: "Es gibt Neuigkeiten in {n} deiner Duelle!",
+    mascot_adv_win: ["Stark!", "Level geschafft! Auf zum nächsten.", "Was für ein Level!"], mascot_adv_perfect: ["Drei Sterne! Du rockst.", "Perfekt, kein einziger Fehler."],
+    mascot_adv_fail: ["So knapp... versuch's nochmal!", "Ups, fast.", "Beim nächsten Mal klappt's."],
+    mascot_adv_fail_far: ["Komm, noch ein Versuch!", "Diesmal nicht.", "Beim nächsten Mal klappt's."],
+    mascot_adv_nolives: ["Ich hab keine Energie mehr... komm gleich wieder.", "Zzz... die Leben füllen sich von selbst auf."], pack_random: "Zufällig", judge_label: "Raumregeln",
+    timer_toggle_title: "Runden mit Uhr", timer_on_desc: "Die Runde endet, wenn die Zeit abläuft oder jemand Stopp! drückt.",
+    timer_off_desc: "Aus: keine Uhr. Die Runde endet nur, wenn jemand Stopp! drückt.", untimed_round_note: "Ohne Uhr: Die Runde endet, wenn jemand Stopp! drückt",
+    judge_toggle_title: "KI-Schiedsrichter", judge_on_desc: "Ficht jemand ein Wort an und der Autor akzeptiert nicht, entscheidet die KI, ob es zählt.",
+    judge_off_desc: "Aus: Ihr entscheidet. Fechten die Hälfte oder mehr der anderen ein Wort an, zählt es nicht.",
+    review_lead_nojudge: "Lass dir Zeit: Ficht jede Antwort an, die dir ungültig vorkommt. Der Autor kann den Einspruch akzeptieren (dann zählt sie 0). In diesem Raum gibt es keinen Schiedsrichter: Fechten die Hälfte oder mehr der anderen ein Wort an, zählt es nicht. Die Punkte werden berechnet, sobald alle „Fertig, geprüft“ getippt haben.",
+    outcome_votes_kept: "Nicht genug Stimmen: Das Wort zählt weiter", majority_objected: "Die meisten haben es angefochten",
+    votes_kept_mine: "Es wurde angefochten, aber es gab nicht genug Stimmen: Es zählt", bot_name: "Frutibot", bot_match_toast: "Sonst hat niemand gesucht, also spielst du gegen Frutibot",
+    searching_bot_hint: "Taucht in ein paar Sekunden niemand auf, spielst du gegen Frutibot, unseren automatischen Gegner.", profile_tab_fruit: "Meine Frucht", profile_tab_missions: "Missionen",
+    profile_tab_achievements: "Abzeichen", profile_tab_stats: "Statistik", missions_heading: "Missionen heute", missions_lead: "Jeden Tag neue. Erfülle alle drei und bekomm 🌱 {n} extra.",
+    missions_lobby_btn: "Tagesmissionen · {done}/3", missions_all_done: "Alle Missionen für heute erledigt. Morgen gibt's neue.", mission_claimed: "Abgeholt ✓",
+    mission_complete_toast: "Mission erfüllt! Hol sie dir unter Meine Frucht ab", mission_bonus_toast: "Alle Missionen von heute erledigt! +{n} extra",
+    mission_online_play: "Beende ein Online-Spiel", mission_online_win: "Gewinne ein Online-Spiel", mission_adv_pass: "Schaffe {n} Level im Abenteuer",
+    mission_adv_3stars: "Hol 3 Sterne in einem Abenteuer-Level", mission_daily: "Spiel die Tagesherausforderung", mission_streak_rounds: "Schaffe {n} Runden im Zeitrennen",
+    mission_duel: "Spiel ein Duell mit Freunden", mission_valid_words: "Schreib {n} gültige Wörter in irgendeinem Modus",
+    mission_unique_words: "Schreib in Online-Spielen {n} Wörter, die sonst niemand hatte", achievements_lead: "Hol dir hier jedes freigeschaltete Abzeichen ab: je 🌱 {n}.",
+    ach_adv_world1_t: "Welt Apfel", ach_adv_world1_d: "Du hast den Boss der ersten Abenteuer-Welt besiegt.", ach_adv_stars_45_t: "Sammler",
+    ach_adv_stars_45_d: "Du hast 45 Sterne im Abenteuer gesammelt.", ach_missions_10_t: "Zuverlässig", ach_missions_10_d: "Du hast 10 Tagesmissionen abgeholt.", profile_tab_friends: "Freunde",
+    friends_heading: "Deine Freunde",
+    friends_login_needed: "Um Freunde hinzuzufügen und ihre Früchte und Statistiken zu sehen, melde dich mit Google an. Das ist kostenlos und dein Fortschritt bleibt gespeichert.",
+    friends_login_to_add: "Du wurdest als Freund eingeladen. Melde dich mit Google an, dann werdet ihr automatisch verbunden. Wenn es dein erstes Mal ist, bekommst du 🌱 {n}.",
+    invited_gift_toast: "Geschenk für deine Einladung! +{n} Samen", friends_your_code: "Dein Freundescode", friends_share_btn: "Einladen", friends_copy_btn: "Kopieren",
+    friends_code_placeholder: "Code eines Freundes", friends_empty: "Du hast noch keine Freunde hinzugefügt. Schick ihnen deine Einladung oder gib ihren Code ein.",
+    friends_error: "Deine Freunde konnten nicht geladen werden. Versuch es gleich nochmal.", friends_wins: "{n} Siege",
+    friends_share_text: "Füg mich als Freund bei tutti.frutti hinzu! Mein Code ist {code}. Mit diesem Link bekommst du 50 Samen geschenkt 🌱", friends_link_copied: "Einladungslink kopiert",
+    friends_bad_code: "Der Code sieht nicht richtig aus. Er sollte so aussehen: KIWI-7K2Q.", friends_code_not_found: "Mit diesem Code haben wir niemanden gefunden.",
+    friends_own_code: "Das ist dein eigener Code!", friends_added: "{name} ist jetzt dein Freund!", friends_remove_confirm: "{name} aus deinen Freunden entfernen?",
+    friend_duel_btn: "Zum Duell herausfordern", friend_back_btn: "Zurück zu meinen Freunden", friend_remove_btn: "Freund entfernen", friend_stat_stars: "Sterne im Abenteuer",
+    friend_stat_ach: "Abzeichen", referral_note: "Für jeden Freund, der sich mit deiner Einladung anmeldet, bekommst du 🌱 {n}.",
+    referral_reward_toast: "{name} ist über deine Einladung dabei! +{n} Samen", referral_reward_toast_anon: "Jemand ist über deine Einladung dabei! +{n} Samen",
+    shop_limited_xmas: "Nur zu Weihnachten", acc_slot_face: "Gesicht", acc_slot_hand: "In der Hand", acc_sombrero: "Mexikanischer Sombrero", acc_santa: "Weihnachtsmütze",
+    acc_mustache: "Schnurrbart", acc_facepaint: "Gesichtsfarbe", acc_bandaid: "Pflaster", acc_sparkles: "Funkeln", acc_balloon: "Luftballon", acc_icecream: "Eis am Stiel", acc_mic: "Mikrofon",
+    acc_mate: "Mate", acc_trophy: "Pokal", shop_bg_heading: "Profilhintergründe", shop_bg_sub: "Deine Freunde sehen sie, wenn sie dein Profil öffnen.", shop_stickers_heading: "Reaktions-Sticker",
+    shop_stickers_sub: "Für ein Wort bei der Auswertung von Online-Spielen. Der ganze Raum sieht sie.", shop_fx_heading: "Feiern und Töne", shop_themes_heading: "Farbdesigns",
+    shop_solo_heading: "Fürs Spielen allein", shop_solo_sub: "Nur im Abenteuer und im Zeitrennen.", shop_owned: "Gekauft ✓", shop_try: "Testen", shop_listen: "Anhören",
+    sound_muted_hint: "Der Spielton ist aus. Tipp oben auf den Lautsprecher, um ihn einzuschalten", shop_hint_title: "Tipp",
+    shop_hint_desc: "Zeigt dir ein mögliches Wort für eine Kategorie. Du hast {n}.", shop_reroll_title: "Buchstaben wechseln",
+    shop_reroll_desc: "Schwerer Buchstabe erwischt? Zieh einen anderen (einmal pro Runde). Du hast {n}.", bg_sunset: "Sonnenuntergang", bg_stars: "Sternennacht", bg_beach: "Strand",
+    bg_party: "Party", bg_field: "Fußballplatz", stk_hinchada: "Fan-Paket: Feuer, Krone und Legende!", stk_picante: "Scharfes Paket: Echt jetzt?, Ups… und Blitz", sticker_crack: "Legende!",
+    sticker_enserio: "Echt jetzt?", sticker_uy: "Ups…", sticker_locked_title: "Hol dir dieses Paket im Shop", fx_hearts: "Herzregen", fx_stars: "Sternenregen", fx_fireworks: "Bunte Funken",
+    snd_whistle: "Schiedsrichterpfiff", snd_horn: "Hupe", snd_drum: "Trommelwirbel", profile_bg_label: "Hintergrund", profile_fx_label: "Siegesfeier", profile_snd_label: "Stopp!-Ton",
+    tool_hint_btn: "Tipp ({n})", tool_reroll_btn: "Buchstaben wechseln ({n})", tool_hint_none: "Du hast schon alle Kategorien ausgefüllt",
+    tool_hint_error: "Wir konnten keinen Tipp holen. Versuch es nochmal.", buy_question: "{name} kaufen?", buy_price_line: "Kostet 🌱 {price}. Danach hast du noch 🌱 {left}.",
+    buy_cancel: "Abbrechen", buy_confirm: "Kaufen", theme_name: "das Design {name}", theme_preview_text: "So sieht das Design {name} aus", theme_preview_back: "Zurück zu meinem Design",
+    online_banner_title: "Online", online_banner_sub: "Erstell einen Raum, tritt mit einem Code bei oder spiel gegen jemand Zufälligen",
+    streak_banner_sub: "2 Minuten, um so viele Punkte wie möglich zu holen", lobby_back_modes: "Modi", duel_link_label: "Oder kopier den Link und schick ihn selbst",
+    duel_link_copied: "Duell-Link kopiert", howto_go: "Los geht's!", howto_ok: "Verstanden", howto_help: "So wird gespielt", howto_close: "Schließen", full_round_label: "Alles abgeräumt! +{n}",
+    daily_full_bonus: "Alles abgeräumt! Du hattest alle: +{n} Extrapunkte.", rematch_ask_btn: "Ich will eine Revanche!", rematch_asked_btn: "Revanche angefragt ✓",
+    rematch_asked_note: "Wir haben {name} gesagt, dass du eine Revanche willst.", rematch_wanted: "{names} will eine Revanche. Tipp auf Revanche, um zu starten!",
+    friend_duel_hint: "Du spielst eine Runde, und das Duell erscheint in den Duellen von {name}.", duel_sent_to_friend: "Wir haben es an {name} geschickt: Es erscheint in den Duellen.",
+    duel_sent_title: "{name} hat es bekommen!",
+    duel_sent_lead: "Du hast {score} Punkte geholt. Es ist schon in den Duellen und wir haben Bescheid gesagt. Sobald gespielt wurde, siehst du hier, wer gewonnen hat.",
+    duel_send_failed: "Wir konnten es nicht direkt an {name} schicken. Schick den Link mit dem Button unten.", duels_inbox_heading: "Du wurdest herausgefordert",
+    duels_inbox_row: "{name} hat dich herausgefordert", duels_inbox_sub: "{score} Pkt. vorgelegt. Gewinnst du?", duels_inbox_play: "Spielen",
+    duels_banner_inbox_one: "{name} hat dich zum Duell herausgefordert!", duels_banner_inbox_many: "Du hast {n} Duelle von Freunden zu spielen", adv_wname_frutilla: "Erdbeere",
+    adv_wname_kiwi: "Kiwi", adv_wname_arandano: "Blaubeere", adv_wdesc_frutilla: "Schritt für Schritt", adv_wdesc_kiwi: "Blind", adv_wdesc_arandano: "Bergauf",
+    adv_reveal_hidden: "Verdeckte Kategorie", adv_reveal_skip: "Überspringen", adv_reveal_next: "Weiter →", adv_reveal_finish: "Fertig ✓",
+    adv_reveal_bad: "Es muss mit {letter} beginnen. Korrigier es oder tipp auf Überspringen.", adv_reveal_empty: "Schreib ein Wort mit {letter} oder tipp auf Überspringen.",
+    wildcard_note_hidden: "Eine der verdeckten Kategorien zählt doppelt", rematch_wanted_many: "{names} und {last} wollen eine Revanche. Tipp auf Revanche, um zu starten!",
+    adv_wname_banana: "Banane", adv_wname_cereza: "Kirsche", adv_wname_durazno: "Pfirsich", adv_wname_mango: "Mango", adv_wname_tomate: "Tomate", adv_wname_palta: "Avocado",
+    adv_wname_melon: "Honigmelone", adv_wdesc_banana: "Kurze Wörter", adv_wdesc_cereza: "Verbotener Buchstabe", adv_wdesc_durazno: "Elefantengedächtnis", adv_wdesc_mango: "Tick-tack",
+    adv_wdesc_tomate: "Von allem etwas", adv_wdesc_palta: "Kombis", adv_wdesc_melon: "Die letzte Herausforderung",
+    adv_rule_reveal: "Verdeckte Kategorien: Sie erscheinen nacheinander. Um die nächste zu sehen, füll die aktuelle aus oder überspring sie (kein Zurück).",
+    adv_rule_short: "Kurze Wörter: Jedes Wort darf höchstens {n} Buchstaben haben.",
+    adv_rule_banned: "Verbotener Buchstabe: Beim Start bekommst du einen Buchstaben, der in keinem Wort vorkommen darf.",
+    adv_rule_memory: "Gedächtnis: Die Kategorien sind {s} Sekunden zu sehen und werden dann verdeckt. Merk dir, wo welche war!",
+    adv_rule_ticking: "Tick-tack: Die Kategorien erscheinen nacheinander und jede hat {s} Sekunden. Ist die Zeit um, geht es zur nächsten.", adv_note_reveal: "Eine Kategorie nach der anderen",
+    adv_note_short: "Höchstens {n} Buchstaben", adv_note_banned: "Kein {x} erlaubt", adv_note_memory: "Gedächtnis: {s} s zum Anschauen", adv_note_ticking: "{s} s pro Kategorie",
+    adv_memory_hidden: "Weißt du's noch?", adv_reason_short: "Mehr als {n} Buchstaben", adv_reason_banned: "Enthält den verbotenen Buchstaben ({x})", xp_gained: "+{n} XP",
+    level_label: "Level {n}", level_to_next: "Noch {n} XP bis Level {next}", level_up_title: "Du hast Level {n} erreicht!", level_up_seeds: "+{s} Samen",
+    level_up_big: "Meilenstein-Level! +{s} Samen", level_up_ok: "Weiter so!", level_how_title: "So sammelst du XP",
+    level_how_words: "Jedes gültige Wort bringt XP, und noch mehr, wenn es sonst niemand hatte.",
+    level_how_modes: "Auch die Tagesherausforderung, Online-Siege, Abenteuer-Level, Duelle und Zeitrennen-Runden bringen XP.",
+    level_how_rewards: "Jedes neue Level bringt 5 Samen und alle 5 Level gibt es 20. XP zählen auch für die Wochenliga.", streak_label: "Serie", streak_days: "{n} Tage", streak_one_day: "1 Tag",
+    streak_status_today: "Für heute erledigt! Komm morgen wieder, damit sie weitergeht.", streak_status_risk: "Spiel heute irgendeine Runde, damit du sie nicht verlierst.",
+    streak_status_zero: "Spiel irgendeine Runde, um eine Serie zu starten.", streak_next: "Bei {n} Tagen: +{s} Samen", streak_goals_title: "Belohnungen der Serie",
+    streak_best: "Deine beste Serie: {n}", streak_goal_toast: "Serie von {n} Tagen! +{s} Samen", freeze_title: "Serien-Frost",
+    freeze_desc: "Wenn du einen Tag auslässt, wird er automatisch benutzt und deine Serie läuft weiter. Du kannst bis zu {max} haben. Du hast {n}.",
+    freeze_full: "Mehr Serien-Froste kannst du nicht haben", freeze_buy: "Serien-Frost kaufen", freeze_used_one: "Ein Serien-Frost hat deine Serie von {n} Tagen gerettet",
+    freeze_used_many: "{c} Serien-Froste haben deine Serie von {n} Tagen gerettet", lg_title: "Liga dieser Woche", lg_div0: "Bronze-Liga", lg_div1: "Silber-Liga", lg_div2: "Gold-Liga",
+    lg_div3: "Diamant-Liga", lg_div4: "Melonen-Liga", lg_explain: "Sammle XP in jedem Modus. Die besten 5 steigen auf, die letzten 5 steigen ab. Platz 1 bis 3 gewinnen Samen: 60, 35 und 20.",
+    lg_ends: "Endet in {t}", lg_banner_join: "Spiel eine Runde, um in die Liga dieser Woche zu kommen", lg_banner_sub: "{xp} XP diese Woche · endet in {t}",
+    lg_no_group: "Spiel eine Runde, um in die Liga dieser Woche zu kommen.", lg_inactive: "Die Liga ist noch nicht verfügbar. Versuch es gleich nochmal.", lg_up: "Aufstieg", lg_down: "Abstieg",
+    lg_you: "(du)", lg_xp: "{n} XP", lg_friends: "Deine Freunde heute", lg_friends_login: "Melde dich mit Google an, um zu sehen, was deine Freunde machen.",
+    lg_friends_none: "Du hast noch keine Freunde. Füg sie unter Meine Frucht → Freunde hinzu.", lg_friends_idle: "hat noch nicht gespielt", lg_friends_daily: "Herausforderung: {n} Pkt.",
+    lg_close_up: "Du bist in die {liga} aufgestiegen!", lg_close_down: "Du bist in die {liga} abgestiegen", lg_close_same: "Du bleibst in der {liga}",
+    lg_close_pos: "Letzte Woche: Platz {p} von {n}.", lg_close_prize: "+{s} Samen", lg_close_ok: "Los geht's!",
+    lg_need_name: "Gib auf dem Startbildschirm deinen Namen ein, um in die Liga zu kommen", clear_categories_btn: "Alle löschen",
+    random_categories_note: "Die Kategorien werden jede Runde neu ausgelost, also weiß niemand, was kommt.", random_category_chip: "Zufällig", mystery_category_label: "Überraschung",
+    new_cat_placeholder: "Oder schreib deine eigene Kategorie", add_btn: "Hinzufügen", duration_label: "Zeit pro Runde", duration_30: "30 Sekunden", duration_45: "45 Sekunden",
+    duration_60: "60 Sekunden", duration_90: "90 Sekunden", rounds_label: "Anzahl der Runden", rounds_1: "1 Runde", rounds_3: "3 Runden", rounds_5: "5 Runden", rounds_7: "7 Runden",
+    rounds_10: "10 Runden", rounds_unlimited: "Ohne Limit", letters_label: "Buchstaben im Spiel (nimm die raus, die du nicht willst)", letters_classic_btn: "Klassisch", letters_all_btn: "Alle",
+    letters_none_btn: "Keine", join_config_note: "Wer den Raum erstellt hat, hat Kategorien, Zeit pro Runde und Buchstaben schon gewählt: Du spielst mit diesen Einstellungen.",
+    play_btn_create: "Raum erstellen und spielen", play_btn_join: "Beitreten und spielen", play_btn_random: "Gegner suchen und spielen", waiting_room_code_label: "Raumcode",
+    waiting_subtitle: "Teile diesen Code, damit andere beitreten können.", players_heading: "Spieler", start_game_btn: "Spiel starten", waiting_note_host: "Wenn alle da sind, tipp auf Start.",
+    waiting_note_guest: "Warten, bis {name} das Spiel startet...", leave_room_btn: "Raum verlassen", letra_label: "Buchstabe der Runde", basta_btn: "Stopp!", review_heading: "Antworten prüfen",
+    review_lead: "Lass dir Zeit: Ficht jede Antwort an, die dir ungültig vorkommt. Der Autor kann den Einspruch akzeptieren (dann zählt sie 0); wenn nicht, entscheidet ein KI-Schiedsrichter. Die Punkte werden berechnet, sobald alle „Fertig, geprüft“ getippt haben. Vorsicht: Gibt der Schiedsrichter dem Autor recht, verliert jeder, der angefochten hat, 5 Punkte.",
+    review_ready_btn: "Fertig, geprüft", review_ready_waiting: "Fertig ✓ – warten auf die anderen", review_finalize_btn: "Punkte jetzt berechnen", ready_count: "{ready} von {total} bereit",
+    calculating_score_in: "Punkte werden in {left} s berechnet...", calculating_score: "Punkte werden berechnet...", judging_text: "Der Schiedsrichter prüft die umstrittenen Wörter...",
+    objected_btn: "Angefochten", object_btn: "Anfechten", accepted_zero: "Akzeptiert · zählt 0", in_dispute: "Umstritten ({count})", accept_objection_btn: "Ich akzeptiere",
+    no_answer: "keine Antwort", you_suffix: " (du)", host_suffix: " · Gastgeber", the_host_fallback: "der Gastgeber", results_title: "Ergebnis der Runde {round}", letter_word: "Buchstabe",
+    points_won_word: "Gewonnene Punkte", includes_penalty: " (inkl. {penalty} für einen falschen Einspruch)", score_key_0: "leer oder ungültig", score_key_5: "jemand anderes hat es auch",
+    score_key_10: "niemand sonst hat es", score_key_20: "nur du hast es ausgefüllt", score_label_0: "leer", score_label_5: "doppelt", score_label_10: "einmalig", score_label_20: "nur du",
+    you_accepted_objection: "Du hast den Einspruch akzeptiert", everyone_objected: "Alle anderen haben es angefochten", doesnt_start_with: "Beginnt nicht mit {letter}",
+    answer_too_short: "Das ist nur der Buchstabe und zählt nicht als Wort", answer_repeated_cat: "Hast du in dieser Runde schon in einer anderen Kategorie benutzt",
+    answer_repeated_word: "Dieses Wort hast du schon benutzt", judge_valid: "Gültig", judge_invalid: "Ungültig",
+    judge_no_response: " (der Schiedsrichter hat nicht geantwortet, es wurde automatisch akzeptiert)", your_objections_heading: "Deine Einsprüche",
+    you_objected_to: "Du hast {name} bei „{cat}“ angefochten", outcome_author_accepted: "Der Autor hat akzeptiert – es hat nicht gezählt",
+    outcome_majority_invalidated: "Alle haben es abgelehnt – es hat nicht gezählt",
+    outcome_judge_disagreed: "Der Schiedsrichter hat dir nicht recht gegeben: Das Wort zählt und du hast 5 Punkte verloren",
+    outcome_judge_agreed: "Der Schiedsrichter hat dir recht gegeben: Das Wort hat nicht gezählt", ranking_heading: "Rangliste im Raum",
+    waiting_host_next_round: "Warten, bis {name} die nächste Runde startet...", waiting_host_final: "Warten, bis {name} das Endergebnis zeigt...", lobby_btn: "Zum Start",
+    play_another_round_btn: "Noch eine Runde", view_final_result_btn: "Endergebnis ansehen", final_heading: "Spiel vorbei!", play_again_btn: "Nochmal spielen", rematch_btn: "Revanche",
+    waiting_host_rematch: "Warten, bis {name} eine Revanche startet...", won_summary: "<strong>{name}</strong> hat mit {score} Punkten nach {round} {roundWord} gewonnen.",
+    round_word_singular: "Runde", round_word_plural: "Runden", searching_text: "Zufälliger Gegner wird gesucht...", searching_none_found: "Wir haben noch niemanden gefunden.",
+    keep_searching_btn: "Weitersuchen", cancel_search_btn: "Suche abbrechen", round_label: "Runde {round} · Raum {room}", round_label_of: "Runde {round} von {total} · Raum {room}",
+    remove_category_aria: "{cat} entfernen", alert_room_not_found: "Wir haben keinen Raum mit diesem Code gefunden. Prüf, ob er richtig geschrieben ist.",
+    alert_room_full: "Dieser Raum ist schon voll (maximal {max} Spieler).", alert_opponent_disconnected: "Der Gegner hat vor dem Start die Verbindung verloren. Such nochmal.",
+    opponent_generic: "Gegner", tab_streak: "Zeitrennen",
+    streak_note: "Du spielst allein gegen eine 2-Minuten-Uhr. Füll in jeder Runde aus, was du kannst, und tipp auf Stopp!: Jedes gültige Wort bringt Punkte und es geht mit dem nächsten Buchstaben weiter, auch wenn etwas falsch oder leer ist. Ist die Zeit um, endet das Spiel. Hol so viele Punkte wie möglich!",
+    play_btn_streak: "Zeitrennen spielen", streak_round_label: "Zeitrennen · Runde {n}", streak_round_short: "Runde {n}", streak_result_title: "Zeit ist um!",
+    streak_result_rounds: "Gespielte Runden: {n}", streak_result_score: "Punkte: {score}", streak_new_record: "Neuer persönlicher Rekord!",
+    streak_current_record: "Dein Bestes: {score} Pkt. ({rounds} Runden)", streak_retry_btn: "Nochmal spielen", streak_top_scores_heading: "Deine besten Spiele",
+    view_stats_btn: "Meine Statistik ansehen", stats_heading: "Deine Statistik", stats_lead: "Auf diesem Gerät gespeichert, sonst sieht sie niemand.", stats_games: "Gespielte Spiele",
+    stats_rounds: "Gespielte Runden", stats_top_letter: "Häufigster Buchstabe", stats_streak_best: "Bestes Zeitrennen", stats_streak_top_heading: "Beste Zeitrennen",
+    stats_no_streaks: "Du hast noch kein Zeitrennen gespielt.", wildcard_note: "Kategorie mit doppelten Punkten in dieser Runde: {cat}", share_result_btn: "Ergebnis teilen",
+    share_streak_subtitle: "{rounds} Runden im Zeitrennen von tutti.frutti", share_streak_text: "Ich habe im Zeitrennen von tutti.frutti {score} Punkte in {rounds} Runden geholt! Spiel mit:",
+    share_final_subtitle: "Punkte in einem tutti.frutti-Spiel", share_final_won_subtitle: "Ich habe ein tutti.frutti-Spiel gewonnen!",
+    share_final_text: "Ich habe in einem tutti.frutti-Spiel {score} Punkte geholt. Spiel mit:", share_final_won_text: "Ich habe ein tutti.frutti-Spiel mit {score} Punkten gewonnen! Spiel mit:",
+    streak_round_toast: "{valid} von {total} gültig", avatar_label: "Deine Frucht", install_app_btn: "App installieren", apps_label: "Auch auf dem Handy",
+    alert_connection_problem: "Wir konnten dich nicht mit dem Raum verbinden. Lade die Seite neu (F5) und versuch es nochmal. Wenn du einen Werbeblocker hast, schalte ihn für diese Seite aus.",
+    twists_label: "Extraregeln (optional)", twist_hard_title: "Schwere Buchstaben", twist_hard_desc: "K, Ñ, Q, W, X, Y und Z kommen dazu. Kommt einer dran, zählt diese Runde doppelt.",
+    twist_flash_title: "Blitzrunden", twist_flash_desc: "Ab und zu gibt es eine Runde mit nur 20 Sekunden.", twist_vote_title: "Abgestimmte Doppelkategorie",
+    twist_vote_desc: "Vor jeder Runde stimmt ihr ab, welche Kategorie doppelt zählt.", twist_banned_title: "Verbotener Buchstabe",
+    twist_banned_desc: "Jede Runde gibt es außer dem Buchstaben einen weiteren, der in keinem Wort vorkommen darf.", banned_letter_note: "Kein {x} in irgendeinem Wort",
+    hard_letter_note: "Schwerer Buchstabe: Diese Runde zählt doppelt", flash_round_note: "Blitzrunde: {s} Sekunden", hard_letter_summary: "schwerer Buchstabe, Punkte ×2",
+    vote_heading: "Welche Kategorie zählt in dieser Runde doppelt?", vote_lead: "Stimm schnell ab: Die mit den meisten Stimmen zählt doppelt.", vote_count_one: "1 Stimme",
+    vote_count_many: "{n} Stimmen", vote_status: "{n} von {total} haben abgestimmt", mascot_win: ["Du bist eine Maschine!", "Was für ein Spiel!", "So macht man das.", "Obst-Champion!"],
+    mascot_lose: ["Das nächste gehört dir.", "Uh, das war knapp.", "Nicht dein Tag... Revanche?", "Jetzt bin ich traurig."],
+    mascot_judge_reject: ["Das zählt doch nie!", "Der Schiedsrichter hat es nicht durchgehen lassen.", "Ist das überhaupt ein Wort? Der Schiedsrichter sagt nein.", "Ich ärgere mich für dich."],
+    mascot_round_good: ["Was für eine Runde!", "Dich hält keiner auf.", "So wird gespielt!"], mascot_round_ok: ["Gut.", "Auf zur nächsten.", "Da geht noch mehr!"],
+    mascot_thinking: ["Hmm, mal überlegen...", "Ich schau im Wörterbuch nach...", "Die hier ist schwer..."],
+    mascot_waiting_alone: ["Wo sind denn alle? Ich schlaf gleich ein...", "Teil den Code, damit wir anfangen können.", "Zzz... weck mich, wenn sie da sind."],
+    mascot_waiting_ready: ["Alle da! Wann du willst.", "Was für ein Team!", "Ich bin bereit, du auch?"],
+    mascot_searching: ["Ich suche jemanden, der spielen will...", "Gleich geschafft...", "Ist da jemand?"],
+    mascot_streak_over: ["Die Zeit ist um!", "Die Uhr kennt keine Gnade.", "Noch eine, und du schlägst es?"], mascot_daily_perfect: ["Alles richtig! Du rockst.", "Perfekt. Morgen mehr."],
+    mascot_daily_ok: ["Nicht schlecht für heute.", "Revanche morgen."], daily_banner_title: "Tagesherausforderung", daily_banner_play: "Derselbe Buchstabe für alle · nur ein Versuch",
+    daily_banner_done: "Heute gespielt: {score} Pkt. · Rangliste ansehen", daily_need_name: "Gib deinen Namen ein, um die Tagesherausforderung zu spielen.",
+    daily_round_label: "Tagesherausforderung · {date}", daily_result_title: "Tagesherausforderung", daily_result_summary: "{valid} von {total} gültig · {score} Pkt.",
+    daily_time_bonus: "Inklusive {bonus} Bonuspunkte für die übrigen Sekunden.", daily_come_back: "Morgen gibt es einen neuen Buchstaben.",
+    daily_prize_info: "Die Top 3 des Tages gewinnen Samen: 100, 60 und 40.", daily_prize_toast: "Du warst Platz {place} in der Herausforderung vom {date}! +{n} Samen",
+    daily_board_heading: "Rangliste von heute", daily_board_empty: "Noch hat niemand die heutige Herausforderung beendet.",
+    daily_unfinished: "Du hast die heutige Herausforderung angefangen, aber nicht beendet. Morgen gibt es eine neue.",
+    share_daily_subtitle: "{valid}/{total} gültig in der Tagesherausforderung vom {date}",
+    share_daily_text: "☀️ tutti.frutti-Tagesherausforderung ({date}): {score} Pkt.\n{grid}\nWie viele schaffst du?", weekly_board_heading: "Zeitrennen-Rangliste dieser Woche",
+    weekly_board_empty: "Diese Woche hat noch niemand Zeitrennen gespielt.", board_loading: "Rangliste wird geladen...", board_error: "Die Rangliste konnte nicht geladen werden.",
+    board_outside_top: "Du bist noch nicht in den Top {limit}. Dein Ergebnis:", word_of_round: "Wort der Runde", series_label: "Serie", stats_day_streak: "Tage am Stück",
+    stats_wins: "Online-Siege", achievements_heading: "Erfolge", achievement_unlocked: "Erfolg freigeschaltet!", ach_first_game_t: "Erstes Spiel",
+    ach_first_game_d: "Du hast dein erstes Spiel gespielt.", ach_first_win_t: "Erster Sieg", ach_first_win_d: "Du hast ein Online-Spiel gewonnen.", ach_ten_wins_t: "Unaufhaltsam",
+    ach_ten_wins_d: "Du hast 10 Online-Spiele gewonnen.", ach_unique_10_t: "Originell", ach_unique_10_d: "Du hast 10 Wörter geschrieben, die sonst niemand hatte.",
+    ach_unique_50_t: "Wandelndes Wörterbuch", ach_unique_50_d: "Du hast 50 Wörter geschrieben, die sonst niemand hatte.", ach_beat_judge_t: "Schiedsrichter überzeugt",
+    ach_beat_judge_d: "Jemand hat dein Wort angefochten und der Schiedsrichter hat dir recht gegeben.", ach_days_3_t: "Im Lauf", ach_days_3_d: "Du hast 3 Tage am Stück gespielt.",
+    ach_days_7_t: "Angefixt", ach_days_7_d: "Du hast 7 Tage am Stück gespielt.", ach_streak_5_t: "Gegen die Uhr", ach_streak_5_d: "Du hast 5 Runden in einem einzigen Zeitrennen gespielt.",
+    ach_daily_1_t: "Frühaufsteher", ach_daily_1_d: "Du hast deine erste Tagesherausforderung beendet.", ach_daily_7_t: "Treu zur Herausforderung",
+    ach_daily_7_d: "Du hast 7 Tagesherausforderungen beendet.",
+  },
+  fr: {
+    theme_menu_label: "Thèmes", theme_btn_aria: "Changer de thème", lang_btn_aria: "Changer de langue", mute_btn_aria_on: "Couper le son", mute_btn_aria_off: "Activer le son",
+    brand_home_aria: "Aller à l'accueil", lobby_lead: "Le Petit Bac en ligne. Choisis tes catégories, invite tes amis et que la manche commence.", tab_create: "Créer un salon",
+    tab_join: "Rejoindre", tab_random: "Au hasard",
+    online_note_main_html: "Une lettre est tirée, tout le monde remplit les catégories en même temps, et n'importe qui peut toucher <strong>Stop !</strong> pour finir la manche. Après chaque manche, on peut revoir et contester les réponses avant le calcul des points.",
+    join_note: "Demande le code à celui qui a créé le salon et tu entres directement dans la partie.",
+    random_note: "On te trouve un vrai adversaire parmi les personnes qui cherchent une partie en ce moment, sans code à partager. On joue avec des catégories et des règles fixes, car il n'y a pas moyen de se mettre d'accord avec un inconnu avant de commencer. Si personne n'arrive en quelques secondes, tu joues contre Frutibot.",
+    label_player_name: "Ton nom", player_name_placeholder: "Comment tu t'appelles ?", label_room_create: "Salon (partage ce code avec tes amis)", copy_btn: "Copier", copied_btn: "Copié !",
+    share_btn: "Partager", hint_room_link: "Le lien mène directement au salon ; il suffit d'écrire ton nom.", label_room_join: "Code du salon",
+    join_code_placeholder: "Écris le code qu'on t'a donné", categories_label: "Catégories (touche celles que tu veux ajouter)", pack_clasico: "Classique", pack_argento: "Argentine",
+    pack_peru: "Pérou", pack_brasil: "Brésil", pack_mexico: "Mexique", adv_banner_title: "Aventure", adv_banner_sub: "Niveau {n} · {stars} étoiles",
+    adv_banner_sub_done: "Tu as passé les 250 niveaux ! · {stars} étoiles", adv_map_title: "Aventure",
+    adv_map_lead: "250 niveaux dans 25 mondes. Atteins l'objectif de points pour passer chacun.", adv_lives_full: "Vies pleines", adv_next_life: "+1 vie dans {time}",
+    adv_world_name: "Monde {name}", adv_wname_manzana: "Pomme", adv_wname_naranja: "Orange", adv_wname_uva: "Raisin", adv_wname_limon: "Citron", adv_wname_anana: "Ananas",
+    adv_wdesc_manzana: "Pour commencer tranquille", adv_wdesc_naranja: "Moins de temps", adv_wdesc_uva: "Catégories difficiles", adv_wdesc_limon: "Lettres difficiles",
+    adv_wdesc_anana: "Tout à la fois", adv_wname_sandia: "Pastèque", adv_wname_coco: "Coco", adv_wdesc_sandia: "À toute vitesse", adv_wdesc_coco: "Pour experts",
+    adv_world_locked: "Se débloque en finissant le monde {name}", adv_boss: "Boss", adv_your_turn: "À toi !", adv_level_title: "Niveau {n}", adv_goal_label: "Objectif pour passer",
+    adv_goal_value: "{pts} points", adv_fact_cats: "Catégories", adv_fact_time: "Temps", adv_fact_letters: "Lettres", adv_fact_best: "Ton record", adv_letters_easy: "Faciles",
+    adv_letters_medium: "Moyennes", adv_letters_hard: "Difficiles", adv_letters_mixed: "Mélangées", adv_stars_heading: "Étoiles", adv_tier_points: "Atteins {pts} points",
+    adv_tier_perfect: "Tout valide avec {s} s d'avance", adv_life_warning: "Si tu n'atteins pas l'objectif, tu perds une vie.",
+    adv_replay_free: "Tu as déjà passé ce niveau, donc le rejouer ne coûte pas de vies.", adv_boss_flash: "Niveau boss : une manche éclair de {s} secondes.",
+    adv_boss_long: "Niveau boss : les mots doivent avoir 5 lettres ou plus.", adv_boss_long_note: "Mots de 5 lettres ou plus",
+    adv_boss_mixed: "Niveau boss : chaque catégorie a sa propre lettre.", adv_boss_mixed_note: "Chaque catégorie a sa propre lettre",
+    adv_extra_flash: "En plus, c'est une manche éclair de {s} secondes.", adv_extra_long: "En plus, les mots doivent avoir 5 lettres ou plus.",
+    adv_result_sub_mixed: "Monde {world} · Niveau {n} · Lettres mélangées", adv_play_btn: "Jouer", adv_map_btn: "Retour à la carte", adv_round_label: "Aventure · Monde {world} · Niveau {n}",
+    adv_result_perfect: "Parfait !", adv_result_pass: "Niveau réussi !", adv_result_fail: "Objectif manqué", adv_result_nolives: "Tu n'as plus de vies",
+    adv_result_sub: "Monde {world} · Niveau {n} · Lettre {letter}", adv_row_words: "Mots valides ({valid} sur {total})", adv_row_bonus: "Bonus de temps ({s} s)", adv_row_total: "Total",
+    adv_missing: "Il t'a manqué {pts} points pour l'objectif.", adv_next_btn: "Niveau suivant", adv_retry_btn: "Réessayer",
+    adv_retry_stars_btn: "Réessayer pour plus d'étoiles (sans perdre de vies)", adv_lives_left: "Il te reste {n} vies.", adv_lives_left_one: "Il te reste 1 vie.",
+    adv_next_life_label: "Prochaine vie dans", adv_regen_note: "Tu récupères une vie toutes les 30 minutes, jusqu'à {n}. En attendant, les autres modes n'ont pas de limite.",
+    adv_streak_btn: "Jouer au Contre-la-montre", adv_reason_long: "a moins de 5 lettres", adv_new_world: "Tu as débloqué le monde {name} !", adv_buy_life_btn: "Acheter une vie ({price} graines)",
+    adv_share_btn: "Partager", share_adv_subtitle: "{stars} étoiles sur 3 dans le monde {world}",
+    share_adv_text: "J'ai passé le niveau {n} de l'Aventure de tutti.frutti avec {stars} ⭐ ! Tu vas plus loin ?", seeds_earned_toast: "+{n} graines", seeds_spent_toast: "-{n} graines",
+    create_cost_ok: "Cette partie coûte 🌱 {cost} · tu en as {seeds}", create_cost_short: "Il te manque 🌱 {missing} graines. Retire quelque chose ou joue encore un peu.",
+    create_cost_alert: "Il te manque {missing} graines pour créer ce salon.",
+    custom_cat_price_hint: "Chaque catégorie personnalisée coûte 🌱 {price} par partie. Celles de la liste et les packs sont gratuits.", shop_heading: "Boutique",
+    shop_lead: "Gagne des graines en jouant et échange-les contre des fruits, des accessoires et plus encore.", shop_balance: "{n} graines", shop_fruits_heading: "Fruits pour ton avatar",
+    shop_adv_heading: "Aventure", shop_how_heading: "Comment gagner des graines",
+    shop_how_text: "Avec les missions du jour, les succès, les nouvelles étoiles de l'Aventure (2 par étoile), les prix du défi du jour, ta série de jours, les montées de niveau, la ligue de la semaine et les amis que tu invites. En plus de la boutique, les graines servent à créer des salons avec tes propres catégories (5 chacune) et variantes (10 chacune).",
+    shop_use: "Utiliser", shop_in_use: "Utilisé", shop_life_title: "Une vie en plus", shop_life_desc: "Continue l'Aventure sans attendre. Tu en as {n}.",
+    shop_lives_full: "Tes vies sont pleines.", fruit_green_apple: "Pomme verte", fruit_pear: "Poire", fruit_mango: "Mangue", fruit_blueberry: "Myrtilles", fruit_tomato: "Tomate",
+    fruit_avocado: "Avocat", fruit_melon: "Melon", fruit_golden_apple: "Pomme dorée", shop_full_lives_title: "Vies pleines", shop_items_heading: "Pour tous les modes",
+    login_btn: "Continuer avec Google", login_hint: "Facultatif et gratuit. On utilise ton compte seulement pour sauvegarder ta progression.",
+    login_done: "C'est fait, ta progression est sauvegardée sur ton compte", login_error: "Connexion avec Google impossible. Réessaie dans un moment.",
+    login_popup_blocked: "Ton navigateur a bloqué la fenêtre de Google. Autorise les pop-ups pour tuttipuntofrutti.com et réessaie.",
+    login_in_app_browser: "Pour te connecter avec Google, ouvre tuttipuntofrutti.com dans Chrome ou Safari (Google n'autorise pas la connexion depuis WhatsApp ou Instagram).",
+    login_sync_error: "Tu es connecté, mais ta progression n'a pas pu être chargée. On réessaiera la prochaine fois.", account_logged_title: "Progression sauvegardée sur ton compte",
+    login_invite_title: "Sauvegarde ton fruit et ta progression", login_invite_li1: "Tes graines, accessoires et étoiles ne se perdent pas",
+    login_invite_li2: "Continue à jouer sur ton téléphone ou ton ordinateur avec tout ce que tu as", profile_btn_aria: "Mon fruit", profile_title: "Mon fruit",
+    profile_acc_heading: "Tes accessoires", profile_no_acc: "Ton fruit ne porte encore rien. Les chapeaux et les lunettes sont à la boutique.", profile_to_shop: "Aller à la boutique",
+    profile_fruit_heading: "Ton fruit", shop_acc_heading: "Accessoires pour ton fruit", shop_put_on: "Mettre", shop_take_off: "Enlever", acc_slot_hat: "Chapeaux", acc_slot_glasses: "Lunettes",
+    acc_slot_neck: "Cou", acc_party: "Chapeau de fête", acc_cap: "Casquette", acc_beanie: "Bonnet", acc_straw: "Chapeau de paille", acc_tophat: "Haut-de-forme", acc_crown: "Couronne",
+    acc_roundglasses: "Lunettes rondes", acc_sunglasses: "Lunettes de soleil", acc_bowtie: "Nœud papillon", acc_scarf: "Écharpe", acc_witch: "Chapeau de sorcière",
+    shop_limited: "Seulement pour Halloween", pack_halloween: "🎃 Halloween", logout_btn: "Se déconnecter",
+    logout_confirm: "Se déconnecter sur cet appareil ? Ta progression reste sauvegardée sur ton compte.", welcome_gift_toast: "Cadeau de bienvenue : {n} graines !", shop_joker_title: "Joker",
+    shop_joker_desc: "Pas d'idée ? Touche 🃏 sur cette catégorie et elle compte comme valide ({pts} points). Un par manche. Tu en as {n}.", joker_label: "Joker",
+    joker_use_title: "Utiliser un joker (tu en as {n})", joker_result_note: "Joker : {pts} points fixes", shop_full_lives_desc: "Recharge d'un coup toutes tes vies de l'Aventure.",
+    shop_clock_title: "Chrono bonus", shop_clock_desc: "+{s} secondes sur un niveau de l'Aventure. Tu en as {n}.", shop_shield_title: "Bouclier",
+    shop_shield_desc: "Si tu rates un niveau, tu ne perds pas la vie. S'utilise tout seul. Tu en as {n}.", adv_use_clock: "Utiliser le chrono bonus (+{s} s) · tu en as {n}",
+    adv_clock_on: "Chrono bonus : +{s} s", adv_shield_info_one: "Tu as 1 bouclier. Si tu échoues, il te sauve une vie.",
+    adv_shield_info_many: "Tu as {n} boucliers. Si tu échoues, l'un d'eux te sauve une vie.", adv_shield_saved: "Ton bouclier a sauvé une vie !", duel_banner_title: "Duel entre amis",
+    duel_banner_sub: "Joue une manche et défie qui tu veux avec un lien", duel_need_name: "Écris ton nom pour jouer un duel.", duel_round_label: "Duel · Manche unique",
+    duel_intro_title: "{name} t'a défié !", duel_intro_lead: "Même lettre, mêmes catégories. Score à battre : {score} points. Tu fais mieux ?",
+    duel_letter_hidden: "La lettre se dévoile quand tu commences.", duel_accept_btn: "Relever le défi", duel_created_title: "Duel prêt !", duel_yours_title: "Ton duel",
+    duel_created_lead: "Tu as fait {score} points. Envoie le lien à tes amis : ils jouent la même manche quand ils veulent.", duel_waiting_rivals: "Personne ne l'a encore joué.",
+    duel_win: "Tu as battu {name} !", duel_lose: "{name} t'a battu", duel_tie: "Égalité avec {name} !", duel_vs_lead: "Toi : {me} pts · {name} : {them} pts",
+    duel_board_heading: "Qui a joué ce duel", duel_you: "Toi", duel_share_btn: "Envoyer le défi", duel_share_more_btn: "Défier d'autres amis", duel_new_btn: "Créer mon propre duel",
+    duel_share_text: "J'ai fait {score} points dans un duel tutti.frutti. Tu me bats ? Même lettre, mêmes catégories :", duel_share_subtitle: "Tu me bats ? Même lettre, mêmes catégories",
+    duel_not_found: "Ce duel n'existe pas ou le lien est incomplet.", duels_lead: "Joue une manche, envoie le lien à qui tu veux et reviens ici pour voir qui a gagné.",
+    duels_new_btn: "Nouveau duel", duels_mine_heading: "Tes duels", duels_my_btn: "Mes duels", duels_empty: "Tu n'as encore joué aucun duel. Crée-en un et envoie-le à tes amis !",
+    duels_loading: "Chargement de tes duels...", duels_row_created_none: "Ton duel · personne n'a encore joué", duels_row_created_one: "Ton duel · 1 ami a joué",
+    duels_row_created_many: "Ton duel · {n} amis ont joué", duels_row_vs: "Duel de {name}", duels_status_waiting: "Tu as fait {score} pts. Envoie le lien !",
+    duels_status_leading: "Tu gagnes avec {score} pts", duels_status_behind: "{name} t'a battu : {them} à {me}", duels_status_tie: "Égalité à {score} pts",
+    duels_status_win: "Tu as gagné {me} à {them}", duels_status_lose: "Tu as perdu {me} à {them}", duels_new_badge: "Nouveau", duels_status_notplayed: "Tu ne l'as pas encore joué",
+    duels_banner_news_one: "Quelqu'un a joué un de tes duels !", duels_banner_news_many: "Il y a du nouveau dans {n} de tes duels !",
+    mascot_adv_win: ["Bravo !", "Niveau réussi ! Au suivant.", "Quel niveau !"], mascot_adv_perfect: ["Trois étoiles ! Tu es génial.", "Parfait, sans une seule erreur."],
+    mascot_adv_fail: ["Presque... réessaie !", "Oups, c'était tout près.", "Ce sera pour la prochaine fois."],
+    mascot_adv_fail_far: ["Allez, encore une fois !", "Pas cette fois.", "Ce sera pour la prochaine fois."],
+    mascot_adv_nolives: ["Je n'ai plus d'énergie... reviens dans un moment.", "Zzz... les vies se rechargent toutes seules."], pack_random: "Au hasard", judge_label: "Règles du salon",
+    timer_toggle_title: "Manches chronométrées", timer_on_desc: "La manche se termine quand le temps est écoulé ou quand quelqu'un touche Stop !.",
+    timer_off_desc: "Désactivé : pas de chrono. La manche se termine seulement quand quelqu'un touche Stop !.",
+    untimed_round_note: "Sans chrono : la manche se termine quand quelqu'un touche Stop !", judge_toggle_title: "Juge IA",
+    judge_on_desc: "Si quelqu'un conteste un mot et que son auteur n'accepte pas, l'IA décide s'il compte.",
+    judge_off_desc: "Désactivé : c'est vous qui décidez. Si la moitié des autres joueurs ou plus contestent un mot, il ne compte pas.",
+    review_lead_nojudge: "Prends ton temps : conteste toute réponse qui te paraît invalide. Son auteur peut accepter la contestation (elle vaut 0). Ce salon joue sans juge : si la moitié des autres ou plus contestent un mot, il ne compte pas. Les points sont calculés quand tout le monde a touché « Fini, j'ai vérifié ».",
+    outcome_votes_kept: "Pas assez de votes : le mot compte toujours", majority_objected: "La plupart l'ont contesté",
+    votes_kept_mine: "Il a été contesté, mais il n'y a pas eu assez de votes : il compte", bot_name: "Frutibot", bot_match_toast: "Personne d'autre ne cherchait, alors tu joues contre Frutibot",
+    searching_bot_hint: "Si personne n'arrive en quelques secondes, tu joues contre Frutibot, notre adversaire automatique.", profile_tab_fruit: "Mon fruit", profile_tab_missions: "Missions",
+    profile_tab_achievements: "Badges", profile_tab_stats: "Stats", missions_heading: "Missions du jour", missions_lead: "De nouvelles chaque jour. Réussis les trois et gagne 🌱 {n} en plus.",
+    missions_lobby_btn: "Missions du jour · {done}/3", missions_all_done: "Missions du jour bouclées. D'autres demain.", mission_claimed: "Récupérée ✓",
+    mission_complete_toast: "Mission accomplie ! Récupère-la dans Mon fruit", mission_bonus_toast: "Toutes les missions du jour réussies ! +{n} en plus",
+    mission_online_play: "Termine une partie en ligne", mission_online_win: "Gagne une partie en ligne", mission_adv_pass: "Passe {n} niveaux de l'Aventure",
+    mission_adv_3stars: "Obtiens 3 étoiles sur un niveau de l'Aventure", mission_daily: "Joue le défi du jour", mission_streak_rounds: "Termine {n} manches au Contre-la-montre",
+    mission_duel: "Joue un duel entre amis", mission_valid_words: "Écris {n} mots valides dans n'importe quel mode", mission_unique_words: "Écris {n} mots que personne d'autre n'a mis en ligne",
+    achievements_lead: "Récupère ici chaque badge débloqué : 🌱 {n} chacun.", ach_adv_world1_t: "Monde Pomme", ach_adv_world1_d: "Tu as battu le boss du premier monde de l'Aventure.",
+    ach_adv_stars_45_t: "Collectionneur", ach_adv_stars_45_d: "Tu as réuni 45 étoiles dans l'Aventure.", ach_missions_10_t: "Fiable", ach_missions_10_d: "Tu as récupéré 10 missions du jour.",
+    profile_tab_friends: "Amis", friends_heading: "Tes amis",
+    friends_login_needed: "Pour ajouter des amis et voir leurs fruits et leurs stats, connecte-toi avec Google. C'est gratuit et ta progression reste sauvegardée.",
+    friends_login_to_add: "On t'a invité à être amis. Connecte-toi avec Google et vous serez ajoutés automatiquement. Si c'est ta première fois, tu reçois 🌱 {n}.",
+    invited_gift_toast: "Cadeau pour être venu avec une invitation ! +{n} graines", friends_your_code: "Ton code ami", friends_share_btn: "Inviter", friends_copy_btn: "Copier",
+    friends_code_placeholder: "Le code d'un ami", friends_empty: "Tu n'as pas encore ajouté d'amis. Envoie-leur ton invitation ou écris leur code.",
+    friends_error: "Impossible de charger tes amis. Réessaie dans un moment.", friends_wins: "{n} victoires",
+    friends_share_text: "Ajoute-moi en ami sur tutti.frutti ! Mon code est {code}. Inscris-toi avec ce lien et tu gagnes 50 graines 🌱", friends_link_copied: "Lien d'invitation copié",
+    friends_bad_code: "Ce code n'a pas l'air bon. Il devrait ressembler à KIWI-7K2Q.", friends_code_not_found: "On n'a trouvé personne avec ce code.", friends_own_code: "C'est ton propre code !",
+    friends_added: "{name} est maintenant ton ami !", friends_remove_confirm: "Retirer {name} de tes amis ?", friend_duel_btn: "Défier en duel", friend_back_btn: "Retour à mes amis",
+    friend_remove_btn: "Retirer l'ami", friend_stat_stars: "Étoiles d'Aventure", friend_stat_ach: "Badges", referral_note: "Pour chaque ami qui s'inscrit avec ton invitation, tu gagnes 🌱 {n}.",
+    referral_reward_toast: "{name} est venu avec ton invitation ! +{n} graines", referral_reward_toast_anon: "Quelqu'un est venu avec ton invitation ! +{n} graines",
+    shop_limited_xmas: "Seulement pour Noël", acc_slot_face: "Visage", acc_slot_hand: "En main", acc_sombrero: "Sombrero mexicain", acc_santa: "Bonnet de Père Noël", acc_mustache: "Moustache",
+    acc_facepaint: "Maquillage", acc_bandaid: "Pansement", acc_sparkles: "Paillettes", acc_balloon: "Ballon", acc_icecream: "Glace à l'eau", acc_mic: "Micro", acc_mate: "Maté",
+    acc_trophy: "Trophée", shop_bg_heading: "Fonds de profil", shop_bg_sub: "Tes amis les voient quand ils ouvrent ton profil.", shop_stickers_heading: "Stickers de réaction",
+    shop_stickers_sub: "À coller sur un mot pendant la correction des parties en ligne. Tout le salon les voit.", shop_fx_heading: "Célébrations et sons",
+    shop_themes_heading: "Thèmes de couleurs", shop_solo_heading: "Pour jouer seul", shop_solo_sub: "Seulement dans l'Aventure et le Contre-la-montre.", shop_owned: "Acquis ✓",
+    shop_try: "Essayer", shop_listen: "Écouter", sound_muted_hint: "Le son du jeu est coupé. Touche le haut-parleur en haut pour l'activer", shop_hint_title: "Indice",
+    shop_hint_desc: "Te montre un mot possible pour une catégorie. Tu en as {n}.", shop_reroll_title: "Changer de lettre",
+    shop_reroll_desc: "Une lettre difficile ? Tires-en une autre (une fois par manche). Tu en as {n}.", bg_sunset: "Coucher de soleil", bg_stars: "Nuit étoilée", bg_beach: "Plage",
+    bg_party: "Fête", bg_field: "Terrain de foot", stk_hinchada: "Pack supporters : feu, couronne et Légende !", stk_picante: "Pack piquant : Sérieux ?, Oups… et éclair",
+    sticker_crack: "Légende !", sticker_enserio: "Sérieux ?", sticker_uy: "Oups…", sticker_locked_title: "Trouve ce pack dans la boutique", fx_hearts: "Pluie de cœurs",
+    fx_stars: "Pluie d'étoiles", fx_fireworks: "Étincelles de couleurs", snd_whistle: "Sifflet d'arbitre", snd_horn: "Corne", snd_drum: "Roulement de tambour", profile_bg_label: "Fond",
+    profile_fx_label: "Célébration de victoire", profile_snd_label: "Son du Stop !", tool_hint_btn: "Indice ({n})", tool_reroll_btn: "Changer de lettre ({n})",
+    tool_hint_none: "Tu as déjà rempli toutes les catégories", tool_hint_error: "Impossible d'obtenir un indice. Réessaie.", buy_question: "Acheter {name} ?",
+    buy_price_line: "Ça coûte 🌱 {price}. Il te restera 🌱 {left}.", buy_cancel: "Annuler", buy_confirm: "Acheter", theme_name: "le thème {name}", theme_preview_text: "Voici le thème {name}",
+    theme_preview_back: "Revenir à mon thème", online_banner_title: "En ligne", online_banner_sub: "Crée un salon, rejoins-en un avec un code ou joue contre quelqu'un au hasard",
+    streak_banner_sub: "2 minutes pour faire le plus de points possible", lobby_back_modes: "Modes", duel_link_label: "Ou copie le lien et envoie-le toi-même",
+    duel_link_copied: "Lien du duel copié", howto_go: "On joue !", howto_ok: "Compris", howto_help: "Comment jouer", howto_close: "Fermer", full_round_label: "Carton plein ! +{n}",
+    daily_full_bonus: "Carton plein ! Tu les as toutes : +{n} points en plus.", rematch_ask_btn: "Je veux la revanche !", rematch_asked_btn: "Revanche demandée ✓",
+    rematch_asked_note: "On a prévenu {name} que tu veux la revanche.", rematch_wanted: "{names} veut la revanche. Touche Revanche pour commencer !",
+    friend_duel_hint: "Tu joues une manche et le duel apparaît dans les duels de {name}.", duel_sent_to_friend: "On l'a envoyé à {name} : il apparaît dans ses duels.",
+    duel_sent_title: "{name} l'a reçu !", duel_sent_lead: "Tu as fait {score} points. Il est déjà dans ses duels et on l'a prévenu. Quand il jouera, tu verras ici qui a gagné.",
+    duel_send_failed: "On n'a pas pu l'envoyer directement à {name}. Envoie-lui le lien avec le bouton ci-dessous.", duels_inbox_heading: "On t'a défié", duels_inbox_row: "{name} t'a défié",
+    duels_inbox_sub: "A fait {score} pts. Tu gagnes ?", duels_inbox_play: "Jouer", duels_banner_inbox_one: "{name} t'a défié en duel !", duels_banner_inbox_many: "Tu as {n} duels d'amis à jouer",
+    adv_wname_frutilla: "Fraise", adv_wname_kiwi: "Kiwi", adv_wname_arandano: "Myrtille", adv_wdesc_frutilla: "Pas à pas", adv_wdesc_kiwi: "Les yeux bandés", adv_wdesc_arandano: "Ça grimpe",
+    adv_reveal_hidden: "Catégorie cachée", adv_reveal_skip: "Passer", adv_reveal_next: "Suivante →", adv_reveal_finish: "Terminer ✓",
+    adv_reveal_bad: "Il doit commencer par {letter}. Corrige-le ou touche Passer.", adv_reveal_empty: "Écris un mot avec {letter} ou touche Passer.",
+    wildcard_note_hidden: "Une des catégories cachées compte double", rematch_wanted_many: "{names} et {last} veulent la revanche. Touche Revanche pour commencer !", adv_wname_banana: "Banane",
+    adv_wname_cereza: "Cerise", adv_wname_durazno: "Pêche", adv_wname_mango: "Mangue", adv_wname_tomate: "Tomate", adv_wname_palta: "Avocat", adv_wname_melon: "Melon",
+    adv_wdesc_banana: "Mots courts", adv_wdesc_cereza: "Lettre interdite", adv_wdesc_durazno: "Mémoire d'éléphant", adv_wdesc_mango: "Tic-tac", adv_wdesc_tomate: "Un peu de tout",
+    adv_wdesc_palta: "Combos", adv_wdesc_melon: "Le défi final",
+    adv_rule_reveal: "Catégories cachées : elles apparaissent une par une. Pour voir la suivante, remplis ou passe celle en cours (pas de retour en arrière).",
+    adv_rule_short: "Mots courts : chaque mot peut avoir au maximum {n} lettres.", adv_rule_banned: "Lettre interdite : au début, tu reçois une lettre qui ne peut apparaître dans aucun mot.",
+    adv_rule_memory: "Mémoire : les catégories s'affichent {s} secondes puis se cachent. Souviens-toi de leur place !",
+    adv_rule_ticking: "Tic-tac : les catégories apparaissent une par une et chacune a {s} secondes. Quand le temps est écoulé, tu passes à la suivante.",
+    adv_note_reveal: "Une catégorie à la fois", adv_note_short: "{n} lettres max", adv_note_banned: "Sans {x}", adv_note_memory: "Mémoire : {s} s pour regarder",
+    adv_note_ticking: "{s} s par catégorie", adv_memory_hidden: "Tu t'en souviens ?", adv_reason_short: "Plus de {n} lettres", adv_reason_banned: "Contient la lettre interdite ({x})",
+    xp_gained: "+{n} XP", level_label: "Niveau {n}", level_to_next: "Encore {n} XP pour le niveau {next}", level_up_title: "Tu as atteint le niveau {n} !", level_up_seeds: "+{s} graines",
+    level_up_big: "Niveau rond ! +{s} graines", level_up_ok: "Continue comme ça !", level_how_title: "Comment gagner des XP",
+    level_how_words: "Chaque mot valide rapporte des XP, et encore plus si personne d'autre ne l'a mis.",
+    level_how_modes: "Le défi du jour, les victoires en ligne, les niveaux de l'Aventure, les duels et les manches de Contre-la-montre en rapportent aussi.",
+    level_how_rewards: "Chaque nouveau niveau donne 5 graines, et tous les 5 niveaux, 20. Les XP comptent aussi pour la ligue de la semaine.", streak_label: "Série", streak_days: "{n} jours",
+    streak_one_day: "1 jour", streak_status_today: "C'est bon pour aujourd'hui ! Reviens demain pour la continuer.", streak_status_risk: "Joue une partie aujourd'hui pour ne pas la perdre.",
+    streak_status_zero: "Joue une partie pour commencer une série.", streak_next: "À {n} jours : +{s} graines", streak_goals_title: "Récompenses de la série",
+    streak_best: "Ta meilleure série : {n}", streak_goal_toast: "Série de {n} jours ! +{s} graines", freeze_title: "Gel de série",
+    freeze_desc: "Si tu sautes un jour, il s'utilise tout seul et ta série continue. Tu peux en avoir jusqu'à {max}. Tu en as {n}.", freeze_full: "Tu as déjà le maximum de gels de série",
+    freeze_buy: "Acheter un gel de série", freeze_used_one: "Un gel de série a sauvé ta série de {n} jours", freeze_used_many: "{c} gels de série ont sauvé ta série de {n} jours",
+    lg_title: "La ligue de la semaine", lg_div0: "Ligue de bronze", lg_div1: "Ligue d'argent", lg_div2: "Ligue d'or", lg_div3: "Ligue de diamant", lg_div4: "Ligue pastèque",
+    lg_explain: "Gagne des XP en jouant à n'importe quel mode. Les 5 premiers montent et les 5 derniers descendent. Du 1er au 3e, on gagne des graines : 60, 35 et 20.",
+    lg_ends: "Se termine dans {t}", lg_banner_join: "Joue une partie pour entrer dans la ligue de la semaine", lg_banner_sub: "{xp} XP cette semaine · finit dans {t}",
+    lg_no_group: "Joue une partie pour entrer dans la ligue de la semaine.", lg_inactive: "La ligue n'est pas encore disponible. Réessaie dans un moment.", lg_up: "Montent",
+    lg_down: "Descendent", lg_you: "(toi)", lg_xp: "{n} XP", lg_friends: "Tes amis aujourd'hui", lg_friends_login: "Connecte-toi avec Google pour voir ce que font tes amis.",
+    lg_friends_none: "Tu n'as pas encore d'amis. Ajoute-les dans Mon fruit → Amis.", lg_friends_idle: "n'a pas encore joué", lg_friends_daily: "Défi : {n} pts",
+    lg_close_up: "Tu es monté en {liga} !", lg_close_down: "Tu es descendu en {liga}", lg_close_same: "Tu restes en {liga}", lg_close_pos: "Semaine dernière : place {p} sur {n}.",
+    lg_close_prize: "+{s} graines", lg_close_ok: "C'est parti !", lg_need_name: "Écris ton nom sur l'écran d'accueil pour entrer dans la ligue", clear_categories_btn: "Tout effacer",
+    random_categories_note: "Les catégories sont tirées à chaque manche, donc personne ne sait ce qui arrive.", random_category_chip: "Au hasard", mystery_category_label: "Surprise",
+    new_cat_placeholder: "Ou écris ta propre catégorie", add_btn: "Ajouter", duration_label: "Temps par manche", duration_30: "30 secondes", duration_45: "45 secondes",
+    duration_60: "60 secondes", duration_90: "90 secondes", rounds_label: "Nombre de manches", rounds_1: "1 manche", rounds_3: "3 manches", rounds_5: "5 manches", rounds_7: "7 manches",
+    rounds_10: "10 manches", rounds_unlimited: "Sans limite", letters_label: "Lettres en jeu (retire celles que tu ne veux pas)", letters_classic_btn: "Classiques", letters_all_btn: "Toutes",
+    letters_none_btn: "Aucune", join_config_note: "Celui qui a créé le salon a déjà choisi les catégories, le temps par manche et les lettres : tu joueras avec ces réglages.",
+    play_btn_create: "Créer le salon et jouer", play_btn_join: "Rejoindre et jouer", play_btn_random: "Trouver une partie et jouer", waiting_room_code_label: "Code du salon",
+    waiting_subtitle: "Partage ce code pour que les autres entrent.", players_heading: "Joueurs", start_game_btn: "Lancer la partie",
+    waiting_note_host: "Quand tout le monde est là, touche Lancer.", waiting_note_guest: "On attend que {name} lance la partie...", leave_room_btn: "Quitter le salon",
+    letra_label: "Lettre de la manche", basta_btn: "Stop !", review_heading: "Vérifie les réponses",
+    review_lead: "Prends ton temps : conteste toute réponse qui te paraît invalide. Son auteur peut accepter la contestation (elle vaut 0) ; sinon, un juge IA décide. Les points sont calculés quand tout le monde a touché « Fini, j'ai vérifié ». Attention : si le juge donne raison à l'auteur, tous ceux qui l'ont contesté perdent 5 points.",
+    review_ready_btn: "Fini, j'ai vérifié", review_ready_waiting: "Fini ✓ — on attend les autres", review_finalize_btn: "Calculer les points maintenant", ready_count: "{ready} sur {total} prêts",
+    calculating_score_in: "Calcul des points dans {left} s...", calculating_score: "Calcul des points...", judging_text: "Le juge examine les mots contestés...", objected_btn: "Contesté",
+    object_btn: "Contester", accepted_zero: "Acceptée · vaut 0", in_dispute: "Contesté ({count})", accept_objection_btn: "J'accepte", no_answer: "sans réponse", you_suffix: " (toi)",
+    host_suffix: " · hôte", the_host_fallback: "l'hôte", results_title: "Résultats de la manche {round}", letter_word: "Lettre", points_won_word: "Points gagnés",
+    includes_penalty: " (inclut {penalty} pour une contestation ratée)", score_key_0: "vide ou invalide", score_key_5: "quelqu'un d'autre l'a mise", score_key_10: "personne d'autre ne l'a mise",
+    score_key_20: "tu es le seul à l'avoir remplie", score_label_0: "vide", score_label_5: "en double", score_label_10: "unique", score_label_20: "toi seul",
+    you_accepted_objection: "Tu as accepté la contestation", everyone_objected: "Tous les autres l'ont contestée", doesnt_start_with: "Ne commence pas par {letter}",
+    answer_too_short: "C'est juste la lettre, ça ne compte pas comme mot", answer_repeated_cat: "Tu l'as déjà utilisé dans une autre catégorie cette manche",
+    answer_repeated_word: "Tu as déjà utilisé ce mot", judge_valid: "Valide", judge_invalid: "Pas valide", judge_no_response: " (le juge n'a pas répondu, elle a été acceptée par défaut)",
+    your_objections_heading: "Tes contestations", you_objected_to: "Tu as contesté {name} sur « {cat} »", outcome_author_accepted: "L'auteur l'a acceptée : elle n'a pas compté",
+    outcome_majority_invalidated: "Tout le monde l'a invalidée : elle n'a pas compté", outcome_judge_disagreed: "Le juge ne t'a pas donné raison : le mot compte et tu as perdu 5 points",
+    outcome_judge_agreed: "Le juge t'a donné raison : le mot n'a pas compté", ranking_heading: "Classement du salon", waiting_host_next_round: "On attend que {name} lance la manche suivante...",
+    waiting_host_final: "On attend que {name} affiche le résultat final...", lobby_btn: "Retour à l'accueil", play_another_round_btn: "Jouer une autre manche",
+    view_final_result_btn: "Voir le résultat final", final_heading: "Fin de la partie !", play_again_btn: "Rejouer", rematch_btn: "Revanche",
+    waiting_host_rematch: "On attend que {name} lance une revanche...", won_summary: "<strong>{name}</strong> a gagné avec {score} points, après {round} {roundWord}.",
+    round_word_singular: "manche", round_word_plural: "manches", searching_text: "On cherche un adversaire au hasard...", searching_none_found: "On n'a encore trouvé personne.",
+    keep_searching_btn: "Continuer à chercher", cancel_search_btn: "Annuler la recherche", round_label: "Manche {round} · Salon {room}",
+    round_label_of: "Manche {round} sur {total} · Salon {room}", remove_category_aria: "Retirer {cat}",
+    alert_room_not_found: "On n'a pas trouvé de salon avec ce code. Vérifie qu'il est bien écrit.", alert_room_full: "Ce salon est déjà plein (max {max} joueurs).",
+    alert_opponent_disconnected: "L'adversaire s'est déconnecté avant de commencer. Relance une recherche.", opponent_generic: "Adversaire", tab_streak: "Contre-la-montre",
+    streak_note: "Tu joues seul contre un chrono de 2 minutes. À chaque manche, remplis ce que tu peux et touche Stop ! : chaque mot valide rapporte des points et tu passes à la lettre suivante, même s'il y a des erreurs ou des vides. Quand le temps est écoulé, la partie se termine. Fais le plus de points possible !",
+    play_btn_streak: "Jouer au Contre-la-montre", streak_round_label: "Contre-la-montre · Manche {n}", streak_round_short: "Manche {n}", streak_result_title: "Temps écoulé !",
+    streak_result_rounds: "Manches jouées : {n}", streak_result_score: "Score : {score}", streak_new_record: "Nouveau record personnel !",
+    streak_current_record: "Ton record : {score} pts ({rounds} manches)", streak_retry_btn: "Rejouer", streak_top_scores_heading: "Tes meilleures parties", view_stats_btn: "Voir mes stats",
+    stats_heading: "Tes stats", stats_lead: "Enregistrées sur cet appareil, personne d'autre ne les voit.", stats_games: "Parties jouées", stats_rounds: "Manches jouées",
+    stats_top_letter: "Lettre la plus fréquente", stats_streak_best: "Meilleur score au Contre-la-montre", stats_streak_top_heading: "Meilleures parties de Contre-la-montre",
+    stats_no_streaks: "Tu n'as pas encore joué au Contre-la-montre.", wildcard_note: "Catégorie à points doublés cette manche : {cat}", share_result_btn: "Partager le résultat",
+    share_streak_subtitle: "{rounds} manches jouées au Contre-la-montre de tutti.frutti",
+    share_streak_text: "J'ai fait {score} points en {rounds} manches au Contre-la-montre de tutti.frutti ! Joue toi aussi :", share_final_subtitle: "points dans une partie de tutti.frutti",
+    share_final_won_subtitle: "J'ai gagné une partie de tutti.frutti !", share_final_text: "J'ai fait {score} points dans une partie de tutti.frutti. Joue toi aussi :",
+    share_final_won_text: "J'ai gagné une partie de tutti.frutti avec {score} points ! Joue toi aussi :", streak_round_toast: "{valid} sur {total} valides", avatar_label: "Ton fruit",
+    install_app_btn: "Installer l'app", apps_label: "Aussi sur ton téléphone",
+    alert_connection_problem: "Impossible de te connecter au salon. Recharge la page (F5) et réessaie. Si tu as un bloqueur de publicité, essaie de le désactiver pour ce site.",
+    twists_label: "Variantes (facultatif)", twist_hard_title: "Lettres difficiles",
+    twist_hard_desc: "K, Ñ, Q, W, X, Y et Z entrent dans le tirage. Si l'une d'elles sort, cette manche vaut double.", twist_flash_title: "Manches éclair",
+    twist_flash_desc: "De temps en temps, une manche ne dure que 20 secondes.", twist_vote_title: "Catégorie double votée",
+    twist_vote_desc: "Avant chaque manche, vous votez pour la catégorie qui vaut double.", twist_banned_title: "Lettre interdite",
+    twist_banned_desc: "À chaque manche, en plus de la lettre, vous recevez une lettre qui ne peut apparaître dans aucun mot.", banned_letter_note: "Pas de {x} dans aucun mot",
+    hard_letter_note: "Lettre difficile : cette manche vaut double", flash_round_note: "Manche éclair : {s} secondes", hard_letter_summary: "lettre difficile, points ×2",
+    vote_heading: "Quelle catégorie vaut double cette manche ?", vote_lead: "Vote vite : la plus votée compte double.", vote_count_one: "1 vote", vote_count_many: "{n} votes",
+    vote_status: "{n} sur {total} ont voté", mascot_win: ["Tu es une machine !", "Quelle partie !", "C'est comme ça qu'on fait.", "Champion des fruits !"],
+    mascot_lose: ["La prochaine sera la bonne.", "Ouh, c'était serré.", "Pas ton jour... une revanche ?", "Tu m'as rendu triste."],
+    mascot_judge_reject: ["Ça ne compte pas du tout !", "Le juge ne l'a pas laissé passer.", "C'est un mot, ça ? Le juge dit non.", "Je suis fâché pour toi."],
+    mascot_round_good: ["Quelle manche !", "Personne ne t'arrête.", "Ça, c'est jouer !"], mascot_round_ok: ["Pas mal.", "Au suivant.", "Tu peux faire mieux !"],
+    mascot_thinking: ["Hmm, je réfléchis...", "Je regarde le dictionnaire...", "Celle-là est difficile..."],
+    mascot_waiting_alone: ["Ils sont où, les autres ? Je m'endors...", "Partage le code pour qu'on commence.", "Zzz... réveille-moi quand ils arrivent."],
+    mascot_waiting_ready: ["On est tous là ! Quand tu veux.", "Quelle équipe !", "Moi, je suis prêt. Et toi ?"],
+    mascot_searching: ["Je cherche quelqu'un qui veut jouer...", "On y est presque...", "Il y a quelqu'un ?"],
+    mascot_streak_over: ["Le temps est écoulé !", "Le chrono ne pardonne pas.", "Encore une pour faire mieux ?"], mascot_daily_perfect: ["Tout juste ! Tu es génial.", "Parfait. À demain."],
+    mascot_daily_ok: ["Pas mal pour aujourd'hui.", "Revanche demain."], daily_banner_title: "Défi du jour", daily_banner_play: "La même lettre pour tous · une seule chance",
+    daily_banner_done: "Tu as joué aujourd'hui : {score} pts · voir le classement", daily_need_name: "Écris ton nom pour jouer le défi du jour.", daily_round_label: "Défi du jour · {date}",
+    daily_result_title: "Défi du jour", daily_result_summary: "{valid} sur {total} valides · {score} pts", daily_time_bonus: "Inclut {bonus} points de bonus pour les secondes restantes.",
+    daily_come_back: "Demain, nouvelle lettre.", daily_prize_info: "Les 3 premiers du jour gagnent des graines : 100, 60 et 40.",
+    daily_prize_toast: "Tu as fini #{place} au défi du {date} ! +{n} graines", daily_board_heading: "Classement du jour", daily_board_empty: "Personne n'a encore terminé le défi du jour.",
+    daily_unfinished: "Tu as commencé le défi du jour sans le finir. Il y en a un nouveau demain.", share_daily_subtitle: "{valid}/{total} valides au défi du jour du {date}",
+    share_daily_text: "☀️ Défi du jour tutti.frutti ({date}) : {score} pts\n{grid}\nEt toi, combien tu fais ?", weekly_board_heading: "Classement hebdomadaire du Contre-la-montre",
+    weekly_board_empty: "Personne n'a encore joué au Contre-la-montre cette semaine.", board_loading: "Chargement du classement...", board_error: "Impossible de charger le classement.",
+    board_outside_top: "Tu n'es pas encore dans le top {limit}. Ton score :", word_of_round: "Mot de la manche", series_label: "Série", stats_day_streak: "Jours d'affilée",
+    stats_wins: "Victoires en ligne", achievements_heading: "Succès", achievement_unlocked: "Succès débloqué !", ach_first_game_t: "Première partie",
+    ach_first_game_d: "Tu as joué ta première partie.", ach_first_win_t: "Première victoire", ach_first_win_d: "Tu as gagné une partie en ligne.", ach_ten_wins_t: "Inarrêtable",
+    ach_ten_wins_d: "Tu as gagné 10 parties en ligne.", ach_unique_10_t: "Original", ach_unique_10_d: "Tu as écrit 10 mots que personne d'autre n'a mis.",
+    ach_unique_50_t: "Dictionnaire ambulant", ach_unique_50_d: "Tu as écrit 50 mots que personne d'autre n'a mis.", ach_beat_judge_t: "Plus fort que le juge",
+    ach_beat_judge_d: "Quelqu'un a contesté ton mot et le juge t'a donné raison.", ach_days_3_t: "En série", ach_days_3_d: "Tu as joué 3 jours d'affilée.", ach_days_7_t: "Accro",
+    ach_days_7_d: "Tu as joué 7 jours d'affilée.", ach_streak_5_t: "Contre la montre", ach_streak_5_d: "Tu as joué 5 manches dans une seule partie de Contre-la-montre.",
+    ach_daily_1_t: "Lève-tôt", ach_daily_1_d: "Tu as terminé ton premier défi du jour.", ach_daily_7_t: "Fidèle au défi", ach_daily_7_d: "Tu as terminé 7 défis du jour.",
+  },
+  it: {
+    theme_menu_label: "Temi", theme_btn_aria: "Cambia tema", lang_btn_aria: "Cambia lingua", mute_btn_aria_on: "Disattiva l'audio", mute_btn_aria_off: "Attiva l'audio",
+    brand_home_aria: "Vai all'inizio", lobby_lead: "Nomi, cose, città online. Scegli le categorie, invita i tuoi amici e che il round abbia inizio.", tab_create: "Crea stanza", tab_join: "Entra",
+    tab_random: "A caso",
+    online_note_main_html: "Esce una lettera, tutti completano le categorie nello stesso momento e chiunque può toccare <strong>Stop!</strong> per chiudere il round. Dopo ogni round si possono rivedere e contestare le risposte prima di calcolare i punti.",
+    join_note: "Chiedi il codice a chi ha creato la stanza ed entri direttamente nella partita.",
+    random_note: "Ti troviamo un avversario vero tra le persone che stanno cercando una partita in questo momento, senza codici da condividere. Si gioca con categorie e regole fisse, perché con uno sconosciuto non c'è modo di mettersi d'accordo prima di iniziare. Se non arriva nessuno in pochi secondi, giochi contro Frutibot.",
+    label_player_name: "Il tuo nome", player_name_placeholder: "Come ti chiami?", label_room_create: "Stanza (condividi questo codice con i tuoi amici)", copy_btn: "Copia",
+    copied_btn: "Copiato!", share_btn: "Condividi", hint_room_link: "Il link porta direttamente nella stanza; basta scrivere il tuo nome.", label_room_join: "Codice della stanza",
+    join_code_placeholder: "Scrivi il codice che ti hanno dato", categories_label: "Categorie (tocca quelle che vuoi aggiungere)", pack_clasico: "Classico", pack_argento: "Argentina",
+    pack_peru: "Perù", pack_brasil: "Brasile", pack_mexico: "Messico", adv_banner_title: "Avventura", adv_banner_sub: "Livello {n} · {stars} stelle",
+    adv_banner_sub_done: "Hai superato tutti i 250 livelli! · {stars} stelle", adv_map_title: "Avventura", adv_map_lead: "250 livelli in 25 mondi. Raggiungi l'obiettivo di punti per superarli.",
+    adv_lives_full: "Vite piene", adv_next_life: "+1 vita tra {time}", adv_world_name: "Mondo {name}", adv_wname_manzana: "Mela", adv_wname_naranja: "Arancia", adv_wname_uva: "Uva",
+    adv_wname_limon: "Limone", adv_wname_anana: "Ananas", adv_wdesc_manzana: "Per iniziare con calma", adv_wdesc_naranja: "Meno tempo", adv_wdesc_uva: "Categorie difficili",
+    adv_wdesc_limon: "Lettere difficili", adv_wdesc_anana: "Tutto insieme", adv_wname_sandia: "Anguria", adv_wname_coco: "Cocco", adv_wdesc_sandia: "A tutta velocità",
+    adv_wdesc_coco: "Solo per esperti", adv_world_locked: "Si sblocca finendo il Mondo {name}", adv_boss: "Boss", adv_your_turn: "Ora tu!", adv_level_title: "Livello {n}",
+    adv_goal_label: "Obiettivo per superarlo", adv_goal_value: "{pts} punti", adv_fact_cats: "Categorie", adv_fact_time: "Tempo", adv_fact_letters: "Lettere", adv_fact_best: "Il tuo record",
+    adv_letters_easy: "Facili", adv_letters_medium: "Medie", adv_letters_hard: "Difficili", adv_letters_mixed: "Miste", adv_stars_heading: "Stelle", adv_tier_points: "Arriva a {pts} punti",
+    adv_tier_perfect: "Tutte valide con {s} s di anticipo", adv_life_warning: "Se non raggiungi l'obiettivo, perdi una vita.",
+    adv_replay_free: "Questo livello l'hai già superato, quindi rigiocarlo non costa vite.", adv_boss_flash: "Livello boss: un round lampo di {s} secondi.",
+    adv_boss_long: "Livello boss: le parole devono avere 5 lettere o più.", adv_boss_long_note: "Parole di 5 lettere o più", adv_boss_mixed: "Livello boss: ogni categoria ha la sua lettera.",
+    adv_boss_mixed_note: "Ogni categoria ha la sua lettera", adv_extra_flash: "In più, è un round lampo di {s} secondi.", adv_extra_long: "In più, le parole devono avere 5 lettere o più.",
+    adv_result_sub_mixed: "Mondo {world} · Livello {n} · Lettere miste", adv_play_btn: "Gioca", adv_map_btn: "Torna alla mappa", adv_round_label: "Avventura · Mondo {world} · Livello {n}",
+    adv_result_perfect: "Perfetto!", adv_result_pass: "Livello superato!", adv_result_fail: "Obiettivo mancato", adv_result_nolives: "Hai finito le vite",
+    adv_result_sub: "Mondo {world} · Livello {n} · Lettera {letter}", adv_row_words: "Parole valide ({valid} su {total})", adv_row_bonus: "Bonus tempo ({s} s)", adv_row_total: "Totale",
+    adv_missing: "Ti sono mancati {pts} punti per l'obiettivo.", adv_next_btn: "Livello successivo", adv_retry_btn: "Riprova", adv_retry_stars_btn: "Riprova per più stelle (senza perdere vite)",
+    adv_lives_left: "Ti restano {n} vite.", adv_lives_left_one: "Ti resta 1 vita.", adv_next_life_label: "Prossima vita tra",
+    adv_regen_note: "Recuperi una vita ogni 30 minuti, fino a {n}. Nel frattempo le altre modalità non hanno limiti.", adv_streak_btn: "Gioca a Contro il tempo",
+    adv_reason_long: "ha meno di 5 lettere", adv_new_world: "Hai sbloccato il Mondo {name}!", adv_buy_life_btn: "Compra una vita ({price} semi)", adv_share_btn: "Condividi",
+    share_adv_subtitle: "{stars} stelle su 3 nel Mondo {world}", share_adv_text: "Ho superato il livello {n} dell'Avventura di tutti.frutti con {stars} ⭐! Arrivi più lontano?",
+    seeds_earned_toast: "+{n} semi", seeds_spent_toast: "-{n} semi", create_cost_ok: "Questa partita costa 🌱 {cost} · ne hai {seeds}",
+    create_cost_short: "Ti mancano 🌱 {missing} semi. Togli qualcosa o gioca ancora un po'.", create_cost_alert: "Ti mancano {missing} semi per creare questa stanza.",
+    custom_cat_price_hint: "Ogni categoria personalizzata costa 🌱 {price} a partita. Quelle della lista e i pacchetti sono gratis.", shop_heading: "Negozio",
+    shop_lead: "Guadagna semi giocando e scambiali con frutti, accessori e altro.", shop_balance: "{n} semi", shop_fruits_heading: "Frutti per il tuo avatar", shop_adv_heading: "Avventura",
+    shop_how_heading: "Come guadagnare semi",
+    shop_how_text: "Con le missioni del giorno, gli obiettivi, le nuove stelle dell'Avventura (2 per stella), i premi della sfida del giorno, la serie di giorni, salendo di livello, nella lega della settimana e invitando amici. Oltre al negozio, i semi servono a creare stanze con categorie tue (5 ciascuna) e varianti (10 ciascuna).",
+    shop_use: "Usa", shop_in_use: "In uso", shop_life_title: "Una vita in più", shop_life_desc: "Continua l'Avventura senza aspettare. Ne hai {n}.", shop_lives_full: "Le tue vite sono piene.",
+    fruit_green_apple: "Mela verde", fruit_pear: "Pera", fruit_mango: "Mango", fruit_blueberry: "Mirtilli", fruit_tomato: "Pomodoro", fruit_avocado: "Avocado", fruit_melon: "Melone",
+    fruit_golden_apple: "Mela d'oro", shop_full_lives_title: "Vite piene", shop_items_heading: "Per tutte le modalità", login_btn: "Continua con Google",
+    login_hint: "Facoltativo e gratis. Usiamo il tuo account solo per salvare i tuoi progressi.", login_done: "Fatto, i tuoi progressi sono salvati nel tuo account",
+    login_error: "Impossibile accedere con Google. Riprova tra poco.",
+    login_popup_blocked: "Il tuo browser ha bloccato la finestra di Google. Consenti i pop-up per tuttipuntofrutti.com e riprova.",
+    login_in_app_browser: "Per accedere con Google, apri tuttipuntofrutti.com in Chrome o Safari (Google non permette di accedere da dentro WhatsApp o Instagram).",
+    login_sync_error: "Hai effettuato l'accesso, ma non è stato possibile caricare i tuoi progressi. Riproverà la prossima volta.", account_logged_title: "Progressi salvati nel tuo account",
+    login_invite_title: "Salva il tuo frutto e i tuoi progressi", login_invite_li1: "I tuoi semi, accessori e stelle non andranno persi",
+    login_invite_li2: "Continua a giocare sul telefono o sul computer con tutte le tue cose", profile_btn_aria: "Il mio frutto", profile_title: "Il mio frutto",
+    profile_acc_heading: "I tuoi accessori", profile_no_acc: "Il tuo frutto non indossa ancora niente. Cappelli e occhiali sono nel negozio.", profile_to_shop: "Vai al negozio",
+    profile_fruit_heading: "Il tuo frutto", shop_acc_heading: "Accessori per il tuo frutto", shop_put_on: "Metti", shop_take_off: "Togli", acc_slot_hat: "Cappelli", acc_slot_glasses: "Occhiali",
+    acc_slot_neck: "Collo", acc_party: "Cappellino da festa", acc_cap: "Berretto", acc_beanie: "Berretto di lana", acc_straw: "Cappello di paglia", acc_tophat: "Cilindro", acc_crown: "Corona",
+    acc_roundglasses: "Occhiali tondi", acc_sunglasses: "Occhiali da sole", acc_bowtie: "Papillon", acc_scarf: "Sciarpa", acc_witch: "Cappello da strega", shop_limited: "Solo per Halloween",
+    pack_halloween: "🎃 Halloween", logout_btn: "Esci", logout_confirm: "Uscire su questo dispositivo? I tuoi progressi restano salvati nel tuo account.",
+    welcome_gift_toast: "Regalo di benvenuto: {n} semi!", shop_joker_title: "Jolly",
+    shop_joker_desc: "Non ti viene una parola? Tocca 🃏 su quella categoria e vale come valida ({pts} punti). Uno per round. Ne hai {n}.", joker_label: "Jolly",
+    joker_use_title: "Usa un jolly (ne hai {n})", joker_result_note: "Jolly: {pts} punti fissi", shop_full_lives_desc: "Ricarica in un colpo tutte le tue vite dell'Avventura.",
+    shop_clock_title: "Orologio extra", shop_clock_desc: "+{s} secondi in un livello dell'Avventura. Ne hai {n}.", shop_shield_title: "Scudo",
+    shop_shield_desc: "Se non superi un livello, non perdi la vita. Si usa da solo. Ne hai {n}.", adv_use_clock: "Usa l'orologio extra (+{s} s) · ne hai {n}",
+    adv_clock_on: "Orologio extra: +{s} s", adv_shield_info_one: "Hai 1 scudo. Se fallisci, ti salva la vita.", adv_shield_info_many: "Hai {n} scudi. Se fallisci, uno ti salva la vita.",
+    adv_shield_saved: "Il tuo scudo ha salvato una vita!", duel_banner_title: "Duello tra amici", duel_banner_sub: "Gioca un round e sfida chi vuoi con un link",
+    duel_need_name: "Scrivi il tuo nome per giocare un duello.", duel_round_label: "Duello · Round unico", duel_intro_title: "{name} ti ha sfidato!",
+    duel_intro_lead: "Stessa lettera, stesse categorie. Il punteggio da battere è {score}: ce la fai?", duel_letter_hidden: "La lettera si scopre quando inizi.",
+    duel_accept_btn: "Accetta la sfida", duel_created_title: "Duello pronto!", duel_yours_title: "Il tuo duello",
+    duel_created_lead: "Hai fatto {score} punti. Manda il link ai tuoi amici: giocano lo stesso round quando vogliono.", duel_waiting_rivals: "Nessuno l'ha ancora giocato.",
+    duel_win: "Hai battuto {name}!", duel_lose: "{name} ti ha battuto", duel_tie: "Pareggio con {name}!", duel_vs_lead: "Tu: {me} pt · {name}: {them} pt",
+    duel_board_heading: "Chi ha giocato questo duello", duel_you: "Tu", duel_share_btn: "Manda la sfida", duel_share_more_btn: "Sfida altri amici", duel_new_btn: "Crea il mio duello",
+    duel_share_text: "Ho fatto {score} punti in un duello di tutti.frutti. Mi batti? Stessa lettera, stesse categorie:", duel_share_subtitle: "Mi batti? Stessa lettera, stesse categorie",
+    duel_not_found: "Questo duello non esiste o il link è incompleto.", duels_lead: "Gioca un round, manda il link a chi vuoi e torna qui per vedere chi ha vinto.", duels_new_btn: "Nuovo duello",
+    duels_mine_heading: "I tuoi duelli", duels_my_btn: "I miei duelli", duels_empty: "Non hai ancora giocato nessun duello. Creane uno e mandalo ai tuoi amici!",
+    duels_loading: "Caricamento dei tuoi duelli...", duels_row_created_none: "Il tuo duello · nessuno ha ancora giocato", duels_row_created_one: "Il tuo duello · ha giocato 1 amico",
+    duels_row_created_many: "Il tuo duello · hanno giocato {n} amici", duels_row_vs: "Duello di {name}", duels_status_waiting: "Hai fatto {score} pt. Manda il link!",
+    duels_status_leading: "Stai vincendo con {score} pt", duels_status_behind: "{name} ti ha battuto: {them} a {me}", duels_status_tie: "Pareggio a {score} pt",
+    duels_status_win: "Hai vinto {me} a {them}", duels_status_lose: "Hai perso {me} a {them}", duels_new_badge: "Novità", duels_status_notplayed: "Non l'hai ancora giocato",
+    duels_banner_news_one: "Qualcuno ha giocato uno dei tuoi duelli!", duels_banner_news_many: "Ci sono novità in {n} dei tuoi duelli!",
+    mascot_adv_win: ["Grande!", "Livello superato! Al prossimo.", "Che livello!"], mascot_adv_perfect: ["Tre stelle! Sei un fenomeno.", "Perfetto, senza nemmeno un errore."],
+    mascot_adv_fail: ["Quasi... riprova!", "Ops, c'eri quasi.", "Sarà per la prossima."], mascot_adv_fail_far: ["Dai, ancora una volta!", "Non questa volta.", "Sarà per la prossima."],
+    mascot_adv_nolives: ["Sono senza energia... torna tra un po'.", "Zzz... le vite si ricaricano da sole."], pack_random: "A caso", judge_label: "Regole della stanza",
+    timer_toggle_title: "Round a tempo", timer_on_desc: "Il round finisce quando scade il tempo o qualcuno tocca Stop!.",
+    timer_off_desc: "Disattivato: niente tempo. Il round finisce solo quando qualcuno tocca Stop!.", untimed_round_note: "Senza tempo: il round finisce quando qualcuno tocca Stop!",
+    judge_toggle_title: "Giudice IA", judge_on_desc: "Se qualcuno contesta una parola e l'autore non accetta, l'IA decide se vale.",
+    judge_off_desc: "Disattivato: decidete voi. Se metà o più degli altri giocatori contestano una parola, non vale.",
+    review_lead_nojudge: "Prenditi il tuo tempo: contesta qualsiasi risposta che ti sembri non valida. L'autore può accettare la contestazione (vale 0). Questa stanza gioca senza giudice: se metà o più degli altri contestano una parola, non vale. I punti si calcolano quando tutti toccano “Fatto, ho controllato”.",
+    outcome_votes_kept: "Voti insufficienti: la parola vale lo stesso", majority_objected: "La maggioranza l'ha contestata",
+    votes_kept_mine: "È stata contestata, ma non ci sono stati abbastanza voti: vale", bot_name: "Frutibot", bot_match_toast: "Non cercava nessun altro, quindi giochi contro Frutibot",
+    searching_bot_hint: "Se non arriva nessuno in pochi secondi, giochi contro Frutibot, il nostro avversario automatico.", profile_tab_fruit: "Il mio frutto", profile_tab_missions: "Missioni",
+    profile_tab_achievements: "Medaglie", profile_tab_stats: "Statistiche", missions_heading: "Missioni di oggi", missions_lead: "Nuove ogni giorno. Completa tutte e tre e ricevi 🌱 {n} in più.",
+    missions_lobby_btn: "Missioni del giorno · {done}/3", missions_all_done: "Missioni di oggi fatte. Domani ce ne sono altre.", mission_claimed: "Riscossa ✓",
+    mission_complete_toast: "Missione completata! Riscuotila in Il mio frutto", mission_bonus_toast: "Tutte le missioni di oggi completate! +{n} in più",
+    mission_online_play: "Finisci una partita online", mission_online_win: "Vinci una partita online", mission_adv_pass: "Supera {n} livelli dell'Avventura",
+    mission_adv_3stars: "Ottieni 3 stelle in un livello dell'Avventura", mission_daily: "Gioca la sfida del giorno", mission_streak_rounds: "Completa {n} round in Contro il tempo",
+    mission_duel: "Gioca un duello tra amici", mission_valid_words: "Scrivi {n} parole valide in qualsiasi modalità",
+    mission_unique_words: "Scrivi {n} parole che nessun altro ha messo nelle partite online", achievements_lead: "Riscuoti qui ogni medaglia che sblocchi: 🌱 {n} ciascuna.",
+    ach_adv_world1_t: "Mondo Mela", ach_adv_world1_d: "Hai battuto il boss del primo mondo dell'Avventura.", ach_adv_stars_45_t: "Collezionista",
+    ach_adv_stars_45_d: "Hai raccolto 45 stelle nell'Avventura.", ach_missions_10_t: "Affidabile", ach_missions_10_d: "Hai riscosso 10 missioni del giorno.", profile_tab_friends: "Amici",
+    friends_heading: "I tuoi amici", friends_login_needed: "Per aggiungere amici e vedere i loro frutti e statistiche, accedi con Google. È gratis e i tuoi progressi restano salvati.",
+    friends_login_to_add: "Ti hanno invitato a essere amici. Accedi con Google e verrete aggiunti automaticamente. Se è la tua prima volta, ricevi 🌱 {n}.",
+    invited_gift_toast: "Regalo per essere entrato con un invito! +{n} semi", friends_your_code: "Il tuo codice amico", friends_share_btn: "Invita", friends_copy_btn: "Copia",
+    friends_code_placeholder: "Il codice di un amico", friends_empty: "Non hai ancora aggiunto amici. Mandagli il tuo invito o scrivi il loro codice.",
+    friends_error: "Non siamo riusciti a caricare i tuoi amici. Riprova tra poco.", friends_wins: "{n} vittorie",
+    friends_share_text: "Aggiungimi come amico su tutti.frutti! Il mio codice è {code}. Iscriviti con questo link e ricevi 50 semi 🌱", friends_link_copied: "Link di invito copiato",
+    friends_bad_code: "Questo codice non sembra giusto. Dovrebbe essere tipo KIWI-7K2Q.", friends_code_not_found: "Non abbiamo trovato nessuno con quel codice.",
+    friends_own_code: "È il tuo codice!", friends_added: "{name} ora è tuo amico!", friends_remove_confirm: "Togliere {name} dai tuoi amici?", friend_duel_btn: "Sfida a duello",
+    friend_back_btn: "Torna ai miei amici", friend_remove_btn: "Togli amico", friend_stat_stars: "Stelle dell'Avventura", friend_stat_ach: "Medaglie",
+    referral_note: "Per ogni amico che si iscrive con il tuo invito ricevi 🌱 {n}.", referral_reward_toast: "{name} è entrato con il tuo invito! +{n} semi",
+    referral_reward_toast_anon: "Qualcuno è entrato con il tuo invito! +{n} semi", shop_limited_xmas: "Solo per Natale", acc_slot_face: "Viso", acc_slot_hand: "In mano",
+    acc_sombrero: "Sombrero messicano", acc_santa: "Cappello di Babbo Natale", acc_mustache: "Baffi", acc_facepaint: "Trucco", acc_bandaid: "Cerotto", acc_sparkles: "Brillantini",
+    acc_balloon: "Palloncino", acc_icecream: "Ghiacciolo", acc_mic: "Microfono", acc_mate: "Mate", acc_trophy: "Trofeo", shop_bg_heading: "Sfondi del profilo",
+    shop_bg_sub: "I tuoi amici li vedono quando aprono il tuo profilo.", shop_stickers_heading: "Adesivi di reazione",
+    shop_stickers_sub: "Da lanciare su una parola durante la correzione delle partite online. Li vede tutta la stanza.", shop_fx_heading: "Festeggiamenti e suoni",
+    shop_themes_heading: "Temi di colore", shop_solo_heading: "Per giocare da solo", shop_solo_sub: "Solo in Avventura e Contro il tempo.", shop_owned: "Ce l'hai ✓", shop_try: "Prova",
+    shop_listen: "Ascolta", sound_muted_hint: "L'audio del gioco è disattivato. Tocca l'altoparlante in alto per attivarlo", shop_hint_title: "Indizio",
+    shop_hint_desc: "Ti mostra una parola possibile per una categoria. Ne hai {n}.", shop_reroll_title: "Cambia lettera",
+    shop_reroll_desc: "Ti è uscita una lettera difficile? Pescane un'altra (una volta per round). Ne hai {n}.", bg_sunset: "Tramonto", bg_stars: "Notte stellata", bg_beach: "Spiaggia",
+    bg_party: "Festa", bg_field: "Campo da calcio", stk_hinchada: "Pacchetto tifosi: fuoco, corona e Leggenda!", stk_picante: "Pacchetto piccante: Sul serio?, Ops… e fulmine",
+    sticker_crack: "Leggenda!", sticker_enserio: "Sul serio?", sticker_uy: "Ops…", sticker_locked_title: "Trova questo pacchetto nel negozio", fx_hearts: "Pioggia di cuori",
+    fx_stars: "Pioggia di stelle", fx_fireworks: "Scintille colorate", snd_whistle: "Fischietto dell'arbitro", snd_horn: "Trombetta", snd_drum: "Rullo di tamburi", profile_bg_label: "Sfondo",
+    profile_fx_label: "Festeggiamento di vittoria", profile_snd_label: "Suono dello Stop!", tool_hint_btn: "Indizio ({n})", tool_reroll_btn: "Cambia lettera ({n})",
+    tool_hint_none: "Hai già completato tutte le categorie", tool_hint_error: "Non siamo riusciti a ottenere un indizio. Riprova.", buy_question: "Comprare {name}?",
+    buy_price_line: "Costa 🌱 {price}. Ti resteranno 🌱 {left}.", buy_cancel: "Annulla", buy_confirm: "Compra", theme_name: "il tema {name}", theme_preview_text: "Questo è il tema {name}",
+    theme_preview_back: "Torna al mio tema", online_banner_title: "Online", online_banner_sub: "Crea una stanza, entra con un codice o gioca contro qualcuno a caso",
+    streak_banner_sub: "2 minuti per fare più punti possibile", lobby_back_modes: "Modalità", duel_link_label: "Oppure copia il link e mandalo tu", duel_link_copied: "Link del duello copiato",
+    howto_go: "Giochiamo!", howto_ok: "Capito", howto_help: "Come si gioca", howto_close: "Chiudi", full_round_label: "En plein! +{n}",
+    daily_full_bonus: "En plein! Le hai fatte tutte: +{n} punti extra.", rematch_ask_btn: "Voglio la rivincita!", rematch_asked_btn: "Rivincita chiesta ✓",
+    rematch_asked_note: "Abbiamo avvisato {name} che vuoi la rivincita.", rematch_wanted: "{names} vuole la rivincita. Tocca Rivincita per iniziare!",
+    friend_duel_hint: "Giochi un round e il duello appare tra i duelli di {name}.", duel_sent_to_friend: "L'abbiamo mandato a {name}: appare tra i suoi duelli.",
+    duel_sent_title: "{name} l'ha ricevuto!", duel_sent_lead: "Hai fatto {score} punti. È già tra i suoi duelli e l'abbiamo avvisato. Quando giocherà, vedrai qui chi ha vinto.",
+    duel_send_failed: "Non siamo riusciti a mandarlo direttamente a {name}. Mandagli il link con il pulsante qui sotto.", duels_inbox_heading: "Ti hanno sfidato",
+    duels_inbox_row: "{name} ti ha sfidato", duels_inbox_sub: "Ha fatto {score} pt. Vinci tu?", duels_inbox_play: "Gioca", duels_banner_inbox_one: "{name} ti ha sfidato a duello!",
+    duels_banner_inbox_many: "Hai {n} duelli di amici da giocare", adv_wname_frutilla: "Fragola", adv_wname_kiwi: "Kiwi", adv_wname_arandano: "Mirtillo", adv_wdesc_frutilla: "Passo dopo passo",
+    adv_wdesc_kiwi: "A occhi chiusi", adv_wdesc_arandano: "In salita", adv_reveal_hidden: "Categoria nascosta", adv_reveal_skip: "Salta", adv_reveal_next: "Avanti →",
+    adv_reveal_finish: "Finisci ✓", adv_reveal_bad: "Deve iniziare con {letter}. Correggila o tocca Salta.", adv_reveal_empty: "Scrivi una parola con {letter} o tocca Salta.",
+    wildcard_note_hidden: "Una delle categorie nascoste vale doppio", rematch_wanted_many: "{names} e {last} vogliono la rivincita. Tocca Rivincita per iniziare!", adv_wname_banana: "Banana",
+    adv_wname_cereza: "Ciliegia", adv_wname_durazno: "Pesca", adv_wname_mango: "Mango", adv_wname_tomate: "Pomodoro", adv_wname_palta: "Avocado", adv_wname_melon: "Melone",
+    adv_wdesc_banana: "Parole corte", adv_wdesc_cereza: "Lettera vietata", adv_wdesc_durazno: "Memoria da elefante", adv_wdesc_mango: "Tic-tac", adv_wdesc_tomate: "Un po' di tutto",
+    adv_wdesc_palta: "Combo", adv_wdesc_melon: "La sfida finale",
+    adv_rule_reveal: "Categorie nascoste: appaiono una alla volta. Per vedere la successiva, completa o salta quella attuale (non si torna indietro).",
+    adv_rule_short: "Parole corte: ogni parola può avere al massimo {n} lettere.", adv_rule_banned: "Lettera vietata: all'inizio ricevi una lettera che non può comparire in nessuna parola.",
+    adv_rule_memory: "Memoria: le categorie si vedono per {s} secondi e poi si nascondono. Ricorda dov'era ognuna!",
+    adv_rule_ticking: "Tic-tac: le categorie appaiono una alla volta e ognuna ha {s} secondi. Quando finisce il tempo, passi alla successiva.", adv_note_reveal: "Una categoria alla volta",
+    adv_note_short: "Max {n} lettere", adv_note_banned: "Senza la {x}", adv_note_memory: "Memoria: {s} s per guardare", adv_note_ticking: "{s} s per categoria", adv_memory_hidden: "Ti ricordi?",
+    adv_reason_short: "Più di {n} lettere", adv_reason_banned: "Contiene la lettera vietata ({x})", xp_gained: "+{n} XP", level_label: "Livello {n}",
+    level_to_next: "Mancano {n} XP al livello {next}", level_up_title: "Sei arrivato al livello {n}!", level_up_seeds: "+{s} semi", level_up_big: "Livello tondo! +{s} semi",
+    level_up_ok: "Continua così!", level_how_title: "Come si guadagnano XP", level_how_words: "Ogni parola valida dà XP, e di più se non l'ha scritta nessun altro.",
+    level_how_modes: "Danno XP anche la sfida del giorno, le vittorie online, i livelli dell'Avventura, i duelli e i round di Contro il tempo.",
+    level_how_rewards: "Ogni nuovo livello dà 5 semi e, ogni 5 livelli, 20. Gli XP contano anche per la lega della settimana.", streak_label: "Serie", streak_days: "{n} giorni",
+    streak_one_day: "1 giorno", streak_status_today: "Per oggi ci sei! Torna domani per continuarla.", streak_status_risk: "Gioca una partita oggi per non perderla.",
+    streak_status_zero: "Gioca una partita per iniziare una serie.", streak_next: "A {n} giorni: +{s} semi", streak_goals_title: "Premi della serie", streak_best: "La tua serie migliore: {n}",
+    streak_goal_toast: "Serie di {n} giorni! +{s} semi", freeze_title: "Congelamento della serie",
+    freeze_desc: "Se salti un giorno, si usa da solo e la tua serie continua. Puoi averne fino a {max}. Ne hai {n}.", freeze_full: "Hai già il massimo di congelamenti",
+    freeze_buy: "Compra un congelamento", freeze_used_one: "Un congelamento ha salvato la tua serie di {n} giorni", freeze_used_many: "{c} congelamenti hanno salvato la tua serie di {n} giorni",
+    lg_title: "La lega della settimana", lg_div0: "Lega di bronzo", lg_div1: "Lega d'argento", lg_div2: "Lega d'oro", lg_div3: "Lega di diamante", lg_div4: "Lega anguria",
+    lg_explain: "Guadagna XP giocando a qualsiasi modalità. I primi 5 salgono e gli ultimi 5 scendono. Dal 1º al 3º si vincono semi: 60, 35 e 20.", lg_ends: "Finisce tra {t}",
+    lg_banner_join: "Gioca una partita per entrare nella lega della settimana", lg_banner_sub: "{xp} XP questa settimana · finisce tra {t}",
+    lg_no_group: "Gioca una partita per entrare nella lega della settimana.", lg_inactive: "La lega non è ancora disponibile. Riprova tra un po'.", lg_up: "Salgono", lg_down: "Scendono",
+    lg_you: "(tu)", lg_xp: "{n} XP", lg_friends: "I tuoi amici oggi", lg_friends_login: "Accedi con Google per vedere cosa fanno i tuoi amici.",
+    lg_friends_none: "Non hai ancora amici. Aggiungili da Il mio frutto → Amici.", lg_friends_idle: "non ha ancora giocato", lg_friends_daily: "Sfida: {n} pt",
+    lg_close_up: "Sei salito in {liga}!", lg_close_down: "Sei sceso in {liga}", lg_close_same: "Resti in {liga}", lg_close_pos: "La settimana scorsa: {p}º posto su {n}.",
+    lg_close_prize: "+{s} semi", lg_close_ok: "Andiamo!", lg_need_name: "Scrivi il tuo nome nella schermata iniziale per entrare nella lega", clear_categories_btn: "Cancella tutto",
+    random_categories_note: "Le categorie si estraggono a ogni round, quindi nessuno sa quali arrivano.", random_category_chip: "A caso", mystery_category_label: "Sorpresa",
+    new_cat_placeholder: "Oppure scrivi una categoria tua", add_btn: "Aggiungi", duration_label: "Tempo per round", duration_30: "30 secondi", duration_45: "45 secondi",
+    duration_60: "60 secondi", duration_90: "90 secondi", rounds_label: "Numero di round", rounds_1: "1 round", rounds_3: "3 round", rounds_5: "5 round", rounds_7: "7 round",
+    rounds_10: "10 round", rounds_unlimited: "Senza limite", letters_label: "Lettere in gioco (togli quelle che non vuoi)", letters_classic_btn: "Classiche", letters_all_btn: "Tutte",
+    letters_none_btn: "Nessuna", join_config_note: "Chi ha creato la stanza ha già scelto categorie, tempo per round e lettere: giocherai con queste impostazioni.",
+    play_btn_create: "Crea la stanza e gioca", play_btn_join: "Entra e gioca", play_btn_random: "Trova una partita e gioca", waiting_room_code_label: "Codice della stanza",
+    waiting_subtitle: "Condividi questo codice per far entrare gli altri.", players_heading: "Giocatori", start_game_btn: "Inizia la partita",
+    waiting_note_host: "Quando ci sono tutti, tocca Inizia.", waiting_note_guest: "Aspettiamo che {name} inizi la partita...", leave_room_btn: "Esci dalla stanza",
+    letra_label: "Lettera del round", basta_btn: "Stop!", review_heading: "Controlla le risposte",
+    review_lead: "Prenditi il tuo tempo: contesta qualsiasi risposta che ti sembri non valida. L'autore può accettare la contestazione (vale 0); altrimenti decide un giudice IA. I punti si calcolano quando tutti toccano “Fatto, ho controllato”. Attenzione: se il giudice dà ragione all'autore, chi l'ha contestata perde 5 punti.",
+    review_ready_btn: "Fatto, ho controllato", review_ready_waiting: "Fatto ✓ — aspettiamo gli altri", review_finalize_btn: "Calcola i punti ora", ready_count: "{ready} su {total} pronti",
+    calculating_score_in: "Calcolo dei punti tra {left} s...", calculating_score: "Calcolo dei punti...", judging_text: "Il giudice sta esaminando le parole contestate...",
+    objected_btn: "Contestata", object_btn: "Contesta", accepted_zero: "Accettata · vale 0", in_dispute: "Contestata ({count})", accept_objection_btn: "La accetto", no_answer: "nessuna risposta",
+    you_suffix: " (tu)", host_suffix: " · host", the_host_fallback: "l'host", results_title: "Risultati del round {round}", letter_word: "Lettera", points_won_word: "Punti guadagnati",
+    includes_penalty: " (include {penalty} per una contestazione sbagliata)", score_key_0: "vuota o non valida", score_key_5: "l'ha scritta anche qualcun altro",
+    score_key_10: "nessun altro l'ha scritta", score_key_20: "sei l'unico che l'ha completata", score_label_0: "vuota", score_label_5: "ripetuta", score_label_10: "unica",
+    score_label_20: "solo tu", you_accepted_objection: "Hai accettato la contestazione", everyone_objected: "Tutti gli altri l'hanno contestata", doesnt_start_with: "Non inizia con {letter}",
+    answer_too_short: "È solo la lettera, non vale come parola", answer_repeated_cat: "L'hai già usata in un'altra categoria in questo round", answer_repeated_word: "Hai già usato questa parola",
+    judge_valid: "Valida", judge_invalid: "Non valida", judge_no_response: " (il giudice non ha risposto, è stata accettata d'ufficio)", your_objections_heading: "Le tue contestazioni",
+    you_objected_to: "Hai contestato {name} su “{cat}”", outcome_author_accepted: "L'autore l'ha accettata: non è valsa", outcome_majority_invalidated: "Tutti l'hanno invalidata: non è valsa",
+    outcome_judge_disagreed: "Il giudice non ti ha dato ragione: la parola vale e hai perso 5 punti", outcome_judge_agreed: "Il giudice ti ha dato ragione: la parola non è valsa",
+    ranking_heading: "Classifica della stanza", waiting_host_next_round: "Aspettiamo che {name} inizi il prossimo round...",
+    waiting_host_final: "Aspettiamo che {name} mostri il risultato finale...", lobby_btn: "Torna all'inizio", play_another_round_btn: "Gioca un altro round",
+    view_final_result_btn: "Vedi il risultato finale", final_heading: "Fine della partita!", play_again_btn: "Gioca di nuovo", rematch_btn: "Rivincita",
+    waiting_host_rematch: "Aspettiamo che {name} inizi una rivincita...", won_summary: "<strong>{name}</strong> ha vinto con {score} punti, dopo {round} {roundWord}.",
+    round_word_singular: "round", round_word_plural: "round", searching_text: "Cerchiamo un avversario a caso...", searching_none_found: "Non abbiamo ancora trovato nessuno.",
+    keep_searching_btn: "Continua a cercare", cancel_search_btn: "Annulla la ricerca", round_label: "Round {round} · Stanza {room}", round_label_of: "Round {round} di {total} · Stanza {room}",
+    remove_category_aria: "Togli {cat}", alert_room_not_found: "Non abbiamo trovato una stanza con quel codice. Controlla che sia scritto bene.",
+    alert_room_full: "Questa stanza è già piena (max {max} giocatori).", alert_opponent_disconnected: "L'avversario si è disconnesso prima di iniziare. Prova a cercare di nuovo.",
+    opponent_generic: "Avversario", tab_streak: "Contro il tempo",
+    streak_note: "Giochi da solo contro un orologio di 2 minuti. A ogni round completa quello che puoi e tocca Stop!: ogni parola valida dà punti e passi alla lettera successiva, anche se ci sono errori o caselle vuote. Quando finisce il tempo, la partita finisce. Fai più punti possibile!",
+    play_btn_streak: "Gioca a Contro il tempo", streak_round_label: "Contro il tempo · Round {n}", streak_round_short: "Round {n}", streak_result_title: "Tempo scaduto!",
+    streak_result_rounds: "Round giocati: {n}", streak_result_score: "Punteggio: {score}", streak_new_record: "Nuovo record personale!",
+    streak_current_record: "Il tuo record: {score} pt ({rounds} round)", streak_retry_btn: "Gioca di nuovo", streak_top_scores_heading: "Le tue partite migliori",
+    view_stats_btn: "Vedi le mie statistiche", stats_heading: "Le tue statistiche", stats_lead: "Salvate su questo dispositivo, non le vede nessun altro.", stats_games: "Partite giocate",
+    stats_rounds: "Round giocati", stats_top_letter: "Lettera più frequente", stats_streak_best: "Miglior punteggio a Contro il tempo",
+    stats_streak_top_heading: "Migliori partite a Contro il tempo", stats_no_streaks: "Non hai ancora giocato a Contro il tempo.",
+    wildcard_note: "Categoria con punti doppi in questo round: {cat}", share_result_btn: "Condividi il risultato",
+    share_streak_subtitle: "{rounds} round giocati a Contro il tempo di tutti.frutti",
+    share_streak_text: "Ho fatto {score} punti in {rounds} round a Contro il tempo di tutti.frutti! Gioca anche tu:", share_final_subtitle: "punti in una partita di tutti.frutti",
+    share_final_won_subtitle: "Ho vinto una partita di tutti.frutti!", share_final_text: "Ho fatto {score} punti in una partita di tutti.frutti. Gioca anche tu:",
+    share_final_won_text: "Ho vinto una partita di tutti.frutti con {score} punti! Gioca anche tu:", streak_round_toast: "{valid} su {total} valide", avatar_label: "Il tuo frutto",
+    install_app_btn: "Installa l'app", apps_label: "Anche sul telefono",
+    alert_connection_problem: "Non siamo riusciti a collegarti alla stanza. Ricarica la pagina (F5) e riprova. Se hai un blocco degli annunci, prova a disattivarlo per questo sito.",
+    twists_label: "Varianti (facoltative)", twist_hard_title: "Lettere difficili", twist_hard_desc: "Entrano in gioco K, Ñ, Q, W, X, Y e Z. Se ne esce una, quel round vale doppio.",
+    twist_flash_title: "Round lampo", twist_flash_desc: "Ogni tanto tocca un round di soli 20 secondi.", twist_vote_title: "Categoria doppia votata",
+    twist_vote_desc: "Prima di ogni round votate quale categoria vale doppio.", twist_banned_title: "Lettera vietata",
+    twist_banned_desc: "A ogni round, oltre alla lettera, ricevete una lettera che non può comparire in nessuna parola.", banned_letter_note: "Niente {x} in nessuna parola",
+    hard_letter_note: "Lettera difficile: questo round vale doppio", flash_round_note: "Round lampo: {s} secondi", hard_letter_summary: "lettera difficile, punti ×2",
+    vote_heading: "Quale categoria vale doppio in questo round?", vote_lead: "Vota veloce: la più votata vale doppio.", vote_count_one: "1 voto", vote_count_many: "{n} voti",
+    vote_status: "Hanno votato {n} su {total}", mascot_win: ["Sei una macchina!", "Che partita!", "Così si fa.", "Campione della frutta!"],
+    mascot_lose: ["La prossima è tua.", "Uh, per poco.", "Non è la tua giornata... rivincita?", "Mi hai messo tristezza."],
+    mascot_judge_reject: ["Ma no, quella non vale!", "Il giudice non l'ha fatta passare.", "Ma esiste quella parola? Il giudice dice di no.", "Mi arrabbio per te."],
+    mascot_round_good: ["Che round!", "Nessuno ti ferma.", "Questo sì che è giocare!"], mascot_round_ok: ["Bene.", "Al prossimo.", "Puoi fare di meglio!"],
+    mascot_thinking: ["Mmm, fammi pensare...", "Controllo il dizionario...", "Questa è difficile..."],
+    mascot_waiting_alone: ["Dove sono gli altri? Mi sto addormentando...", "Condividi il codice così iniziamo.", "Zzz... svegliami quando arrivano."],
+    mascot_waiting_ready: ["Ci siamo tutti! Quando vuoi.", "Che squadra!", "Io sono pronto, e tu?"],
+    mascot_searching: ["Cerco qualcuno che voglia giocare...", "Ci siamo quasi...", "C'è nessuno?"], mascot_streak_over: ["Tempo scaduto!", "L'orologio non perdona.", "Un'altra e lo superi?"],
+    mascot_daily_perfect: ["Tutte giuste! Sei un fenomeno.", "Perfetto. A domani."], mascot_daily_ok: ["Non male per oggi.", "Domani c'è la rivincita."], daily_banner_title: "Sfida del giorno",
+    daily_banner_play: "La stessa lettera per tutti · una sola possibilità", daily_banner_done: "Oggi hai già giocato: {score} pt · vedi la classifica",
+    daily_need_name: "Scrivi il tuo nome per giocare la sfida del giorno.", daily_round_label: "Sfida del giorno · {date}", daily_result_title: "Sfida del giorno",
+    daily_result_summary: "{valid} su {total} valide · {score} pt", daily_time_bonus: "Include {bonus} punti bonus per i secondi avanzati.", daily_come_back: "Domani esce una nuova lettera.",
+    daily_prize_info: "I primi 3 del giorno vincono semi: 100, 60 e 40.", daily_prize_toast: "Sei arrivato #{place} nella sfida del {date}! +{n} semi", daily_board_heading: "Classifica di oggi",
+    daily_board_empty: "Nessuno ha ancora finito la sfida di oggi.", daily_unfinished: "Hai iniziato la sfida di oggi ma non l'hai finita. Domani ce n'è una nuova.",
+    share_daily_subtitle: "{valid}/{total} valide nella sfida del giorno del {date}", share_daily_text: "☀️ Sfida del giorno di tutti.frutti ({date}): {score} pt\n{grid}\nE tu quanti ne fai?",
+    weekly_board_heading: "Classifica settimanale di Contro il tempo", weekly_board_empty: "Nessuno ha ancora giocato a Contro il tempo questa settimana.",
+    board_loading: "Caricamento della classifica...", board_error: "Impossibile caricare la classifica.", board_outside_top: "Non sei ancora nella top {limit}. Il tuo punteggio:",
+    word_of_round: "Parola del round", series_label: "Serie", stats_day_streak: "Giorni di fila", stats_wins: "Vittorie online", achievements_heading: "Obiettivi",
+    achievement_unlocked: "Obiettivo sbloccato!", ach_first_game_t: "Prima partita", ach_first_game_d: "Hai giocato la tua prima partita.", ach_first_win_t: "Prima vittoria",
+    ach_first_win_d: "Hai vinto una partita online.", ach_ten_wins_t: "Inarrestabile", ach_ten_wins_d: "Hai vinto 10 partite online.", ach_unique_10_t: "Originale",
+    ach_unique_10_d: "Hai scritto 10 parole che nessun altro ha messo.", ach_unique_50_t: "Dizionario ambulante", ach_unique_50_d: "Hai scritto 50 parole che nessun altro ha messo.",
+    ach_beat_judge_t: "Più forte del giudice", ach_beat_judge_d: "Qualcuno ha contestato la tua parola e il giudice ti ha dato ragione.", ach_days_3_t: "In serie",
+    ach_days_3_d: "Hai giocato 3 giorni di fila.", ach_days_7_t: "Appassionato", ach_days_7_d: "Hai giocato 7 giorni di fila.", ach_streak_5_t: "Contro il tempo",
+    ach_streak_5_d: "Hai giocato 5 round in una sola partita a Contro il tempo.", ach_daily_1_t: "Mattiniero", ach_daily_1_d: "Hai finito la tua prima sfida del giorno.",
+    ach_daily_7_t: "Fedele alla sfida", ach_daily_7_d: "Hai finito 7 sfide del giorno.",
+  },
 };
+
+// En alemán, francés e italiano, si falta un texto cae al inglés y no al español. Igual que en la app.
+var LANG_SIN_ES = ["de", "fr", "it"];
+function dosPuntos() { return state.lang === "fr" ? "\u00a0:" : ":"; }
+function ptsTxt() { return state.lang === "de" ? "Pkt." : state.lang === "it" ? "pt" : "pts"; }
 
 function t(key, vars) {
   const table = I18N[state.lang] || I18N.es;
-  let str = table[key] != null ? table[key] : (I18N.es[key] != null ? I18N.es[key] : key);
+  let str = table[key] != null ? table[key] : (LANG_SIN_ES.includes(state.lang) && I18N.en[key] != null ? I18N.en[key] : (I18N.es[key] != null ? I18N.es[key] : key));
   if (vars) {
     // El reemplazo va en una función (no un string) para que un nombre o
     // respuesta de jugador con un "$" adentro (p. ej. "$&") no dispare los
@@ -4598,9 +5319,9 @@ function t(key, vars) {
 }
 
 function applyStaticTranslations() {
-  // El logo lleva a la home del mismo idioma (/, /en/ o /pt/).
+  // El logo lleva a la home del mismo idioma (/, /en/, /pt/, /de/, /fr/ o /it/).
   const homeLink = document.querySelector(".wordmark-link");
-  if (homeLink) homeLink.setAttribute("href", { en: "/en/", pt: "/pt/" }[state.lang] || "/");
+  if (homeLink) homeLink.setAttribute("href", { en: "/en/", pt: "/pt/", de: "/de/", fr: "/fr/", it: "/it/" }[state.lang] || "/");
   document.documentElement.lang = state.lang;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
@@ -4609,7 +5330,7 @@ function applyStaticTranslations() {
 }
 
 function setLanguage(lang) {
-  state.lang = (lang === "en" || lang === "pt") ? lang : "es";
+  state.lang = ["en", "pt", "de", "fr", "it"].includes(lang) ? lang : "es";
   try { localStorage.setItem("tuttifruti_lang", state.lang); } catch (e) { /* storage unavailable */ }
   applyStaticTranslations();
   document.querySelectorAll(".lang-option").forEach(btn => {
@@ -4851,7 +5572,7 @@ function renderStatsPanel() {
       row.innerHTML = `
         <span class="rank-pos">${i + 1}</span>
         <span class="rank-name">${t("streak_result_rounds", { n: run.rounds })}</span>
-        <span class="rank-score">${run.score} pts</span>
+        <span class="rank-score">${run.score} ${ptsTxt()}</span>
       `;
       list.appendChild(row);
     });
@@ -5184,7 +5905,7 @@ function shareRoomLink() {
     btn.classList.add("copied");
     setTimeout(() => { btn.textContent = t("share_btn"); btn.classList.remove("copied"); }, 1500);
   };
-  const shareTexts = { es: "Unite a mi sala de tutti.frutti", en: "Join my tutti.frutti room", pt: "Entre na minha sala de tutti.frutti" };
+  const shareTexts = { es: "Unite a mi sala de tutti.frutti", en: "Join my tutti.frutti room", pt: "Entre na minha sala de tutti.frutti", de: "Komm in meinen tutti.frutti-Raum", fr: "Rejoins mon salon tutti.frutti", it: "Entra nella mia stanza di tutti.frutti" };
   const shareData = { title: "tutti.frutti", text: shareTexts[state.lang] || shareTexts.es, url: link };
 
   if (isMobileDevice() && navigator.share) {
@@ -6516,6 +7237,9 @@ const FUNCTION_WORDS = {
   es: "el la los las lo un una unos unas al del de en y e o u a con por para sin que se su sus mi tu yo le les nos ya ni no es son muy pero como este esta ese esa eso esto él ella",
   en: "the a an of and or to in on at by for with from it is as my your his her its our this that",
   pt: "o a os as um uma uns umas de do da dos das em no na nos nas e ou com por para que se meu minha seu sua",
+  de: "der die das den dem des ein eine einer eines einem einen und oder zu im am an in von mit auf ist es",
+  fr: "le la les l un une des du de d et ou au aux en a à avec pour par sur ce cet cette mon ma mes ton ta son sa",
+  it: "il lo la i gli le l un uno una di del della dello dei delle e o a da in con su per che mio mia",
 };
 const functionWordSets = {};
 function isFunctionWordAnswer(raw) {
@@ -7027,7 +7751,7 @@ function renderOnlineResults(data) {
   const total = categories.reduce((sum, c) => sum + (myScores[c] || 0), 0) + myPenalty;
 
   document.getElementById("resultsTitle").textContent = t("results_title", { round });
-  let summaryHtml = `${t("letter_word")}: <strong>${escapeHtml(data.letter)}</strong>${data.hardLetter ? ` (${t("hard_letter_summary")})` : ""} · ${t("points_won_word")}: <strong id="roundTotalCount">${total}</strong>`;
+  let summaryHtml = `${t("letter_word")}${dosPuntos()} <strong>${escapeHtml(data.letter)}</strong>${data.hardLetter ? ` (${t("hard_letter_summary")})` : ""} · ${t("points_won_word")}: <strong id="roundTotalCount">${total}</strong>`;
   if (myPenalty) summaryHtml += ` <span class="text-negative">${t("includes_penalty", { penalty: myPenalty })}</span>`;
   document.getElementById("resultsSummary").innerHTML = summaryHtml;
   animateCount(document.getElementById("roundTotalCount"), 0, total);
@@ -7088,7 +7812,7 @@ function renderOnlineResults(data) {
         extra = `<div style="font-size:11px; color:var(--text-support);">${t("joker_result_note", { pts: JOKER_POINTS })}</div>`;
       } else if (typeof info.valida === "boolean") {
         const colorClass = info.valida ? "text-positive" : "text-negative";
-        extra = `<div class="${colorClass}" style="font-size:11px;">${state.lang === "en" ? "Judge" : "Juez"}: ${info.valida ? t("judge_valid") : t("judge_invalid")}${info.motivo ? " — " + escapeHtml(info.motivo) : ""}${info.sinRespuesta ? t("judge_no_response") : ""}</div>`;
+        extra = `<div class="${colorClass}" style="font-size:11px;">${{ en: "Judge", pt: "Juiz", de: "Schiedsrichter", fr: "Juge", it: "Giudice" }[state.lang] || "Juez"}${state.lang === "fr" ? "\u00a0" : ""}: ${info.valida ? t("judge_valid") : t("judge_invalid")}${info.motivo ? " — " + escapeHtml(info.motivo) : ""}${info.sinRespuesta ? t("judge_no_response") : ""}</div>`;
       }
     }
     const row = document.createElement("div");
@@ -7119,10 +7843,10 @@ function renderOnlineResults(data) {
     row.innerHTML = `
       <span class="rank-pos">${i + 1}</span>
       <span class="rank-name">${playerDotHtml(p.pid, players)}${escapeHtml(p.name)}</span>
-      <span class="rank-score">${p.score} pts</span>
+      <span class="rank-score">${p.score} ${ptsTxt()}</span>
     `;
     rankList.appendChild(row);
-    animateCount(row.querySelector(".rank-score"), Math.max(0, p.score - roundGain(p.pid)), p.score, " pts", 1100);
+    animateCount(row.querySelector(".rank-score"), Math.max(0, p.score - roundGain(p.pid)), p.score, " " + ptsTxt(), 1100);
   });
 
   renderResultsFooter(data);
@@ -7191,7 +7915,7 @@ function renderOnlineFinal(data) {
     row.innerHTML = `
       <span class="rank-pos">${i + 1}</span>
       <span class="rank-name">${playerDotHtml(p.pid, players)}${escapeHtml(p.name)}${i === 0 ? inlineIcon("trophy") : ""}</span>
-      <span class="rank-score">${p.score} pts</span>
+      <span class="rank-score">${p.score} ${ptsTxt()}</span>
     `;
     list.appendChild(row);
   });
@@ -7846,7 +8570,7 @@ function showStreakRoundToast(points, valid, total, full = false) {
   const el = document.createElement("div");
   el.className = "toast";
   el.innerHTML = `<span class="toast-icon">${mascotSvg(valid === total ? "happy" : (valid ? "neutral" : "sad"), getMyAvatar(), myEquipped())}</span>` +
-    `<span><strong>+${points} pts</strong>${full ? ` · ${escapeHtml(t("full_round_label", { n: FULL_ROUND_BONUS }))}` : ""}<br>${escapeHtml(t("streak_round_toast", { valid, total }))}</span>`;
+    `<span><strong>+${points} ${ptsTxt()}</strong>${full ? ` · ${escapeHtml(t("full_round_label", { n: FULL_ROUND_BONUS }))}` : ""}<br>${escapeHtml(t("streak_round_toast", { valid, total }))}</span>`;
   stack.appendChild(el);
   setTimeout(() => el.classList.add("out"), 2200);
   setTimeout(() => el.remove(), 2700);
@@ -7929,7 +8653,7 @@ function renderStreakResult(results) {
         <div class="rank-row${isThisRun ? " me" : ""}">
           <span class="rank-pos">${i + 1}</span>
           <span class="rank-name">${t("streak_result_rounds", { n: run.rounds })}</span>
-          <span class="rank-score">${run.score} pts</span>
+          <span class="rank-score">${run.score} ${ptsTxt()}</span>
         </div>
       `;
     });
@@ -8040,7 +8764,7 @@ function weekKey() {
 
 function formatDayLabel(key) {
   const [, m, d] = key.split("-");
-  return state.lang === "en" ? `${m}/${d}` : `${d}/${m}`;
+  return state.lang === "en" ? `${m}/${d}` : state.lang === "de" ? `${d}.${m}.` : `${d}/${m}`;
 }
 
 function getProgress() {
@@ -8942,7 +9666,7 @@ function leaderboardRowHtml(pos, row, isMe) {
   return `<div class="rank-row${isMe ? " me" : ""}">
     <span class="rank-pos">${pos}</span>
     <span class="rank-name"><span class="player-avatar">${fruitSvg(avatarOf(row))}</span>${escapeHtml(row.name)}</span>
-    <span class="rank-score">${Number(row.score) || 0} pts</span>
+    <span class="rank-score">${Number(row.score) || 0} ${ptsTxt()}</span>
   </div>`;
 }
 
@@ -9547,7 +10271,7 @@ const ADV_BONUS_SECONDS = 8;
 const ADV_MEMORY_SECONDS = 6;
 const ADV_BANNED_CANDIDATES = ["O", "R", "S", "L", "I", "U", "T", "C"];
 // Letras con las que suelen terminar las palabras en cada idioma (regla "termina").
-const ADV_END_LETTERS = { es: ["A", "O", "E", "S", "R", "N", "L"], en: ["E", "S", "T", "Y", "R", "D", "N"], pt: ["A", "O", "E", "S", "R", "M"] };
+const ADV_END_LETTERS = { es: ["A", "O", "E", "S", "R", "N", "L"], en: ["E", "S", "T", "Y", "R", "D", "N"], pt: ["A", "O", "E", "S", "R", "M"], de: ["E", "N", "R", "T", "S", "L", "G"], fr: ["E", "S", "T", "R", "L", "N", "U"], it: ["A", "O", "E", "I", "N", "R", "L"] };
 const ADV_TOTAL = ADV_WORLDS.length * ADV_PER_WORLD;
 // Lo que muestra la medalla de la letra en los jefes (cada categoría tiene la suya).
 const ADV_MIXED_SYMBOL = "★";
@@ -9806,7 +10530,7 @@ function advWorldHtml(d, w) {
   if (!advUnlocked(d, first)) {
     let note;
     if (W.season && !advSeasonOpen(W)) {
-      const fecha = new Date(W.season + "T12:00:00").toLocaleDateString(state.lang === "en" ? "en-US" : state.lang === "pt" ? "pt-BR" : "es-AR", { day: "numeric", month: "long" });
+      const fecha = new Date(W.season + "T12:00:00").toLocaleDateString(DAILY_LOCALES[state.lang] || "es-AR", { day: "numeric", month: "long" });
       note = t("adv_season_soon", { date: fecha });
     } else if (W.season) note = t("adv_world_locked", { name: advWorldName(ADV_WORLDS[0]) });
     else note = t("adv_world_locked", { name: advWorldName(ADV_WORLDS[w - 1]) });
@@ -9878,7 +10602,7 @@ function openAdventureLevel(n) {
   document.getElementById("advFactCats").textContent = L.categories.length;
   document.getElementById("advFactTime").textContent = L.time + " s";
   document.getElementById("advFactLetters").textContent = t(L.lettersLabel);
-  document.getElementById("advFactBest").textContent = d.best[n] ? d.best[n] + " pts" : "—";
+  document.getElementById("advFactBest").textContent = d.best[n] ? d.best[n] + " " + ptsTxt() : "—";
   document.getElementById("advLevelTiers").innerHTML = [
     [1, t("adv_tier_points", { pts: L.target })],
     [2, t("adv_tier_points", { pts: L.target2 })],
@@ -10259,7 +10983,7 @@ function renderAdventureResult(r) {
   document.getElementById("advResultScore").innerHTML = `<div class="adv-score">
     <div class="adv-score-row"><span>${escapeHtml(t("adv_row_words", { valid: r.valid, total: r.results.length }))}</span><b>+${r.words}</b></div>
     ${r.bonus ? `<div class="adv-score-row"><span>${escapeHtml(t("adv_row_bonus", { s: r.bonus }))}</span><b>+${r.bonus}</b></div>` : ""}
-    <div class="adv-score-row total"><span>${escapeHtml(t("adv_row_total"))}</span><b>${r.score} pts</b></div>
+    <div class="adv-score-row total"><span>${escapeHtml(t("adv_row_total"))}</span><b>${r.score} ${ptsTxt()}</b></div>
     <div class="adv-bar"><i style="width:0%"></i>
       <span class="mark" style="left:${pct(L.target)}%">${advStar(true)}<span>${L.target}</span></span>
       <span class="mark" style="left:${pct(L.target2)}%">${advStar(true)}<span>${L.target2}</span></span>
@@ -10543,7 +11267,7 @@ const HOWTO_TEXTS = {
   "adventure": [
    "Cómo se juega la Aventura",
    [
-    "Son 102 niveles en 17 mundos. Cada nivel tiene su letra, sus categorías y su tiempo.",
+    "Son 250 niveles en 25 mundos. Cada nivel tiene su letra, sus categorías y su tiempo.",
     "Llegá a la <strong>meta de puntos</strong> para pasarlo. Según cuántos hagas, ganás hasta 3 estrellas.",
     "Si no llegás a la meta, perdés una vida. Las vidas se recargan solas con el tiempo.",
     "Al final de cada mundo te espera un <strong>jefe</strong> con una regla especial. En los últimos mundos aparecen reglas especiales: categorías ocultas, palabras cortas, letra prohibida, memoria y reloj por categoría."
@@ -10640,7 +11364,7 @@ const HOWTO_TEXTS = {
   "adventure": [
    "How Adventure works",
    [
-    "There are 102 levels in 17 worlds. Each level has its own letter, categories and time.",
+    "There are 250 levels in 25 worlds. Each level has its own letter, categories and time.",
     "Reach the <strong>points goal</strong> to pass it. Depending on your score, you earn up to 3 stars.",
     "If you miss the goal, you lose a life. Lives refill on their own over time.",
     "At the end of each world there's a <strong>boss</strong> with a special rule. In the last worlds special rules show up: hidden categories, short words, a banned letter, memory and a clock per category."
@@ -10737,7 +11461,7 @@ const HOWTO_TEXTS = {
   "adventure": [
    "Como funciona a Aventura",
    [
-    "São 102 níveis em 17 mundos. Cada nível tem sua letra, suas categorias e seu tempo.",
+    "São 250 níveis em 25 mundos. Cada nível tem sua letra, suas categorias e seu tempo.",
     "Alcance a <strong>meta de pontos</strong> para passar. Dependendo de quanto fizer, ganha até 3 estrelas.",
     "Se não alcançar a meta, perde uma vida. As vidas recarregam sozinhas com o tempo.",
     "No fim de cada mundo há um <strong>chefe</strong> com uma regra especial. Nos últimos mundos aparecem regras especiais: categorias ocultas, palavras curtas, letra proibida, memória e relógio por categoria."
@@ -10792,7 +11516,282 @@ const HOWTO_TEXTS = {
     "Se terminar antes, toque em <strong>Próxima</strong> e ganhe tempo."
    ]
   ]
- }
+ },
+  de: {
+    online: [
+      "So wird in einem Raum gespielt",
+      [
+        "Ein Buchstabe wird gezogen und alle füllen die Kategorien mit Wörtern, die mit diesem Buchstaben beginnen.",
+        "Wenn du fertig bist, tipp auf <strong>Stopp!</strong> und die Runde endet für alle. Wenn niemand drückt, endet sie, wenn die Zeit um ist.",
+        "Danach prüft ihr die Antworten. Sieht ein Wort falsch aus, ficht es an: Der KI-Schiedsrichter entscheidet (oder die Mehrheit, wenn der Raum ihn ausgeschaltet hat).",
+        "Punkte: <strong>10</strong>, wenn niemand sonst es hat, <strong>5</strong>, wenn es doppelt ist, und <strong>20</strong>, wenn nur du die Kategorie ausgefüllt hast."
+      ]
+    ],
+    random: [
+      "So funktionieren Zufallsspiele",
+      [
+        "Wir suchen einen Gegner, der auf ein Spiel wartet. Taucht in ein paar Sekunden niemand auf, spielst du gegen <strong>Frutibot</strong>.",
+        "Ein Buchstabe wird gezogen: Füll jede Kategorie mit einem Wort, das mit ihm beginnt.",
+        "Wer zuerst fertig ist, tippt auf <strong>Stopp!</strong> und die Runde endet für beide.",
+        "Ihr prüft die Antworten, könnt zweifelhafte anfechten, und wer mehr Punkte holt, gewinnt."
+      ]
+    ],
+    streak: [
+      "So funktioniert das Zeitrennen",
+      [
+        "Du spielst allein und hast insgesamt <strong>2 Minuten</strong>.",
+        "Ein Buchstabe wird gezogen: Füll aus, was du kannst, und tipp auf <strong>Stopp!</strong>",
+        "Jedes gültige Wort bringt <strong>10 Punkte</strong> (20 in der Doppelkategorie), dazu <strong>20 extra</strong>, wenn alle zählen. Dann geht es direkt mit einem neuen Buchstaben weiter. Eine leere Runde kostet 5 Sekunden.",
+        "Füllst du die ganze Runde aus, bekommst du <strong>+5 Sekunden</strong> (+10, wenn alle zählen), und reihst du Runden aneinander, in denen alles zählt, vervielfachen sich deine Punkte: <strong>Combo ×2, ×3</strong>. Ab und zu kommt eine Überraschungsrunde: Blitzrunde, goldener Buchstabe oder nur eine Kategorie.",
+        "Ist die Uhr abgelaufen, endet das Spiel. Hol so viele Punkte wie möglich!"
+      ]
+    ],
+    daily: [
+      "So funktioniert die Tagesherausforderung",
+      [
+        "Alle Spieler bekommen dieselbe Herausforderung: dieselben Buchstaben und dieselben Kategorien.",
+        "Jeder Wochentag hat seinen eigenen Modus, und du hast nur <strong>einen Versuch</strong> pro Tag.",
+        "Jedes gültige Wort bringt 10 Punkte und die markierte Kategorie zählt doppelt. Wenn alle zählen, gibt es 20 extra und dazu die übrigen Sekunden.",
+        "Die Top 3 des Tages gewinnen Samen: 100, 60 und 40."
+      ]
+    ],
+    adventure: [
+      "So funktioniert das Abenteuer",
+      [
+        "Es gibt 250 Level in 25 Welten. Jedes Level hat seinen eigenen Buchstaben, seine Kategorien und seine Zeit.",
+        "Erreiche das <strong>Punktziel</strong>, um es zu schaffen. Je nach Punkten bekommst du bis zu 3 Sterne.",
+        "Verfehlst du das Ziel, verlierst du ein Leben. Die Leben füllen sich mit der Zeit von selbst auf.",
+        "Am Ende jeder Welt wartet ein <strong>Boss</strong> mit einer Spezialregel. In den letzten Welten kommen Spezialregeln dazu: verdeckte Kategorien, kurze Wörter, ein verbotener Buchstabe, Gedächtnis und eine Uhr pro Kategorie."
+      ]
+    ],
+    duel: [
+      "So läuft ein Duell",
+      [
+        "Es ist eine einzige Runde mit <strong>60 Sekunden</strong>: ein Buchstabe und 6 Kategorien, eine davon zählt doppelt.",
+        "Füll aus, was du kannst, und tipp auf <strong>Stopp!</strong> Wenn alle zählen, bringen übrige Sekunden Extrapunkte.",
+        "Dann schick den Link an wen du willst: Er spielt genau dieselbe Runde, wann er kann.",
+        "Unter <strong>Meine Duelle</strong> siehst du, wer gespielt hat und wer mehr Punkte hat."
+      ]
+    ],
+    rule_reveal: [
+      "Neue Regel: verdeckte Kategorien",
+      [
+        "Du siehst immer nur eine Kategorie; die anderen sind verdeckt.",
+        "Füll sie mit einem Wort, das mit dem Buchstaben beginnt, und tipp auf <strong>Weiter</strong>, oder tipp auf <strong>Überspringen</strong>.",
+        "Die erledigten sind gesperrt: kein Zurück."
+      ]
+    ],
+    rule_short: [
+      "Neue Regel: kurze Wörter",
+      ["Jedes Wort darf <strong>höchstens 6 Buchstaben</strong> haben.", "Sind es mehr, wird das Feld rot und das Wort zählt nicht.", "Denk an einfache Wörter: «Lima», «Peru», «Eule»."]
+    ],
+    rule_banned: [
+      "Neue Regel: verbotener Buchstabe",
+      [
+        "Beim Start bekommst du außer dem Buchstaben der Runde einen <strong>verbotenen Buchstaben</strong>.",
+        "Kein Wort darf ihn enthalten, egal an welcher Stelle.",
+        "Hat ein Wort ihn drin, wird das Feld rot und es zählt nicht."
+      ]
+    ],
+    rule_memory: [
+      "Neue Regel: Gedächtnis",
+      [
+        "Die Kategorien sind am Anfang nur <strong>6 Sekunden</strong> zu sehen.",
+        "Dann werden sie verdeckt: Du musst dir merken, was in welches Feld gehört.",
+        "Schau sie dir gut an, bevor du anfängst zu tippen."
+      ]
+    ],
+    rule_ticking: [
+      "Neue Regel: Tick-tack",
+      [
+        "Die Kategorien erscheinen <strong>nacheinander</strong> und jede hat ihre eigene Uhr.",
+        "Läuft eine ab, geht es von selbst weiter (was du geschrieben hast, bleibt, wenn es gültig ist).",
+        "Bist du früher fertig, tipp auf <strong>Weiter</strong> und spar Zeit."
+      ]
+    ],
+  },
+  fr: {
+    online: [
+      "Comment jouer dans un salon",
+      [
+        "Une lettre est tirée et tout le monde remplit les catégories avec des mots qui commencent par cette lettre.",
+        "Quand tu as fini, touche <strong>Stop !</strong> et la manche se termine pour tout le monde. Sinon, elle se termine quand le temps est écoulé.",
+        "Ensuite, vous vérifiez les réponses. Si un mot te paraît faux, conteste-le : le juge IA décide (ou la majorité, si le salon l'a désactivé).",
+        "Points : <strong>10</strong> si personne d'autre ne l'a mis, <strong>5</strong> s'il est en double et <strong>20</strong> si tu es le seul à avoir rempli la catégorie."
+      ]
+    ],
+    random: [
+      "Comment marchent les parties au hasard",
+      [
+        "On cherche un adversaire qui attend une partie. Si personne n'arrive en quelques secondes, tu joues contre <strong>Frutibot</strong>.",
+        "Une lettre est tirée : remplis chaque catégorie avec un mot qui commence par elle.",
+        "Le premier qui finit touche <strong>Stop !</strong> et la manche se termine pour les deux.",
+        "Vous vérifiez les réponses, vous pouvez contester celles qui sont douteuses, et celui qui fait le plus de points gagne."
+      ]
+    ],
+    streak: [
+      "Comment marche le Contre-la-montre",
+      [
+        "Tu joues seul et tu as <strong>2 minutes</strong> au total.",
+        "Une lettre est tirée : remplis ce que tu peux et touche <strong>Stop !</strong>",
+        "Chaque mot valide vaut <strong>10 points</strong> (20 dans la catégorie double), plus <strong>20 en bonus</strong> si tous comptent. Puis tu passes directement à une nouvelle lettre. Une manche vide te coûte 5 secondes.",
+        "Si tu remplis toute la manche, tu gagnes <strong>+5 secondes</strong> (+10 si tous comptent), et si tu enchaînes les manches où tout compte, tes points se multiplient : <strong>combo ×2, ×3</strong>. De temps en temps, une manche surprise arrive : éclair, lettre en or ou une seule catégorie.",
+        "Quand le chrono arrive à zéro, la partie se termine. Fais le plus de points possible !"
+      ]
+    ],
+    daily: [
+      "Comment marche le Défi du jour",
+      [
+        "Tous les joueurs ont le même défi : les mêmes lettres et les mêmes catégories.",
+        "Chaque jour de la semaine a son mode, et tu as <strong>une seule chance</strong> par jour.",
+        "Chaque mot valide vaut 10 points et la catégorie marquée compte double. Si tous comptent, tu gagnes 20 en bonus, plus les secondes restantes.",
+        "Les 3 premiers du jour gagnent des graines : 100, 60 et 40."
+      ]
+    ],
+    adventure: [
+      "Comment marche l'Aventure",
+      [
+        "Il y a 250 niveaux dans 25 mondes. Chaque niveau a sa lettre, ses catégories et son temps.",
+        "Atteins l'<strong>objectif de points</strong> pour le passer. Selon ton score, tu gagnes jusqu'à 3 étoiles.",
+        "Si tu n'atteins pas l'objectif, tu perds une vie. Les vies se rechargent toutes seules avec le temps.",
+        "À la fin de chaque monde t'attend un <strong>boss</strong> avec une règle spéciale. Dans les derniers mondes apparaissent des règles spéciales : catégories cachées, mots courts, lettre interdite, mémoire et chrono par catégorie."
+      ]
+    ],
+    duel: [
+      "Comment se joue un duel",
+      [
+        "C'est une seule manche de <strong>60 secondes</strong> : une lettre et 6 catégories, dont une compte double.",
+        "Remplis ce que tu peux et touche <strong>Stop !</strong> Si tous comptent, les secondes restantes ajoutent des points.",
+        "Ensuite, envoie le lien à qui tu veux : ils jouent exactement la même manche quand ils peuvent.",
+        "Dans <strong>Mes duels</strong>, tu vois qui a joué et qui a fait le plus de points."
+      ]
+    ],
+    rule_reveal: [
+      "Nouvelle règle : catégories cachées",
+      [
+        "Tu ne vois qu'une catégorie à la fois ; les autres sont cachées.",
+        "Remplis-la avec un mot qui commence par la lettre et touche <strong>Suivante</strong>, ou touche <strong>Passer</strong>.",
+        "Celles que tu as passées sont verrouillées : pas de retour en arrière."
+      ]
+    ],
+    rule_short: [
+      "Nouvelle règle : mots courts",
+      ["Chaque mot peut avoir <strong>6 lettres au maximum</strong>.", "Si tu dépasses, la case devient rouge et ce mot ne compte pas.", "Pense à des mots simples : « Lima », « Pérou », « Hibou »."]
+    ],
+    rule_banned: [
+      "Nouvelle règle : lettre interdite",
+      [
+        "Au début, tu reçois une <strong>lettre interdite</strong>, en plus de la lettre de la manche.",
+        "Aucun mot ne peut la contenir, nulle part.",
+        "Si un mot la contient, la case devient rouge et il ne compte pas."
+      ]
+    ],
+    rule_memory: [
+      "Nouvelle règle : mémoire",
+      [
+        "Les catégories ne s'affichent que <strong>6 secondes</strong> au début.",
+        "Ensuite elles se cachent : tu dois te souvenir de ce qui allait dans chaque case.",
+        "Regarde bien avant de commencer à écrire."
+      ]
+    ],
+    rule_ticking: [
+      "Nouvelle règle : tic-tac",
+      [
+        "Les catégories apparaissent <strong>une par une</strong> et chacune a son propre chrono.",
+        "Si le temps est écoulé, on passe à la suivante tout seul (si ce que tu as écrit est valide, ça reste).",
+        "Si tu finis avant, touche <strong>Suivante</strong> et gagne du temps."
+      ]
+    ],
+  },
+  it: {
+    online: [
+      "Come si gioca in una stanza",
+      [
+        "Esce una lettera e tutti completano le categorie con parole che iniziano con quella lettera.",
+        "Quando hai finito, tocca <strong>Stop!</strong> e il round finisce per tutti. Se nessuno lo fa, finisce quando scade il tempo.",
+        "Poi controllate le risposte. Se una parola ti sembra sbagliata, contestala: decide il giudice IA (o la maggioranza, se la stanza l'ha disattivato).",
+        "Punti: <strong>10</strong> se nessun altro l'ha scritta, <strong>5</strong> se è ripetuta e <strong>20</strong> se sei l'unico che ha completato la categoria."
+      ]
+    ],
+    random: [
+      "Come funzionano le partite a caso",
+      [
+        "Cerchiamo un avversario che sta aspettando una partita. Se non arriva nessuno in pochi secondi, giochi contro <strong>Frutibot</strong>.",
+        "Esce una lettera: completa ogni categoria con una parola che inizia con quella.",
+        "Il primo che finisce tocca <strong>Stop!</strong> e il round finisce per tutti e due.",
+        "Controllate le risposte, potete contestare quelle dubbie e vince chi fa più punti."
+      ]
+    ],
+    streak: [
+      "Come funziona Contro il tempo",
+      [
+        "Giochi da solo e hai <strong>2 minuti</strong> in totale.",
+        "Esce una lettera: completa quello che puoi e tocca <strong>Stop!</strong>",
+        "Ogni parola valida vale <strong>10 punti</strong> (20 nella categoria doppia), più <strong>20 extra</strong> se valgono tutte. Poi passi subito a una nuova lettera. Un round vuoto ti costa 5 secondi.",
+        "Se completi il round guadagni <strong>+5 secondi</strong> (+10 se valgono tutte), e se concateni round tutti validi i punti si moltiplicano: <strong>combo ×2, ×3</strong>. Ogni tanto arriva un round a sorpresa: lampo, lettera d'oro o una sola categoria.",
+        "Quando l'orologio arriva a zero, la partita finisce. Fai più punti possibile!"
+      ]
+    ],
+    daily: [
+      "Come funziona la Sfida del giorno",
+      [
+        "Tutti i giocatori hanno la stessa sfida: le stesse lettere e le stesse categorie.",
+        "Ogni giorno della settimana ha la sua modalità, e hai <strong>una sola possibilità</strong> al giorno.",
+        "Ogni parola valida vale 10 punti e la categoria segnata vale doppio. Se valgono tutte ricevi 20 extra, più i secondi avanzati.",
+        "I primi 3 del giorno vincono semi: 100, 60 e 40."
+      ]
+    ],
+    adventure: [
+      "Come funziona l'Avventura",
+      [
+        "Ci sono 250 livelli in 25 mondi. Ogni livello ha la sua lettera, le sue categorie e il suo tempo.",
+        "Raggiungi l'<strong>obiettivo di punti</strong> per superarlo. In base al punteggio, guadagni fino a 3 stelle.",
+        "Se non raggiungi l'obiettivo, perdi una vita. Le vite si ricaricano da sole col tempo.",
+        "Alla fine di ogni mondo ti aspetta un <strong>boss</strong> con una regola speciale. Negli ultimi mondi arrivano regole speciali: categorie nascoste, parole corte, lettera vietata, memoria e un orologio per categoria."
+      ]
+    ],
+    duel: [
+      "Come si gioca un duello",
+      [
+        "È un solo round di <strong>60 secondi</strong>: una lettera e 6 categorie, una delle quali vale doppio.",
+        "Completa quello che puoi e tocca <strong>Stop!</strong> Se valgono tutte, i secondi avanzati danno punti extra.",
+        "Poi manda il link a chi vuoi: giocano esattamente lo stesso round quando possono.",
+        "In <strong>I miei duelli</strong> vedi chi ha giocato e chi ha fatto più punti."
+      ]
+    ],
+    rule_reveal: [
+      "Nuova regola: categorie nascoste",
+      [
+        "Vedi solo una categoria alla volta; le altre sono nascoste.",
+        "Completala con una parola che inizia con la lettera e tocca <strong>Avanti</strong>, oppure tocca <strong>Salta</strong>.",
+        "Quelle che hai passato restano bloccate: non si torna indietro."
+      ]
+    ],
+    rule_short: [
+      "Nuova regola: parole corte",
+      ["Ogni parola può avere <strong>al massimo 6 lettere</strong>.", "Se le superi, la casella diventa rossa e quella parola non vale.", "Pensa a parole semplici: «Lima», «Perù», «Gufo»."]
+    ],
+    rule_banned: [
+      "Nuova regola: lettera vietata",
+      [
+        "All'inizio ricevi una <strong>lettera vietata</strong>, oltre alla lettera del round.",
+        "Nessuna parola può contenerla, da nessuna parte.",
+        "Se una parola la contiene, la casella diventa rossa e non vale."
+      ]
+    ],
+    rule_memory: [
+      "Nuova regola: memoria",
+      ["Le categorie si vedono solo per <strong>6 secondi</strong> all'inizio.", "Poi si nascondono: devi ricordare cosa andava in ogni casella.", "Guarda bene prima di iniziare a scrivere."]
+    ],
+    rule_ticking: [
+      "Nuova regola: tic-tac",
+      [
+        "Le categorie appaiono <strong>una alla volta</strong> e ognuna ha il suo orologio.",
+        "Se il tempo finisce, si passa da solo alla successiva (se quello che hai scritto è valido, resta).",
+        "Se finisci prima, tocca <strong>Avanti</strong> e risparmi tempo."
+      ]
+    ],
+  },
 };
 let howToCallback = null;
 
@@ -11512,7 +12511,7 @@ function showDuelResult(id, data, fresh) {
     answers.innerHTML = cats.map((cat, i) => `<div class="answer-row"><span class="answer-cat">${escapeHtml(catLabel(cat))}${cat === data.wildcard ? '<span class="wildcard-badge">×2</span>' : ""}</span>
       <span class="answer-val ${mineRes[i] && mineRes[i].v ? "" : "empty"}">${mineRes[i] && mineRes[i].v ? escapeHtml(answerText(mineRes[i].v)) : t("no_answer")}</span><span class="points points-${mineRes[i] && mineRes[i].ok ? 10 : 0}">+${pts(mineRes[i], cat)}</span></div>`).join("");
   } else {
-    answers.innerHTML = `<p class="label">${escapeHtml(t("letter_word"))}: <strong>${escapeHtml(data.letter)}</strong></p>
+    answers.innerHTML = `<p class="label">${escapeHtml(t("letter_word"))}${dosPuntos()} <strong>${escapeHtml(data.letter)}</strong></p>
       <div class="duel-cols"><span>${escapeHtml(t("duel_you"))}</span><span>${escapeHtml(creator.name || "?")}</span></div>
       <div class="duel-compare">${cats.map((cat, i) => `<div class="duel-compare-row"><span class="duel-cat">${escapeHtml(catLabel(cat))}${cat === data.wildcard ? " ×2" : ""}</span>${cell(mineRes[i], cat)}${cell(theirRes[i], cat)}</div>`).join("")}</div>`;
   }
@@ -11533,7 +12532,7 @@ function showDuelResult(id, data, fresh) {
       <span class="rank-pos">${p === fueraDeLaTabla ? "…" : i + 1}</span>
       <span class="player-avatar">${fruitSvg(AVATARS.includes(p.avatar) ? p.avatar : "🍏")}</span>
       <span class="rank-name">${escapeHtml(p.name || "?")}</span>
-      <span class="rank-score">${p.score || 0} pts</span>
+      <span class="rank-score">${p.score || 0} ${ptsTxt()}</span>
     </div>`).join("");
   const enviadoDirecto = isCreator && fresh && !!state.duelSentTo;
   const shareBtn = document.getElementById("duelShareBtn");
@@ -12289,7 +13288,7 @@ function showDailyResult(record, fresh) {
   if (record.unfinished) {
     summary.textContent = t("daily_unfinished");
   } else {
-    summary.innerHTML = `${escapeHtml(dailyModeTitle(modeCh))} · ` + (record.letterByCat ? "" : `${t("letter_word")}: <strong>${escapeHtml(record.letter)}</strong> · `) +
+    summary.innerHTML = `${escapeHtml(dailyModeTitle(modeCh))} · ` + (record.letterByCat ? "" : `${t("letter_word")}${dosPuntos()} <strong>${escapeHtml(record.letter)}</strong> · `) +
       (record.banned ? escapeHtml(t("banned_letter_note", { x: record.banned })) + " · " : "") +
       t("daily_result_summary", { valid: record.valid, total: record.total, score: `<strong id="dailyScoreCount">${record.score}</strong>` });
     if (fresh) animateCount(document.getElementById("dailyScoreCount"), 0, record.score);
@@ -12357,7 +13356,7 @@ async function shareDailyResult(record) {
   const grid = (record.grid || "").split("").map(c => (c === "1" ? "🟩" : "🟥")).join("");
   const date = formatDayLabel(record.date);
   const modo = dailyModeText(getDailyChallenge(record.date), "name");
-  const canvas = await buildShareCanvas(record.score + " pts", modo + " · " + t("share_daily_subtitle", { valid: record.valid, total: record.total, date }), iconSvg("sun"), { grid: record.grid });
+  const canvas = await buildShareCanvas(record.score + " " + ptsTxt(), modo + " · " + t("share_daily_subtitle", { valid: record.valid, total: record.total, date }), iconSvg("sun"), { grid: record.grid });
   // El link lleva el puntaje y el día: quien lo abre ve "¿Superás los N puntos?" (juego/llegada.js).
   shareCanvasImage(canvas, t("share_daily_text", { date: date + " · " + modo, score: record.score, grid }), `https://tuttipuntofrutti.com/jugar?desafio=${Math.max(0, Math.min(9999, record.score | 0))}&dia=${record.date}&de=ficha_desafio`);
 }
@@ -12624,14 +13623,14 @@ function shareCanvasImage(canvas, shareText, url = "https://tuttipuntofrutti.com
 }
 
 async function shareStreakResult(score, rounds) {
-  const canvas = await buildShareCanvas(score + " pts", t("share_streak_subtitle", { rounds }), iconSvg("flame"));
+  const canvas = await buildShareCanvas(score + " " + ptsTxt(), t("share_streak_subtitle", { rounds }), iconSvg("flame"));
   shareCanvasImage(canvas, t("share_streak_text", { score, rounds }), `https://tuttipuntofrutti.com/jugar?contrarreloj=${Math.max(0, Math.min(9999, score | 0))}&de=ficha_contrarreloj`);
 }
 
 async function shareFinalResult() {
   const info = state._finalShareInfo || { score: 0, won: false };
   const canvas = await buildShareCanvas(
-    info.score + " pts",
+    info.score + " " + ptsTxt(),
     info.won ? t("share_final_won_subtitle") : t("share_final_subtitle"),
     iconSvg(info.won ? "trophy" : "thumb"),
     { mood: info.won ? "happy" : "neutral" }
@@ -12698,7 +13697,7 @@ function goToLobby() {
 // init
 try {
   const savedLang = localStorage.getItem("tuttifruti_lang");
-  if (savedLang === "en" || savedLang === "es" || savedLang === "pt") {
+  if (["es", "en", "pt", "de", "fr", "it"].includes(savedLang)) {
     state.lang = savedLang;
   } else {
     // Primera visita: no hay preferencia guardada todavía, así que se usa el
@@ -12707,6 +13706,7 @@ try {
     const browserLang = (navigator.language || (navigator.languages && navigator.languages[0]) || "es").toLowerCase();
     if (browserLang.indexOf("en") === 0) state.lang = "en";
     else if (browserLang.indexOf("pt") === 0) state.lang = "pt";
+    else if (/^(de|fr|it)\b/.test(browserLang)) state.lang = browserLang.slice(0, 2);
     else state.lang = "es";
   }
 } catch (e) { state.lang = "es"; }

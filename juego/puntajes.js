@@ -31,6 +31,23 @@
       empate_fin: "{n} empataram com {p} pontos", quedaste: "Você ficou em {p}º", r: "R{k}",
       d_gane: "Você ganhou a rodada!", d_gano: "{n} ganhou a rodada", d_empate: "Empate!", d_ronda: "Rodada {k}", vos: "Você",
     },
+    de: {
+      vas: "Du bist {p}", de_n: "von {n}", le_sacas: "{d} vor {n}", a_de: "{d} hinter {n}", empatado: "gleichauf mit {n}", r20: "Nur du hast es ausgefüllt", r10: "Niemand sonst hat es geschrieben",
+      r5: "{n} hat es auch geschrieben", r5b: "Doppelt", r0: "Zählt nicht", doble: "doppelte Punkte", ronda: "{n} in dieser Runde", y: " und ", letra: "Buchstabe",
+      empate_fin: "{n} gleichauf mit {p} Punkten", quedaste: "Du bist {p}", r: "R{k}", d_gane: "Du hast die Runde gewonnen!", d_gano: "{n} hat die Runde gewonnen", d_empate: "Unentschieden!",
+      d_ronda: "Runde {k}", vos: "Du",
+    },
+    fr: {
+      vas: "Tu es {p}", de_n: "sur {n}", le_sacas: "{d} d'avance sur {n}", a_de: "{d} de retard sur {n}", empatado: "à égalité avec {n}", r20: "Toi seul l'as remplie",
+      r10: "Personne d'autre ne l'a mise", r5: "{n} l'a mise aussi", r5b: "En double", r0: "Ne compte pas", doble: "points doublés", ronda: "{n} cette manche", y: " et ", letra: "Lettre",
+      empate_fin: "{n} à égalité avec {p} points", quedaste: "Tu es {p}", r: "M{k}", d_gane: "Tu as gagné la manche !", d_gano: "{n} a gagné la manche", d_empate: "Égalité !",
+      d_ronda: "Manche {k}", vos: "Toi",
+    },
+    it: {
+      vas: "Sei {p}", de_n: "su {n}", le_sacas: "{d} più di {n}", a_de: "{d} meno di {n}", empatado: "pari con {n}", r20: "L'hai completata solo tu", r10: "Nessun altro l'ha scritta",
+      r5: "L'ha scritta anche {n}", r5b: "Ripetuta", r0: "Non vale", doble: "punti doppi", ronda: "{n} in questo round", y: " e ", letra: "Lettera", empate_fin: "{n} a pari merito con {p} punti",
+      quedaste: "Sei arrivato {p}", r: "R{k}", d_gane: "Hai vinto il round!", d_gano: "{n} ha vinto il round", d_empate: "Pareggio!", d_ronda: "Round {k}", vos: "Tu",
+    },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave;
@@ -40,6 +57,9 @@
   }
   function esc(s) { return escapeHtml(String(s == null ? "" : s)); }
   function puesto(p) {
+    if (state.lang === "fr") return p === 1 ? "1er" : p + "e";
+    if (state.lang === "de") return p + ".";
+    if (state.lang === "it") return p + "º";
     if (state.lang !== "en") return p;
     var s = p % 100 >= 11 && p % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][p % 10] || "th";
     return p + s;

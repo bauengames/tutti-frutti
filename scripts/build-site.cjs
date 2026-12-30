@@ -8,6 +8,8 @@
 
    Genera:
    - home, reglas, privacidad, términos y contacto en español (raíz), inglés (/en/) y portugués (/pt/);
+   - home, reglas y contacto también en alemán (/de/), francés (/fr/) e italiano (/it/), con los textos de
+     scripts/strings-de-fr-it.cjs; lo demás de esos idiomas enlaza a la versión en inglés;
    - las guías (categorías, planillas, videollamada, aula, quiénes somos) en los tres idiomas;
    - 404.html y sitemap.xml.
    jugar.html (el juego) NO se genera: se mantiene a mano. */
@@ -17,24 +19,28 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const TPL = path.join(__dirname, "templates");
-const STRINGS = require("./strings.cjs");
+const STRINGS = { ...require("./strings.cjs"), ...require("./strings-de-fr-it.cjs") };
 
 const SITE = "https://tuttipuntofrutti.com";
 const TODAY = "2026-10-08";
+const FECHA_SEIS = "2026-12-30"; // portada, reglas y contacto: cuando pasaron a seis idiomas
 const YEAR = "2026";
 const THEME_COLOR = "#14101F";
-const LANGS = ["es", "en", "pt"];
-const OG_LOCALE = { es: "es_AR", en: "en_US", pt: "pt_BR" };
-const LANG_NAMES = { es: "Español", en: "English", pt: "Português" };
+const LANGS = ["es", "en", "pt"]; // idiomas con el sitio completo
+const LANGS_CORTO = ["de", "fr", "it"]; // idiomas con portada, reglas y contacto
+const LANGS_ALL = [...LANGS, ...LANGS_CORTO];
+const PAGINAS_CORTO = ["home", "reglas", "contacto"];
+const OG_LOCALE = { es: "es_AR", en: "en_US", pt: "pt_BR", de: "de_DE", fr: "fr_FR", it: "it_IT" };
+const LANG_NAMES = { es: "Español", en: "English", pt: "Português", de: "Deutsch", fr: "Français", it: "Italiano" };
 const FONTS_CSS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Martian+Mono:wght@400;700&display=swap";
 
-// Páginas con versión en los tres idiomas. La clave es el nombre de la plantilla.
+// Páginas con versión en los tres idiomas (o en los seis: PAGINAS_CORTO). La clave es el nombre de la plantilla.
 const I18N_PAGES = {
-  home: { es: "/", en: "/en/", pt: "/pt/" },
-  reglas: { es: "/reglas", en: "/en/rules", pt: "/pt/regras" },
+  home: { es: "/", en: "/en/", pt: "/pt/", de: "/de/", fr: "/fr/", it: "/it/" },
+  reglas: { es: "/reglas", en: "/en/rules", pt: "/pt/regras", de: "/de/regeln", fr: "/fr/regles", it: "/it/regole" },
   privacidad: { es: "/privacidad", en: "/en/privacy", pt: "/pt/privacidade" },
   terminos: { es: "/terminos", en: "/en/terms", pt: "/pt/termos" },
-  contacto: { es: "/contacto", en: "/en/contact", pt: "/pt/contato" },
+  contacto: { es: "/contacto", en: "/en/contact", pt: "/pt/contato", de: "/de/kontakt", fr: "/fr/contact", it: "/it/contatti" },
   // Para Google Play: la página pública para borrar la cuenta.
   borrar: { es: "/borrar-cuenta", en: "/en/delete-account", pt: "/pt/apagar-conta" },
 };
@@ -300,6 +306,13 @@ const GUIDES = [
 ];
 const GUIDE = Object.fromEntries(GUIDES.map((g) => [g.key, g]));
 
+// Dirección de una página en un idioma; si ese idioma no la tiene, la versión en inglés.
+function urlDe(key, lang) { return I18N_PAGES[key][lang] || I18N_PAGES[key].en; }
+// Los idiomas en los que existe una página.
+function idiomasDe(alternates) { return LANGS_ALL.filter((l) => alternates[l]); }
+// Marca de idioma para un link que lleva a una página en inglés desde otra que no lo está.
+function marcaIngles(lang, url) { return LANGS_CORTO.includes(lang) && url.startsWith("/en/") ? ' hreflang="en"' : ""; }
+
 /* ---------------------------------------------------------------- utilidades */
 
 function esc(s) {
@@ -309,7 +322,8 @@ function esc(s) {
 function t(lang, key) {
   const v = STRINGS[lang][key];
   if (v == null) throw new Error(`Falta el texto "${key}" en ${lang}`);
-  return v;
+  // Francés: espacio duro antes de : ; ! ? y dentro de « », para que el signo no quede solo en otro renglón.
+  return lang === "fr" ? v.replace(/ ([:;!?»])/g, "\u00a0$1").replace(/« /g, "«\u00a0") : v;
 }
 
 function fileFor(url) {
@@ -352,12 +366,12 @@ function translate(html, lang) {
 // se pasan a la URL limpia del idioma que corresponde.
 function fixLinks(html, lang) {
   const map = {
-    "index.html": I18N_PAGES.home[lang],
-    "reglas.html": I18N_PAGES.reglas[lang],
-    "privacidad.html": I18N_PAGES.privacidad[lang],
-    "terminos.html": I18N_PAGES.terminos[lang],
-    "contacto.html": I18N_PAGES.contacto[lang],
-    "borrar.html": I18N_PAGES.borrar[lang],
+    "index.html": urlDe("home", lang),
+    "reglas.html": urlDe("reglas", lang),
+    "privacidad.html": urlDe("privacidad", lang),
+    "terminos.html": urlDe("terminos", lang),
+    "contacto.html": urlDe("contacto", lang),
+    "borrar.html": urlDe("borrar", lang),
     "jugar.html": "/jugar",
   };
   return html.replace(/href="([a-z]+\.html)"/g, (m, file) => (map[file] ? `href="${map[file]}"` : m));
@@ -419,7 +433,7 @@ function head(page) {
   lines.push(`<link rel="icon" type="image/svg+xml" href="${FAVICON}" />`);
   if (page.url) lines.push(`<link rel="canonical" href="${abs(page.url)}" />`);
   if (page.alternates) {
-    for (const l of LANGS) lines.push(`<link rel="alternate" hreflang="${l}" href="${abs(page.alternates[l])}" />`);
+    for (const l of idiomasDe(page.alternates)) lines.push(`<link rel="alternate" hreflang="${l}" href="${abs(page.alternates[l])}" />`);
     lines.push(`<link rel="alternate" hreflang="x-default" href="${abs(page.alternates.es)}" />`);
   }
   lines.push(
@@ -440,7 +454,7 @@ function head(page) {
       `<meta property="og:locale" content="${OG_LOCALE[lang]}" />`,
     );
     if (page.alternates) {
-      for (const l of LANGS) if (l !== lang) lines.push(`<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`);
+      for (const l of idiomasDe(page.alternates)) if (l !== lang) lines.push(`<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`);
     }
     lines.push(
       `<meta property="og:image" content="${ogImage}" />`,
@@ -488,10 +502,11 @@ function head(page) {
 }
 
 function langMenu(page) {
-  const alternates = page.alternates || { es: page.url || "/", en: I18N_PAGES.home.en, pt: I18N_PAGES.home.pt };
-  const items = LANGS.map((l) => {
+  const alternates = page.alternates || { ...I18N_PAGES.home, es: page.url || "/" };
+  // Si la página no está en un idioma, ese idioma lleva a su portada.
+  const items = LANGS_ALL.map((l) => {
     const current = l === page.lang;
-    return `          <a class="site-lang-option${current ? " selected" : ""}" href="${alternates[l]}" hreflang="${l}" lang="${l}"${current ? ' aria-current="true"' : ""} onclick="rememberSiteLanguage('${l}')">${LANG_NAMES[l]}</a>`;
+    return `          <a class="site-lang-option${current ? " selected" : ""}" href="${alternates[l] || I18N_PAGES.home[l]}" hreflang="${l}" lang="${l}"${current ? ' aria-current="true"' : ""} onclick="rememberSiteLanguage('${l}')">${LANG_NAMES[l]}</a>`;
   });
   return `      <div class="lang-picker" id="langPicker">
         <button type="button" class="lang-icon-btn" onclick="toggleSiteLangMenu()" aria-label="${esc(t(page.lang, "lang_menu_aria"))}" aria-haspopup="true">
@@ -521,9 +536,12 @@ function menuButton(lang) {
 
 // Menú lateral: en celular es la forma de moverse entre páginas, igual en todas.
 function sideMenu(lang, currentUrl) {
-  const link = (url, text) => `<a href="${url}"${url === currentUrl ? ' aria-current="page"' : ""}>${esc(text)}</a>`;
-  const main = ["home", "reglas", "privacidad", "terminos", "contacto"].map((k) => link(I18N_PAGES[k][lang], t(lang, "nav_" + k)));
-  const guides = GUIDES.filter((g) => g.urls[lang] && !g.hidden).map((g) => link(g.urls[lang], g[lang].nav));
+  const link = (url, text) => `<a href="${url}"${marcaIngles(lang, url)}${url === currentUrl ? ' aria-current="page"' : ""}>${esc(text)}</a>`;
+  const main = ["home", "reglas", "privacidad", "terminos", "contacto"].map((k) => link(urlDe(k, lang), t(lang, "nav_" + k)));
+  // Los idiomas sin guías llevan ahí a los modos de juego.
+  const guides = LANGS_CORTO.includes(lang)
+    ? [link("/jugar?desafio", t(lang, "nav_desafio")), link("/jugar?frutigrama", t(lang, "home_fg_title")), link("/jugar?aventura", t(lang, "home_adv_title"))]
+    : GUIDES.filter((g) => g.urls[lang] && !g.hidden).map((g) => link(g.urls[lang], g[lang].nav));
   return `<div class="side-menu-overlay" id="sideMenuOverlay" onclick="closeSideMenu()"></div>
 <div class="side-menu" id="sideMenu">
   <div class="side-menu-top">
@@ -564,8 +582,8 @@ const FOOTER_SHORT = {
   imprimir: { es: "Planillas para imprimir", en: "Printable sheets", pt: "Folhas para imprimir" },
 };
 
-function footerLink(url, text, currentUrl) {
-  return `<a href="${url}"${url === currentUrl ? ' aria-current="page"' : ""}>${esc(text)}</a>`;
+function footerLink(url, text, currentUrl, lang) {
+  return `<a href="${url}"${marcaIngles(lang, url)}${url === currentUrl ? ' aria-current="page"' : ""}>${esc(text)}</a>`;
 }
 
 // Links a las fichas de la app en Google Play y en la App Store (pie de todas las páginas).
@@ -582,14 +600,25 @@ function appsRow(lang, medio) {
 
 function siteFooter(page) {
   const { lang, url } = page;
-  const main = [
+  const corto = LANGS_CORTO.includes(lang);
+  const main = corto ? [
+    footerLink(I18N_PAGES.reglas[lang], t(lang, "nav_reglas"), url),
+    footerLink("/jugar?desafio", t(lang, "nav_desafio"), url),
+    footerLink("/jugar?frutigrama", t(lang, "home_fg_title"), url),
+    footerLink(I18N_PAGES.contacto[lang], t(lang, "nav_contacto"), url),
+  ] : [
     footerLink(I18N_PAGES.reglas[lang], t(lang, "nav_reglas"), url),
     footerLink(GUIDE.desafio.urls[lang], GUIDE.desafio[lang].nav, url),
     footerLink(GUIDE.categorias.urls[lang], FOOTER_SHORT.categorias[lang], url),
     footerLink(GUIDE.imprimir.urls[lang], FOOTER_SHORT.imprimir[lang], url),
     footerLink(I18N_PAGES.contacto[lang], t(lang, "nav_contacto"), url),
   ];
-  const legal = [
+  const legal = corto ? [
+    footerLink(I18N_PAGES.privacidad.en, t(lang, "nav_privacidad"), url, lang),
+    footerLink(I18N_PAGES.terminos.en, t(lang, "nav_terminos"), url, lang),
+    footerLink(I18N_PAGES.borrar.en, t(lang, "nav_borrar"), url, lang),
+    footerLink(GUIDE.quienes.urls.en, t(lang, "nav_quienes"), url, lang),
+  ] : [
     footerLink(I18N_PAGES.privacidad[lang], t(lang, "nav_privacidad"), url),
     footerLink(I18N_PAGES.terminos[lang], t(lang, "nav_terminos"), url),
     footerLink(I18N_PAGES.borrar[lang], t(lang, "nav_borrar"), url),
@@ -674,7 +703,7 @@ function homeJsonLd(lang) {
         applicationCategory: "GameApplication",
         operatingSystem: "Any",
         browserRequirements: "Requires JavaScript",
-        inLanguage: ["es", "en", "pt"],
+        inLanguage: LANGS_ALL,
         isAccessibleForFree: true,
         image: `${SITE}/og/og-${lang}.png`,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -728,8 +757,8 @@ function buildHome(lang) {
     ].filter(Boolean).join("\n"),
   };
   const main = fixLinks(translate(readTpl("home.html"), lang), lang)
-    .replace("{{DESAFIO_URL}}", GUIDE.desafio.urls[lang])
-    .replace("{{NOMBRES}}", lang === "es" ? readTpl("home-nombres.html").trim() : "")
+    .replace("{{DESAFIO_URL}}", GUIDE.desafio.urls[lang] || "/jugar?desafio")
+    .replace("{{NOMBRES}}", homeNames(lang))
     .replace("{{GUIAS}}", homeGuides(lang));
 
 
@@ -810,10 +839,18 @@ function buildGuide(g, lang) {
   return page;
 }
 
+// Sección con los nombres del juego en cada país (español, alemán, francés e italiano).
+function homeNames(lang) {
+  if (lang === "es") return readTpl("home-nombres.html").trim();
+  if (!LANGS_CORTO.includes(lang)) return "";
+  return `<section class="info names">\n    ${t(lang, "home_nombres_html")}\n  </section>`;
+}
+
 // Sección "Guías" del inicio: enlaza las guías de contenido del idioma.
 const HOME_GUIDES_HEADING = { es: "Guías y recursos", en: "Guides and resources", pt: "Guias e recursos" };
 const HOME_GUIDE_KEYS = ["respuestas", "categorias", "consejos", "letras", "variantes", "imprimir", "videollamada", "aula", "historia"];
 function homeGuides(lang) {
+  if (LANGS_CORTO.includes(lang)) return "";
   const links = HOME_GUIDE_KEYS.map((k) => GUIDE[k]).filter((g) => g && g.urls[lang] && !g.hidden)
     .map((g) => `<li><a href="${g.urls[lang]}">${esc(g[lang].nav)}</a></li>`);
   if (!links.length) return "";
@@ -978,6 +1015,7 @@ function build404() {
     <section>
       ${other("en")}
       ${other("pt")}
+${LANGS_CORTO.map((l) => "      " + other(l)).join("\n")}
     </section>
   </div>
 </main>`;
@@ -989,10 +1027,10 @@ function build404() {
 function buildSitemap(entries) {
   const urls = entries.map((e) => {
     const alts = e.alternates
-      ? "\n" + LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(e.alternates[l])}" />`).join("\n") +
+      ? "\n" + idiomasDe(e.alternates).map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(e.alternates[l])}" />`).join("\n") +
         `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${abs(e.alternates.es)}" />`
       : "";
-    return `  <url>\n    <loc>${abs(e.url)}</loc>\n    <lastmod>${TODAY}</lastmod>${alts}\n  </url>`;
+    return `  <url>\n    <loc>${abs(e.url)}</loc>\n    <lastmod>${e.alternates && e.alternates.de ? FECHA_SEIS : TODAY}</lastmod>${alts}\n  </url>`;
   });
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -1011,6 +1049,10 @@ for (const lang of LANGS) {
 for (const lang of LANGS) {
   for (const g of GUIDES) if (g.urls[lang]) built.push(buildGuide(g, lang));
   if (lang === "es") built.push(...buildLetterPages());
+}
+for (const lang of LANGS_CORTO) {
+  built.push(buildHome(lang));
+  for (const key of PAGINAS_CORTO.filter((k) => k !== "home")) built.push(buildI18nPage(key, lang));
 }
 build404();
 buildSitemap(built.filter((p) => p.url && !p.noindex));

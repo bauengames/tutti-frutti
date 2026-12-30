@@ -31,7 +31,7 @@
   };
   // Botón de la notita, al lado del de sonido (en la web no hay Ajustes).
   var NOTA = '<svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><path d="M100 188 V60 L196 40 V168" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="188" r="24" fill="none" stroke="currentColor" stroke-width="16"/><circle cx="172" cy="168" r="24" fill="none" stroke="currentColor" stroke-width="16"/></svg>';
-  var TXB = { es: ["Prender la música", "Apagar la música"], en: ["Turn music on", "Turn music off"], pt: ["Ligar a música", "Desligar a música"] };
+  var TXB = { es: ["Prender la música", "Apagar la música"], en: ["Turn music on", "Turn music off"], pt: ["Ligar a música", "Desligar a música"], de: ["Musik einschalten", "Musik ausschalten"], fr: ["Activer la musique", "Couper la musique"], it: ["Attiva la musica", "Disattiva la musica"] };
   function pintarBoton() {
     var b = document.getElementById("musicaBtn");
     if (!b) {

@@ -1,15 +1,18 @@
 /* tutti.frutti · idioma de las páginas de contenido.
-   Cada idioma tiene su propia URL (/, /en/, /pt/) con el texto ya escrito en el HTML
+   Cada idioma tiene su propia URL (/, /en/, /pt/, /de/, /fr/, /it/) con el texto ya escrito en el HTML
    (lo genera scripts/build-site.cjs). Este script ya no traduce nada: solo
    - recuerda el idioma de la página en tuttifruti_lang, para que el juego (/jugar) arranque igual;
    - abre y cierra el menú de idiomas, que son links a la versión equivalente;
    - muestra un aviso chico (sin redirigir) si el navegador está en otro idioma disponible. */
 (function () {
-  var LANGS = ["es", "en", "pt"];
+  var LANGS = ["es", "en", "pt", "de", "fr", "it"];
   var HINT = {
     es: { text: "Esta página también está en español.", link: "Ver en español", close: "Cerrar" },
     en: { text: "This page is also available in English.", link: "View in English", close: "Close" },
     pt: { text: "Esta página também está disponível em português.", link: "Ver em português", close: "Fechar" },
+    de: { text: "Diese Seite gibt es auch auf Deutsch.", link: "Auf Deutsch ansehen", close: "Schließen" },
+    fr: { text: "Cette page existe aussi en français.", link: "Voir en français", close: "Fermer" },
+    it: { text: "Questa pagina è disponibile anche in italiano.", link: "Vedi in italiano", close: "Chiudi" },
   };
   var pageLang = (document.documentElement.lang || "es").slice(0, 2);
 
@@ -20,7 +23,14 @@
     try { return localStorage.getItem(key); } catch (e) { return null; }
   }
 
-  store("tuttifruti_lang", pageLang);
+  // Alemán, francés e italiano tienen portada, reglas y contacto; el resto (privacidad, términos) lo leen en inglés.
+  // A quien juega en uno de esos (o tiene el navegador en uno y no eligió otro) no se le pisa el idioma por pasar
+  // por una página en otro.
+  var CORTOS = ["de", "fr", "it"];
+  var guardado = read("tuttifruti_lang");
+  var conservar = CORTOS.indexOf(pageLang) === -1 && (CORTOS.indexOf(guardado) !== -1 ||
+    (!guardado && CORTOS.indexOf((navigator.language || "").slice(0, 2).toLowerCase()) !== -1));
+  if (!conservar) store("tuttifruti_lang", pageLang);
 
   window.rememberSiteLanguage = function (lang) {
     store("tuttifruti_lang", lang);

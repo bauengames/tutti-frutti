@@ -49,6 +49,34 @@
       premio: "Copa ganha! +{n} sementes", titulo_nuevo: "Novo título: «Campeão da Copa»", puntos: "{n} pts", nada: "—", total: "Total",
       offline: "Você precisa de conexão para jogar a Copa", rival_piensa: "{r} está pensando…", banner_sub: "Sua vez: {r} · {n} de 5", banner_campeon: "Campeão desta semana!",
     },
+    de: {
+      copa: "Pokal", titulo: "Frutibot-Pokal", sub: "Besiege die 5 Gegner und hol dir den Pokal der Woche.", renueva: "Neuer Pokal in {n} Tagen", renueva_1: "Neuer Pokal morgen", fichas: "Leben",
+      jugar: "Spielen", ganado: "Geschlagen", proximo: "Du bist dran", campeon: "Du hast den Pokal der Woche gewonnen!", copas: "Gewonnene Pokale: {n}", n_kiwi: "Kiwi Neuling",
+      n_limon: "Saure Zitrone", n_uva: "Schlaue Traube", n_anana: "Flinke Ananas", n_coco: "Champion Kokos", f_kiwi: "Zum ersten Mal dabei… sei nett!",
+      f_limon: "Ihre Antworten sind ganz schön sauer", f_uva: "Kennt seltsame Wörter", f_anana: "Tippt superschnell", f_coco: "Der letzte Gegner. Hat noch nie verloren", vs: "vs",
+      letra: "Buchstabe", basta: "Stopp!", tu: "Du", gano: "Du hast {r} geschlagen!", perdio: "{r} hat dich geschlagen", empate: "Unentschieden! Nochmal spielen",
+      ficha_menos: "Du hast ein Leben verloren", sin_fichas: "Keine Leben mehr. Der Pokal beginnt von vorn", seguir: "Weiter", reintentar: "Nochmal spielen", premio: "Pokal gewonnen! +{n} Samen",
+      titulo_nuevo: "Neuer Titel: „Pokalsieger“", puntos: "{n} Pkt.", nada: "—", total: "Gesamt", offline: "Für den Pokal brauchst du eine Internetverbindung", rival_piensa: "{r} denkt nach…",
+      banner_sub: "Als Nächstes: {r} · {n} von 5", banner_campeon: "Champion dieser Woche!",
+    },
+    fr: {
+      copa: "Coupe", titulo: "Coupe Frutibot", sub: "Bats les 5 rivaux et remporte la coupe de la semaine.", renueva: "Nouvelle coupe dans {n} jours", renueva_1: "Nouvelle coupe demain",
+      fichas: "Vies", jugar: "Jouer", ganado: "Battu", proximo: "À toi", campeon: "Tu as gagné la Coupe de la semaine !", copas: "Coupes gagnées : {n}", n_kiwi: "Kiwi Débutant",
+      n_limon: "Citron Acide", n_uva: "Raisin Malin", n_anana: "Ananas Rapide", n_coco: "Coco Champion", f_kiwi: "C'est sa première fois… vas-y doucement !", f_limon: "Ses réponses piquent",
+      f_uva: "Connaît des mots bizarres", f_anana: "Tape à toute vitesse", f_coco: "Le dernier rival. Il n'a jamais perdu", vs: "vs", letra: "Lettre", basta: "Stop !", tu: "Toi",
+      gano: "Tu as battu {r} !", perdio: "{r} t'a battu", empate: "Égalité ! Rejoue", ficha_menos: "Tu as perdu une vie", sin_fichas: "Plus de vies. La coupe recommence", seguir: "Continuer",
+      reintentar: "Rejouer", premio: "Coupe gagnée ! +{n} graines", titulo_nuevo: "Nouveau titre : « Champion de la Coupe »", puntos: "{n} pts", nada: "—", total: "Total",
+      offline: "Il te faut une connexion pour jouer la Coupe", rival_piensa: "{r} réfléchit…", banner_sub: "À suivre : {r} · {n} sur 5", banner_campeon: "Champion de la semaine !",
+    },
+    it: {
+      copa: "Coppa", titulo: "Coppa Frutibot", sub: "Batti i 5 rivali e vinci la coppa della settimana.", renueva: "Nuova coppa tra {n} giorni", renueva_1: "Nuova coppa domani", fichas: "Vite",
+      jugar: "Gioca", ganado: "Battuto", proximo: "Tocca a te", campeon: "Hai vinto la Coppa della settimana!", copas: "Coppe vinte: {n}", n_kiwi: "Kiwi Principiante", n_limon: "Limone Aspro",
+      n_uva: "Uva Furba", n_anana: "Ananas Veloce", n_coco: "Cocco Campione", f_kiwi: "È la sua prima volta… vacci piano!", f_limon: "Le sue risposte pizzicano", f_uva: "Conosce parole strane",
+      f_anana: "Scrive velocissimo", f_coco: "L'ultimo rivale. Non ha mai perso", vs: "vs", letra: "Lettera", basta: "Stop!", tu: "Tu", gano: "Hai battuto {r}!", perdio: "{r} ti ha battuto",
+      empate: "Pareggio! Gioca di nuovo", ficha_menos: "Hai perso una vita", sin_fichas: "Vite finite. La coppa ricomincia", seguir: "Continua", reintentar: "Gioca di nuovo",
+      premio: "Coppa vinta! +{n} semi", titulo_nuevo: "Nuovo titolo: “Campione della Coppa”", puntos: "{n} pt", nada: "—", total: "Totale", offline: "Serve la connessione per giocare la Coppa",
+      rival_piensa: "{r} sta pensando…", banner_sub: "Tocca a: {r} · {n} di 5", banner_campeon: "Campione della settimana!",
+    },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave;

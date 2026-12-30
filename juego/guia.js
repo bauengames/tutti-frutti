@@ -42,6 +42,28 @@
       ronda: "Rodada {n} de {total}",
       banner: "Primeira vez? Aprenda jogando", banner_sub: "Uma partida curta de treino contra o Frutibot",
     },
+    de: {
+      rapida: "Schnelles Spiel", guia_letra: "Wenn der Buchstabe erscheint, schreib in jede Kategorie ein Wort, das damit beginnt",
+      guia_basta: "Gut! Füll aus, was du kannst, und tipp vor Frutibot auf Stopp!",
+      guia_revision: "Hier siehst du die Antworten. Überzeugt dich ein Wort nicht, ficht es an und der Schiedsrichter entscheidet.",
+      guia_puntos: "Punkte: 10, wenn nur du das Wort hast, 5, wenn es doppelt ist, und 20, wenn nur du die Kategorie ausgefüllt hast.",
+      guia_ronda2: "Neuer Buchstabe Achtung: Dasselbe Wort zählt nicht in zwei Kategorien.", guia_fin: "Dein erstes Spiel ist geschafft! Jedes Spiel bringt XP zum Aufsteigen",
+      entendido: "Verstanden", ronda: "Runde {n} von {total}", banner: "Zum ersten Mal hier? Lern beim Spielen", banner_sub: "Ein kurzes Übungsspiel gegen Frutibot",
+    },
+    fr: {
+      rapida: "Partie rapide", guia_letra: "Quand la lettre apparaît, écris dans chaque catégorie un mot qui commence par elle",
+      guia_basta: "Bien ! Remplis ce que tu peux et touche Stop ! avant Frutibot", guia_revision: "Voici les réponses. Si un mot ne te convainc pas, conteste-le et le juge décide.",
+      guia_puntos: "Points : 10 si toi seul as mis le mot, 5 s'il est en double et 20 si tu es le seul à avoir rempli la catégorie.",
+      guia_ronda2: "Nouvelle lettre Attention : le même mot ne compte pas dans deux catégories.", guia_fin: "Tu as terminé ta première partie ! Chaque partie rapporte des XP pour monter de niveau",
+      entendido: "Compris", ronda: "Manche {n} sur {total}", banner: "Première fois ? Apprends en jouant", banner_sub: "Une courte partie d'entraînement contre Frutibot",
+    },
+    it: {
+      rapida: "Partita veloce", guia_letra: "Quando esce la lettera, scrivi in ogni categoria una parola che inizia con quella lettera",
+      guia_basta: "Bene! Completa quello che puoi e tocca Stop! prima di Frutibot", guia_revision: "Qui vedi le risposte. Se una parola non ti convince, contestala e decide il giudice.",
+      guia_puntos: "Punti: 10 se la parola l'hai messa solo tu, 5 se è ripetuta e 20 se sei l'unico che ha completato la categoria.",
+      guia_ronda2: "Nuova lettera Attenzione: non vale ripetere la stessa parola in due categorie.", guia_fin: "Hai finito la tua prima partita! Ogni partita dà XP per salire di livello",
+      entendido: "Capito", ronda: "Round {n} di {total}", banner: "Prima volta? Impara giocando", banner_sub: "Una breve partita di prova contro Frutibot",
+    },
   };
   function tx(clave, vars) {
     var str = (TEXTOS[state.lang] || TEXTOS.es)[clave] || TEXTOS.es[clave] || clave;
@@ -157,6 +179,9 @@
     es: [["Kiwi", "Mango", "Coco", "Limón", "Durazno", "Ananá", "Pomelo", "Melón"], ["Veloz", "Genio", "Crack", "Feliz", "Astuto", "Valiente", "Rayo", "Capo"]],
     en: [["Kiwi", "Mango", "Coconut", "Lemon", "Peach", "Pineapple", "Melon", "Cherry"], ["Speedy", "Genius", "Champ", "Happy", "Clever", "Brave", "Flash", "Boss"]],
     pt: [["Kiwi", "Manga", "Coco", "Limão", "Pêssego", "Abacaxi", "Melão", "Caju"], ["Veloz", "Gênio", "Craque", "Feliz", "Esperto", "Valente", "Raio", "Fera"]],
+    de: [["Kiwi", "Mango", "Kokos", "Zitrone", "Pfirsich", "Ananas", "Melone", "Honigmelone"], ["Turbo", "Genie", "Champ", "Happy", "Schlau", "Mutig", "Blitz", "Boss"]],
+    fr: [["Kiwi", "Mangue", "Coco", "Citron", "Pêche", "Ananas", "Melon", "Melon"], ["Rapide", "Génie", "Champion", "Joyeux", "Habile", "Brave", "Éclair", "Boss"]],
+    it: [["Kiwi", "Mango", "Cocco", "Limone", "Pesca", "Ananas", "Melone", "Melone"], ["Veloce", "Geniale", "Campione", "Felice", "Furbetto", "Coraggioso", "Fulmine", "Boss"]],
   };
   function nombreAlAzar() {
     var L = NOMBRES[state.lang] || NOMBRES.es;
@@ -198,6 +223,9 @@
     es: "Si no aparece nadie, en {n} s jugás contra Frutibot.",
     en: "If nobody shows up, you'll play Frutibot in {n}s.",
     pt: "Se ninguém aparecer, em {n} s você joga contra o Frutibot.",
+    de: "Taucht niemand auf, spielst du in {n} s gegen Frutibot.",
+    fr: "Si personne n'arrive, tu joueras contre Frutibot dans {n} s.",
+    it: "Se non arriva nessuno, giocherai contro Frutibot tra {n} s.",
   };
   var cuentaId = null;
   function cuentaRegresiva(ms) {

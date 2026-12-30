@@ -16,6 +16,9 @@ mkdir -p og descargas
 og og-es.png   "Tutti frutti online con amigos" "Armá una sala, invitá a tu grupo y jueguen gratis."
 og og-en.png   "Play Stop online with friends" "Create a room, invite your friends and play for free."
 og og-pt.png   "Jogue Stop (Adedonha) online" "Crie uma sala, chame os amigos e jogue grátis."
+og og-de.png   "Stadt, Land, Fluss mit Freunden" "Raum erstellen, Freunde einladen, kostenlos spielen."
+og og-fr.png   "Petit Bac en ligne entre amis" "Crée un salon, invite tes amis et joue gratuitement."
+og og-it.png   "Nomi, cose, città con gli amici" "Crea una stanza, invita gli amici e gioca gratis."
 og og-sala.png "Te invitaron a una partida" "Entrá con el link y jugá al tutti frutti con tu grupo."
 
 pdf() { # archivo variante idioma

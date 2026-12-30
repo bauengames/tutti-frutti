@@ -17,6 +17,9 @@
     es: { titulo: "tutti.frutti para Android", sub: "Gratis en Google Play", boton: "Ver", cerrar: "Cerrar" },
     en: { titulo: "tutti.frutti for Android", sub: "Free on Google Play", boton: "View", cerrar: "Close" },
     pt: { titulo: "tutti.frutti para Android", sub: "Grátis no Google Play", boton: "Ver", cerrar: "Fechar" },
+    de: { titulo: "tutti.frutti für Android", sub: "Gratis bei Google Play", boton: "Ansehen", cerrar: "Schließen" },
+    fr: { titulo: "tutti.frutti pour Android", sub: "Gratuit sur Google Play", boton: "Voir", cerrar: "Fermer" },
+    it: { titulo: "tutti.frutti per Android", sub: "Gratis su Google Play", boton: "Vedi", cerrar: "Chiudi" },
   };
   var FRUTA = '<svg viewBox="6 2 88 92" width="26" height="26" aria-hidden="true"><path d="M50 36 C41 27 26 28 19 42 C12 56 15 71 25 80 C34 88 44 90 50 90 C56 90 66 88 75 80 C85 71 88 56 81 42 C74 28 59 27 50 36 Z" fill="#FF5E5B"/><path d="M51 35 C57 19 73 9 85 7 C84 22 71 34 51 35 Z" fill="#B6EF3C"/><path d="M48 35 C43 22 32 14 22 12 C23 26 33 34 48 35 Z" fill="#8FD32E"/></svg>';
 

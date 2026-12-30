@@ -32,6 +32,15 @@
       "Color": "QUYZ", "Fruta": "EIQVYZ", "Verdura": "IUYZ", "Parte del cuerpo": "YZ", "Bebida": "IYZ",
       "Deporte": "IQYZ", "Instrumento musical": "IJNQY", "Personaje histórico": "Y",
     },
+    de: {
+      Color: "QXY", Fruta: "QXY", Verdura: "QXYCIJU", "Parte del cuerpo": "QXYCIJ", Bebida: "QXYIJU", Deporte: "QXY", "Instrumento musical": "QXYIJN", "Personaje histórico": "QXY",
+    },
+    fr: {
+      Color: "HQUV", Fruta: "HJQUV", Verdura: "HIJQUV", "Parte del cuerpo": "HQU", Bebida: "HIQUV", Deporte: "QUV", "Instrumento musical": "IJNQ", "Personaje histórico": "QU",
+    },
+    it: {
+      Color: "HJQUZ", Fruta: "HJQUZ", Verdura: "HJQU", "Parte del cuerpo": "HJQ", Bebida: "HJQUZ", Deporte: "HJQUZ", "Instrumento musical": "HJNQZ", "Personaje histórico": "HJQ",
+    },
   };
 
   // Lluvia de ideas: "Animal#2" es la categoría Animal.

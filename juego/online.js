@@ -51,13 +51,42 @@
       azar_duelo_btn: "Duelo aleatório",
       pack_random: "Surpresa", random_chip: "Uma aleatória",
     },
+    de: {
+      resumen_t: "So wird in diesem Raum gespielt", cambiar: "Ändern", listo: "Fertig", cats: "{n} Kategorien", cats1: "1 Kategorie", sorpresa_cats: "Überraschungskategorien", seg: "{n} s",
+      sin_tiempo: "ohne Zeit", rondas: "{n} Runden", ronda1: "1 Runde", sin_limite: "unbegrenzte Runden", letras_clasicas: "klassische Buchstaben", letras_todas: "alle Buchstaben",
+      letras_n: "{n} Buchstaben", letras: "Buchstaben: {x}", l_clasicas: "klassisch", l_todas: "alle", l_n: "{n}", juez: "KI-Schiedsrichter", sin_juez: "ohne Schiedsrichter",
+      vueltas: "{n} Extraregeln", vuelta1: "1 Extraregel", compartir: "Link teilen", invitar: "Freunde einladen", invitar_t: "In den Raum einladen",
+      invitar_sub: "Sie bekommen eine Mitteilung und kommen direkt rein.", invitado: "Eingeladen", invitar_btn: "Einladen",
+      sin_amigos: "Du hast noch keine Freunde hinzugefügt. Füge sie unter Meine Frucht → Freunde hinzu.", pegar: "Einfügen", codigo_ph: "Z. B. JZCQJ",
+      azar_nota: "Wir suchen jemanden, der gerade online ist. Taucht in ein paar Sekunden niemand auf, spielst du gegen Frutibot.",
+      azar_duelo: "Keine Lust zu warten? Spiel ein Zufallsduell, jeder spielt seinen Zug, wann er kann.", azar_duelo_btn: "Zufallsduell", pack_random: "Überraschung", random_chip: "Eine zufällige",
+    },
+    fr: {
+      resumen_t: "Comment on joue dans ce salon", cambiar: "Modifier", listo: "Terminé", cats: "{n} catégories", cats1: "1 catégorie", sorpresa_cats: "catégories surprises", seg: "{n} s",
+      sin_tiempo: "sans chrono", rondas: "{n} manches", ronda1: "1 manche", sin_limite: "manches illimitées", letras_clasicas: "lettres classiques", letras_todas: "toutes les lettres",
+      letras_n: "{n} lettres", letras: "Lettres : {x}", l_clasicas: "classiques", l_todas: "toutes", l_n: "{n}", juez: "juge IA", sin_juez: "sans juge", vueltas: "{n} variantes",
+      vuelta1: "1 variante", compartir: "Partager le lien", invitar: "Inviter des amis", invitar_t: "Inviter dans le salon", invitar_sub: "Ils reçoivent une notification et entrent tout de suite.",
+      invitado: "Invité", invitar_btn: "Inviter", sin_amigos: "Tu n'as encore ajouté aucun ami. Ajoute-les dans Mon fruit → Amis.", pegar: "Coller", codigo_ph: "Ex. JZCQJ",
+      azar_nota: "On cherche quelqu'un qui est en ligne en ce moment. Si personne n'arrive en quelques secondes, tu joues contre Frutibot.",
+      azar_duelo: "Tu préfères ne pas attendre ? Joue un duel au hasard, chacun joue son tour quand il peut.", azar_duelo_btn: "Duel au hasard", pack_random: "Surprise",
+      random_chip: "Une au hasard",
+    },
+    it: {
+      resumen_t: "Come si gioca in questa stanza", cambiar: "Cambia", listo: "Fatto", cats: "{n} categorie", cats1: "1 categoria", sorpresa_cats: "categorie a sorpresa", seg: "{n} s",
+      sin_tiempo: "senza tempo", rondas: "{n} round", ronda1: "1 round", sin_limite: "round illimitati", letras_clasicas: "lettere classiche", letras_todas: "tutte le lettere",
+      letras_n: "{n} lettere", letras: "Lettere: {x}", l_clasicas: "classiche", l_todas: "tutte", l_n: "{n}", juez: "giudice IA", sin_juez: "senza giudice", vueltas: "{n} varianti",
+      vuelta1: "1 variante", compartir: "Condividi il link", invitar: "Invita amici", invitar_t: "Invita nella stanza", invitar_sub: "Ricevono una notifica ed entrano subito.",
+      invitado: "Invitato", invitar_btn: "Invita", sin_amigos: "Non hai ancora aggiunto amici. Aggiungili da Il mio frutto → Amici.", pegar: "Incolla", codigo_ph: "Es. JZCQJ",
+      azar_nota: "Cerchiamo qualcuno che sia online in questo momento. Se non arriva nessuno in pochi secondi, giochi contro Frutibot.",
+      azar_duelo: "Preferisci non aspettare? Gioca un duello a caso, ognuno gioca il suo turno quando può.", azar_duelo_btn: "Duello a caso", pack_random: "Sorpresa", random_chip: "Una a caso",
+    },
   };
   function tx(k, v) {
     var s = (TEXTOS[state.lang] || TEXTOS.es)[k] || TEXTOS.es[k] || k;
     return v ? s.replace(/\{(\w+)\}/g, function (m, n) { return v[n] !== undefined ? v[n] : m; }) : s;
   }
   var esc = window.escapeHtml;
-  ["es", "en", "pt"].forEach(function (lang) {
+  ["es", "en", "pt", "de", "fr", "it"].forEach(function (lang) {
     if (!I18N[lang]) return;
     I18N[lang].pack_random = TEXTOS[lang].pack_random;
     I18N[lang].random_category_chip = TEXTOS[lang].random_chip;
@@ -234,7 +263,7 @@
         caja.innerHTML = '<p class="ol-sala-reglas"></p><div class="ol-sala-botones"><button type="button" class="btn btn-secondary" data-compartir></button><button type="button" class="btn btn-secondary" data-invitar></button></div>';
         tarjeta.insertAdjacentElement("afterend", caja);
         caja.querySelector("[data-compartir]").addEventListener("click", function () {
-          var textos = { es: "Unite a mi sala de tutti.frutti", en: "Join my tutti.frutti room", pt: "Entre na minha sala de tutti.frutti" };
+          var textos = { es: "Unite a mi sala de tutti.frutti", en: "Join my tutti.frutti room", pt: "Entre na minha sala de tutti.frutti", de: "Komm in meinen tutti.frutti-Raum", fr: "Rejoins mon salon tutti.frutti", it: "Entra nella mia stanza di tutti.frutti" };
           var link = roomShareLink();
           if (navigator.share) navigator.share({ title: "tutti.frutti", text: (textos[state.lang] || textos.es) + " (" + state.roomCode + ")", url: link }).catch(function () {});
           else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { seedToast(t("copied_btn")); }).catch(function () {});
