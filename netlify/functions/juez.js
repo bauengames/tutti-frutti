@@ -25,7 +25,7 @@ const VERSION_RECHAZOS = 2;
 const RECHAZO_VALE_MS = 30 * 24 * 60 * 60 * 1000, ENTRE_RECHAZOS_MS = 10 * 60 * 1000;
 
 const MAX_LARGO_PEDIDO = 30000;
-const MAX_LARGO_ID = 160; // el id viaja a la IA: uno enorme es gasto
+const MAX_LARGO_ID = 160;
 const MAX_DISPUTAS = 30;
 const MAX_LARGO_PALABRA = 40;
 const MAX_LARGO_CATEGORIA = 40;
@@ -351,8 +351,12 @@ async function pedirVeredictos(apiKey, modelo, sistema, disputas, timeoutMs) {
         // Sin "temperature": Haiku 5.5 y Sonnet 5.5 no la aceptan (con temperature la apelación fallaba
         // siempre, del 1/10 al 18/11/2026). Y sin pensar antes de contestar: es un veredicto corto.
         thinking: sinPensar(modelo),
-        system: sistema,
-        messages: [{ role: "user", content: JSON.stringify({ disputas }) }],
+        // Las instrucciones son siempre las mismas: quedan guardadas una hora en Anthropic y releerlas cuesta 10 veces
+        // menos (31/12/2026). Lo que cambia en cada pedido va en el mensaje, nunca acá: una letra distinta y se pagan enteras.
+        system: [{ type: "text", text: sistema, cache_control: { type: "ephemeral", ttl: "1h" } }],
+        // A la IA va "1-Mono" en vez del id de la app, que es largo y se paga a la ida y a la vuelta. La palabra va pegada
+        // al número a propósito: con el número solo mezclaba respuestas ("Rouge" como color: "no es una fruta").
+        messages: [{ role: "user", content: JSON.stringify({ disputas: disputas.map((d, i) => ({ ...d, id: (i + 1) + "-" + d.palabra })) }) }],
       }),
       signal: controller.signal,
     });
@@ -362,22 +366,25 @@ async function pedirVeredictos(apiKey, modelo, sistema, disputas, timeoutMs) {
       return null;
     }
     const data = await res.json().catch(() => null);
-    const texto = textoDe(data);
+    const texto = textoDe(data), uso = (data && data.usage) || {};
+    // Para seguir el gasto en el registro de Netlify: solo cantidades, ninguna palabra.
+    console.log("juez: uso " + JSON.stringify({ palabras: disputas.length, nuevas: uso.input_tokens, guardadas: uso.cache_creation_input_tokens, releidas: uso.cache_read_input_tokens, salida: uso.output_tokens }));
     let parsed = null;
     try {
       parsed = JSON.parse(texto.trim().replace(/^```json\s*/i, "").replace(/^```\s*/, "").replace(/```\s*$/, ""));
     } catch (e) {
       parsed = null;
     }
+    // Lo que falte queda sin veredicto: vale en esa partida, pero no se guarda en la memoria.
     if (!parsed || !Array.isArray(parsed.veredictos)) return null;
-    const ids = new Set(disputas.map(d => d.id));
     const mapa = new Map();
     parsed.veredictos.forEach(v => {
-      if (v && typeof v.id === "string" && ids.has(v.id) && !mapa.has(v.id)) {
-        const valida = v.valida !== false;
-        mapa.set(v.id, { id: v.id, valida, motivo: valida ? "" : String(v.motivo || "").slice(0, 200) });
-      }
+      const d = v && disputas[parseInt(v.id, 10) - 1];
+      if (!d || mapa.has(d.id)) return;
+      const valida = v.valida !== false;
+      mapa.set(d.id, { id: d.id, valida, motivo: valida ? "" : String(v.motivo || "").slice(0, 200) });
     });
+    if (!mapa.size) return null;
     return mapa;
   } catch (e) {
     return null;
