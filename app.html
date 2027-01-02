@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<!-- tutti.frutti · enlaces de descarga para las redes (02/01/2027). Una sola página para tres direcciones:
+     /app (general), /ig (Instagram) y /tt (TikTok); /ig y /tt llegan acá por netlify.toml sin cambiar de dirección.
+     iPhone/iPad va a la App Store, Android a Google Play y el resto ve esta página. Se mantiene a mano.
+     Documentación de eventos y parámetros: scripts/notas/enlaces-de-descarga.md -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Descargá tutti.frutti gratis</title>
+<meta name="description" content="Una letra, mil discusiones. Jugá gratis con tus amigos en iPhone, Android o desde el navegador." />
+<meta name="robots" content="noindex, follow" />
+<meta name="theme-color" content="#FFF3E2" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="tutti.frutti" />
+<meta property="og:title" content="Jugá gratis a tutti.frutti" />
+<meta property="og:description" content="Una letra, mil discusiones. Jugá gratis con tus amigos en iPhone, Android o desde el navegador." />
+<meta property="og:locale" content="es_AR" />
+<meta property="og:image" content="https://tuttipuntofrutti.com/og/og-app.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="La manzana de tutti.frutti sonriendo: una letra, mil discusiones" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Jugá gratis a tutti.frutti" />
+<meta name="twitter:description" content="Una letra, mil discusiones. Jugá gratis con tus amigos." />
+<meta name="twitter:image" content="https://tuttipuntofrutti.com/og/og-app.jpg" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2" />
+<script>
+(function () {
+  "use strict";
+  // Los únicos destinos posibles están escritos acá: nada de lo que venga en la dirección puede cambiar a dónde se va.
+  var APP_STORE = "https://apps.apple.com/app/id6820982794";
+  var GOOGLE_PLAY = "https://play.google.com/store/apps/details?id=com.tuttipuntofrutti.app";
+  // Código de proveedor de App Store Connect (el número de "pt=" que aparece al generar un enlace de campaña en
+  // App Analytics). Mientras esté vacío, el link a la App Store va sin campaña: Apple no la cuenta sin este número.
+  var APPLE_PT = "";
+  var ESPERA = 2500;      // lo máximo que se espera a Analytics antes de ir a la tienda (ms); con buena conexión suele ser menos de un segundo
+  var REPETIDA = 1800000; // media hora: volver o recargar no suma otra visita ni vuelve a mandar a la tienda
+
+  var q = new URLSearchParams(location.search);
+  function limpio(v) { return (v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30); }
+  var ruta = location.pathname.toLowerCase().replace(/\/+$/, "");
+  var source = ruta === "/ig" ? "instagram" : ruta === "/tt" ? "tiktok" : "direct";
+  var campaign = limpio(q.get("campaign") || q.get("utm_campaign"));
+  var medium = limpio(q.get("utm_medium")) || (source === "direct" ? "link" : "social");
+
+  var ua = navigator.userAgent || "";
+  var platform = /android/i.test(ua) ? "android"
+    : /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios" : "desktop";
+  // Robots de vista previa y buscadores: ven la página y nada más (ni estadísticas ni redirección). "FBAN|FBAV|Instagram"
+  // y "Pinterest/iOS" son los navegadores de las apps, con personas adentro: no van en esta lista (ni los celulares "CUBOT").
+  var robot = navigator.webdriver === true ||
+    /(^|[^u])bot\b|crawl|spider|facebookexternalhit|facebot|meta-external|whatsapp\/|slack-img|embedly|iframely|skypeuripreview|pinterest\/\d|vkshare|lighthouse|headless/i.test(ua);
+
+  // ---------- Links a las tiendas, con su campaña ----------
+  var utm = "utm_source=" + source + "&utm_medium=" + medium + "&utm_campaign=" + (campaign || (source === "direct" ? "app" : "bio"));
+  // Google Play: "referrer" es lo que lee el Install Referrer; las utm sueltas, las que nombra la ayuda de Play Console.
+  var links = {
+    google_play: GOOGLE_PLAY + "&" + utm + "&referrer=" + encodeURIComponent(utm),
+    app_store: APP_STORE + (APPLE_PT ? "?pt=" + APPLE_PT + "&ct=" + (({ instagram: "ig", tiktok: "tt" }[source] || "app") + (campaign ? "-" + campaign : "")).slice(0, 30) + "&mt=8" : ""),
+    web: "/jugar",
+  };
+  var tienda = platform === "ios" ? "app_store" : platform === "android" ? "google_play" : null;
+  document.documentElement.className = "p-" + platform;
+  // El tema que la persona haya elegido en el sitio (crema y pomelo si no eligió).
+  var tema = /^(pomelo|cielo|uva|lima|mandarina|sandia|estrella)__(crema|violeta|petroleo|lavanda|noche)$/.exec(guardado("tuttifruti_preset") || "");
+  if (tema) { document.documentElement.setAttribute("data-theme", tema[1]); document.documentElement.setAttribute("data-bg", tema[2]); }
+
+  // ---------- Estadísticas ----------
+  // Fuente de la sesión en Analytics: analytics.js usa esta dirección si está (igual que en /jugar).
+  if (source !== "direct" || campaign) {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set("utm_source", u.searchParams.get("utm_source") || source);
+      u.searchParams.set("utm_medium", medium);
+      u.searchParams.set("utm_campaign", campaign || "bio");
+      window.__llegada = u.toString();
+    } catch (e) { /* queda la dirección de siempre */ }
+  }
+  function evento(nombre, destination, listo) {
+    if (robot || !window.gtag) { if (listo) listo(); return; }
+    var p = { source: source, platform: platform, transport_type: "beacon" };
+    if (destination) p.destination = destination;
+    if (campaign) p.campaign = campaign;
+    if (listo) { p.event_callback = listo; p.event_timeout = ESPERA; }
+    window.gtag("event", nombre, p);
+  }
+  function guardado(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ---------- Visita repetida (volver atrás desde la tienda, recargar) ----------
+  var CLAVE = "tuttifruti_descarga:" + source + ":" + campaign;
+  function repetida() {
+    try {
+      var antes = +sessionStorage.getItem(CLAVE) || 0;
+      if (antes && Date.now() - antes < REPETIDA) return true;
+      sessionStorage.setItem(CLAVE, String(Date.now()));
+    } catch (e) { /* sin memoria: decide el tipo de navegación */ }
+    var n = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    return !!n && n.type === "back_forward";
+  }
+
+  // ---------- Aviso de cookies ----------
+  // El mismo del sitio. En celular recién aparece si la persona se queda acá: no tiene sentido mostrarlo medio segundo.
+  function avisoCookies() {
+    if (robot || document.getElementById("ccScript")) return;
+    var s = document.createElement("script");
+    s.id = "ccScript"; s.src = "/cookie-consent.js";
+    document.head.appendChild(s);
+  }
+  function seQuedo() {
+    if (document.visibilityState === "hidden") { document.addEventListener("visibilitychange", seQuedo, { once: true }); return; }
+    document.documentElement.classList.add("se-quedo");
+    avisoCookies();
+  }
+
+  function irALaTienda() {
+    var fue = false, enviado = false, salio = false;
+    // El aviso de Analytics no alcanza: en Europa espera medio segundo el consentimiento y a veces avisa antes de mandar
+    // nada. Por eso también se mira que el primer envío haya salido de verdad; los otros eventos van pegados a ese.
+    function mirar(lista) {
+      if (!salio && lista.some(function (e) { return e.name.indexOf("/g/collect") !== -1; })) { salio = true; setTimeout(ir, 30); }
+    }
+    try { new PerformanceObserver(function (l) { mirar(l.getEntries()); }).observe({ type: "resource", buffered: true }); } catch (e) { salio = true; }
+    function ir(ya) {
+      // Se espera a que la página termine de cargar: si no, el navegador la reemplaza en el historial y "volver" no
+      // trae los botones.
+      if (fue || (ya !== true && !(enviado && salio && document.readyState === "complete"))) return;
+      fue = true;
+      // assign y no replace: esta página queda abajo, con los botones a la vista si la tienda no se abre.
+      location.assign(links[tienda]);
+      setTimeout(seQuedo, 2500);
+    }
+    function seguir() { setTimeout(ir, 0); }
+    setTimeout(function () { ir(true); }, ESPERA); // si Analytics no contesta (o está bloqueado), se va igual
+    if (document.readyState !== "complete") window.addEventListener("load", seguir);
+    evento("store_redirect", tienda, function () { enviado = true; seguir(); });
+  }
+
+  function empezar() {
+    var otraVez = repetida();
+    if (!otraVez) evento("download_page_view");
+    if (tienda && !otraVez) irALaTienda();
+    else seQuedo();
+  }
+
+  if (!robot) {
+    var cargar = function () {
+      // Quien rechazó las cookies antes: se avisa antes de cargar analytics.js, para que valga desde el primer envío.
+      if (guardado("tuttifruti_cookie_consent") === "rejected") {
+        window.dataLayer = window.dataLayer || [];
+        (function () { window.dataLayer.push(arguments); })("consent", "update", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
+      }
+      var s = document.createElement("script"), ya = false, una = function () { if (!ya) { ya = true; empezar(); } };
+      s.src = "/analytics.js"; s.onload = una; s.onerror = una;
+      document.head.appendChild(s);
+      setTimeout(una, 1500);
+    };
+    // Página abierta por adelantado por el navegador: no cuenta hasta que la persona la ve.
+    if (document.prerendering) document.addEventListener("prerenderingchange", cargar, { once: true });
+    else cargar();
+  }
+
+  // ---------- Botones ----------
+  document.addEventListener("DOMContentLoaded", function () {
+    var ultimo = {};
+    document.querySelectorAll("[data-destino]").forEach(function (a) {
+      var d = a.getAttribute("data-destino");
+      a.href = links[d];
+      a.addEventListener("click", function () {
+        if (ultimo[d] && Date.now() - ultimo[d] < 1500) return; // doble toque: un solo evento
+        ultimo[d] = Date.now();
+        evento(d === "web" ? "play_web_click" : "store_click", d);
+      });
+    });
+  });
+})();
+</script>
+<link rel="preload" as="script" href="https://www.googletagmanager.com/gtag/js?id=G-ZVYPER2DH4" />
+<link rel="preload" as="image" href="/descarga/manzana-b2.webp" type="image/webp" />
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@400;700&family=Martian+Mono:wght@400&display=swap" />
+<style>
+  /* Mismos colores, letras, manchas y tarjeta que la portada y el juego (site.css), con el tema que la persona haya elegido. */
+  * { box-sizing: border-box; }
+  :root { --pomelo: #FF5E5B; --lima: #B6EF3C; --mandarina: #FFA62B; --uva: #9C6BFF; --cielo: #35C8F2; --tinta: #14101F;
+    --fg: 20, 16, 31; --text: #14101F; --bg: #FFF3E2; --surface: #fff; --primary: var(--pomelo); --secondary: var(--mandarina); }
+  html[data-bg="lavanda"] { --bg: #ECE4FF; }
+  html[data-bg="violeta"], html[data-bg="petroleo"], html[data-bg="noche"] { --fg: 255, 243, 226; --text: #FFF3E2; }
+  html[data-bg="violeta"] { --bg: #2A1F47; --surface: #3A2C60; }
+  html[data-bg="petroleo"] { --bg: #103036; --surface: #1B434A; }
+  html[data-bg="noche"] { --bg: #11142B; --surface: #1E2347; }
+  html[data-theme="cielo"] { --primary: var(--cielo); --secondary: var(--uva); }
+  html[data-theme="uva"] { --primary: var(--uva); --secondary: var(--pomelo); }
+  html[data-theme="lima"] { --primary: var(--lima); --secondary: var(--cielo); }
+  html[data-theme="mandarina"] { --primary: var(--mandarina); --secondary: var(--pomelo); }
+  html[data-theme="sandia"] { --primary: #FF5C7A; --secondary: #4CD97B; }
+  html[data-theme="estrella"] { --primary: #FFD23F; --secondary: #35C8F2; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; position: relative; z-index: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center;
+    padding: calc(28px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); color: var(--text);
+    font: 400 18px/1.45 "Instrument Sans", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .manchas { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .manchas i { position: absolute; border-radius: 50%; opacity: .33; background: radial-gradient(closest-side, var(--m), transparent); }
+  .manchas i:nth-child(1) { --m: var(--primary); width: 600px; height: 600px; top: -230px; left: -210px; }
+  .manchas i:nth-child(2) { --m: var(--secondary); width: 560px; height: 560px; bottom: -250px; right: -190px; }
+  .manchas i:nth-child(3) { --m: var(--lima); width: 500px; height: 500px; top: calc(45% - 90px); left: calc(55% - 90px); opacity: .22; }
+  main { width: 100%; max-width: 400px; }
+  .manzana { width: min(44vw, 24svh, 210px); height: auto; display: block; margin: 0 auto; transform-origin: 50% 92%; animation: salta 3.2s cubic-bezier(.45, 0, .4, 1) infinite; }
+  .sombra { width: min(24vw, 110px); height: 10px; margin: 3px auto 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 16, 31, .26), transparent); animation: sombra 3.2s cubic-bezier(.45, 0, .4, 1) infinite; }
+  @keyframes salta {
+    0%, 62%, 100% { transform: none; }
+    8% { transform: scale(1.05, .94); }
+    24% { transform: translateY(-16px) rotate(-4deg) scale(.98, 1.03); }
+    40% { transform: scale(1.06, .93); }
+    50% { transform: scale(.985, 1.02); }
+  }
+  @keyframes sombra { 0%, 8%, 40%, 62%, 100% { transform: none; opacity: 1; } 24% { transform: scale(.76); opacity: .6; } }
+  h1 { font: 800 clamp(48px, 15.5vw, 68px)/1 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.05em; margin: 10px 0 10px; white-space: nowrap; }
+  h1 svg { width: .36em; height: .4em; margin: 0 .03em 0 .05em; }
+  .lema { margin: 0 auto 20px; max-width: 20em; color: rgba(var(--fg), .72); text-wrap: balance; }
+  .tarjeta { background: var(--surface); border: 1px solid rgba(var(--fg), .14); border-radius: 14px; padding: 20px 24px 24px; }
+  .aviso { margin: 0 0 14px; font: 400 13px/1.5 "Martian Mono", ui-monospace, monospace; letter-spacing: .04em; color: rgba(var(--fg), .62); }
+  .aviso span { display: none; }
+  .p-desktop .general, .p-ios .si, .p-android .si { display: inline; }
+  .se-quedo .si { display: none; }
+  .se-quedo.p-ios .no, .se-quedo.p-android .no { display: inline; }
+  .tiendas { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .tiendas a { display: block; border-radius: 9px; transition: transform .15s ease; }
+  .tiendas a:hover { transform: translateY(-2px); }
+  .tiendas a:active, .web:active { transform: translateY(2px); }
+  .tiendas img { display: block; width: auto; }
+  .tiendas .apple img { height: 56px; }
+  /* La insignia de Google trae margen transparente arriba y abajo: se esconde solo eso, para que las dos midan lo mismo. */
+  .tiendas .google { height: 56px; overflow: hidden; }
+  .tiendas .google img { height: 73px; margin: -8.5px 0; }
+  .p-android .google { order: -1; }
+  .web { display: block; margin-top: 18px; padding: 13px 18px; color: var(--text); font-weight: 700; font-size: 17px; line-height: 1.4; text-decoration: none; border: 2px solid rgba(var(--fg), .14); border-radius: 12px; transition: border-color .15s; }
+  .web:hover { border-color: var(--primary); }
+  a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  body:has(#cookieConsentBanner) { padding-bottom: 205px; }
+  body:has(#cookieConsentBanner) .manzana { width: min(30vw, 14svh, 210px); }
+  @media (max-height: 620px) { .manzana { width: min(36vw, 19svh); } h1 { font-size: 46px; } .lema { margin-bottom: 12px; font-size: 16px; } .tarjeta { padding: 14px 20px 16px; } .aviso { margin-bottom: 10px; font-size: 11px; letter-spacing: 0; } .web { margin-top: 12px; padding: 9px 18px; } }
+  @media (min-width: 560px) { main { max-width: 470px; } .tiendas { flex-direction: row; justify-content: center; } }
+  @media (prefers-reduced-motion: reduce) { .manzana, .sombra { animation: none; } .tiendas a { transition: none; } }
+</style>
+</head>
+<body>
+<div class="manchas" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+  <img class="manzana" src="/descarga/manzana-b2.webp" width="540" height="614" alt="" />
+  <div class="sombra" aria-hidden="true"></div>
+  <h1 aria-label="tutti.frutti">tutti<svg viewBox="10 4 80 88" aria-hidden="true"><path d="M50 36 C41 27 26 28 19 42 C12 56 15 71 25 80 C34 88 44 90 50 90 C56 90 66 88 75 80 C85 71 88 56 81 42 C74 28 59 27 50 36 Z" fill="#FF5E5B"/><path d="M51 35 C57 19 73 9 85 7 C84 22 71 34 51 35 Z" fill="#B6EF3C"/><path d="M48 35 C43 22 32 14 22 12 C23 26 33 34 48 35 Z" fill="#8FD32E"/></svg>frutti</h1>
+  <p class="lema">Una letra, mil discusiones. Jugá gratis con tus amigos</p>
+  <div class="tarjeta">
+  <p class="aviso" role="status"><span class="general">Descargala gratis</span><span class="si">Abriendo la tienda…</span><span class="no">¿No se abrió? Tocá el botón</span></p>
+  <div class="tiendas">
+    <a class="apple" data-destino="app_store" href="https://apps.apple.com/app/id6820982794"><img src="/descarga/app-store.svg" width="168" height="56" alt="Descargar en el App Store" /></a>
+    <a class="google" data-destino="google_play" href="https://play.google.com/store/apps/details?id=com.tuttipuntofrutti.app"><img src="/descarga/google-play.png" width="646" height="250" alt="Disponible en Google Play" /></a>
+  </div>
+  <a class="web" data-destino="web" href="/jugar">Jugar desde el navegador</a>
+  </div>
+</main>
+</body>
+</html>

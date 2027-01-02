@@ -46,6 +46,20 @@
 #   status = 302
 #   force = true
 
+# Enlaces de descarga para las redes: /ig (Instagram) y /tt (TikTok) muestran la misma página que /app sin cambiar
+# de dirección (200), y de esa dirección sale la fuente. Ver scripts/notas/enlaces-de-descarga.md.
+[[redirects]]
+  from = "/ig"
+  to = "/app.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/tt"
+  to = "/app.html"
+  status = 200
+  force = true
+
 # URLs viejas con .html -> URL limpia. Van una por una (Netlify no admite
 # comodines del tipo /*.html) y los parámetros (?room=ABCDE) se conservan solos.
 # No hay loop: /reglas se sirve desde reglas.html sin volver a pasar por estas reglas.
@@ -151,6 +165,12 @@
   for = "/descargas/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Imágenes de los enlaces de descarga: no cambian, se guardan una semana.
+[[headers]]
+  for = "/descarga/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
 
 # Universal Links de la app de iPhone: Apple lee este archivo (sin extensión) y lo necesita como JSON.
 [[headers]]
